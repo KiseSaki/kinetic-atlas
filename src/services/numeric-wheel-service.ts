@@ -41,6 +41,9 @@ export function snapToStep(value: number, min: number, max: number, step: number
   const maxScaled = valueToScale(max, scale);
   const valueScaled = valueToScale(value, scale);
   const clampedScaled = Math.min(maxScaled, Math.max(minScaled, valueScaled));
+  if (clampedScaled === minScaled || clampedScaled === maxScaled) {
+    return scaleToValue(clampedScaled, scale);
+  }
   const offsetFromMin = clampedScaled - minScaled;
   const snappedOffset = Math.round(offsetFromMin / stepScaled) * stepScaled;
   const snappedScaled = Math.min(maxScaled, Math.max(minScaled, minScaled + snappedOffset));

@@ -60,8 +60,7 @@ export function NumericWheelPicker({
   const containerRef = useRef<View>(null);
   const [centerIndex, setCenterIndex] = useState(initialIndex);
   const scrollEndTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const lastOffset = useRef(0);
-  const lastCommitted = useRef<number | null>(null);
+  const currentValueRef = useRef(displayValue);
   const isFirstRender = useRef(true);
   const hasInteracted = useRef(false);
 
@@ -70,8 +69,8 @@ export function NumericWheelPicker({
     (index: number) => {
       const clamped = Math.max(0, Math.min(scaleRange.length - 1, index));
       const newValue = scaleToValue(scaleRange[clamped]!, scale);
-      if (newValue !== lastCommitted.current) {
-        lastCommitted.current = newValue;
+      if (newValue !== currentValueRef.current) {
+        currentValueRef.current = newValue;
         onChange(newValue);
       }
     },
@@ -80,21 +79,22 @@ export function NumericWheelPicker({
 
   /** 同步外部 value 变化（跳过首次渲染，由 initialScrollIndex 处理） */
   useEffect(() => {
-    lastCommitted.current = value ?? null;
+    const nextValue = value ?? initialValue;
+    currentValueRef.current = nextValue;
     if (isFirstRender.current) {
       isFirstRender.current = false;
       return;
     }
     const newIndex = valueToIndex(value, scaleRange, scale, initialValue);
+    hasInteracted.current = false;
+    if (scrollEndTimer.current) clearTimeout(scrollEndTimer.current);
     flatListRef.current?.scrollToOffset({ offset: newIndex * ITEM_HEIGHT, animated: true });
-    // centerIndex 由 onScroll 在动画过程中自然更新
   }, [value, scaleRange, scale, initialValue]);
 
   /** 滚动事件：更新中心索引并防抖提交 */
   const handleScroll = useCallback(
     (event: NativeSyntheticEvent<NativeScrollEvent>) => {
       const offset = event.nativeEvent.contentOffset.y;
-      lastOffset.current = offset;
       const index = Math.round(offset / ITEM_HEIGHT);
       const clamped = Math.max(0, Math.min(scaleRange.length - 1, index));
       if (clamped !== centerIndex) {
@@ -104,7 +104,9 @@ export function NumericWheelPicker({
       if (!hasInteracted.current) return;
       if (scrollEndTimer.current) clearTimeout(scrollEndTimer.current);
       scrollEndTimer.current = setTimeout(() => {
+        if (!hasInteracted.current) return;
         commitValue(clamped);
+        hasInteracted.current = false;
       }, 200);
     },
     [scaleRange.length, centerIndex, commitValue],
@@ -118,6 +120,7 @@ export function NumericWheelPicker({
       if (!hasInteracted.current) return;
       if (scrollEndTimer.current) clearTimeout(scrollEndTimer.current);
       commitValue(index);
+      hasInteracted.current = false;
     },
     [commitValue],
   );
@@ -126,15 +129,18 @@ export function NumericWheelPicker({
   const adjust = useCallback(
     (delta: number) => {
       if (scrollEndTimer.current) clearTimeout(scrollEndTimer.current);
-      const current = lastCommitted.current ?? value ?? initialValue;
+      hasInteracted.current = false;
+      const current = currentValueRef.current;
       const next = stepValue(current, delta, min, max, step, scale);
       const newIndex = valueToIndex(next, scaleRange, scale, initialValue);
       flatListRef.current?.scrollToOffset({ offset: newIndex * ITEM_HEIGHT, animated: true });
       setCenterIndex(newIndex);
-      lastCommitted.current = next;
-      onChange(next);
+      if (next !== current) {
+        currentValueRef.current = next;
+        onChange(next);
+      }
     },
-    [value, initialValue, min, max, step, scale, scaleRange, onChange],
+    [initialValue, min, max, step, scale, scaleRange, onChange],
   );
 
   /** Web 鼠标滚轮和键盘上下键 */
@@ -146,7 +152,7 @@ export function NumericWheelPicker({
     const handleWheel = (e: WheelEvent) => {
       if (e.deltaY === 0) return;
       const delta = e.deltaY > 0 ? 1 : -1;
-      const current = lastCommitted.current ?? value ?? initialValue;
+      const current = currentValueRef.current;
       const next = stepValue(current, delta, min, max, step, scale);
       // 到达边界时把滚轮交还给外层页面，避免嵌套页面被卡住。
       if (next === current) return;
@@ -179,9 +185,8 @@ export function NumericWheelPicker({
     };
   }, []);
 
-  const effectiveValue = lastCommitted.current ?? displayValue;
-  const atMin = effectiveValue <= min;
-  const atMax = effectiveValue >= max;
+  const atMin = displayValue <= min;
+  const atMax = displayValue >= max;
 
   const renderItem = useCallback(
     ({ item, index }: { item: number; index: number }) => {
@@ -222,11 +227,10 @@ export function NumericWheelPicker({
           accessibilityValue={{
             min,
             max,
-            now: value,
-            text:
-              value !== undefined
-                ? `${formatValue(value, scale)} ${unit}`
-                : `未设置，起始值 ${formatValue(initialValue, scale)} ${unit}`,
+            now: displayValue,
+            text: value !== undefined
+              ? `${formatValue(displayValue, scale)} ${unit}`
+              : `未设置，起始值 ${formatValue(initialValue, scale)} ${unit}`,
           }}
           accessibilityActions={[
             { name: 'increment', label: `增加${label}` },
