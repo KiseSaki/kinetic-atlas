@@ -1,0 +1,8 @@
+{
+  "0025": { "alternatives": ["0289", "0577", "0662"], "regressions": ["0577", "0662"], "progressions": ["0047", "0033"] },
+  "0662": { "alternatives": ["0025", "0289"], "regressions": ["0659", "3211"], "progressions": ["0279", "1273"] },
+  "0043": { "alternatives": ["0739", "1004"], "regressions": ["1004", "0026"], "progressions": ["0039", "1756"] },
+  "0032": { "alternatives": ["0085", "3236"], "regressions": ["0085", "1009"], "progressions": ["1756"] },
+  "0652": { "alternatives": ["2330", "0673"], "regressions": ["0017", "0970"], "progressions": ["3418"] },
+  "0334": { "alternatives": ["0178", "0192"], "regressions": ["0178"], "progressions": ["0323"] }
+}

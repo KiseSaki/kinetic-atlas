@@ -1,0 +1,22 @@
+{
+  "body weight": { "zh": "徒手", "home": true, "kind": "bodyweight" },
+  "dumbbell": { "zh": "哑铃", "home": true, "kind": "free-weight" },
+  "barbell": { "zh": "杠铃", "home": false, "kind": "free-weight" },
+  "olympic barbell": { "zh": "奥杆", "home": false, "kind": "free-weight" },
+  "ez barbell": { "zh": "曲杆", "home": false, "kind": "free-weight" },
+  "cable": { "zh": "拉力器", "home": false, "kind": "machine" },
+  "leverage machine": { "zh": "固定器械", "home": false, "kind": "machine" },
+  "smith machine": { "zh": "史密斯机", "home": false, "kind": "machine" },
+  "sled machine": { "zh": "腿举机", "home": false, "kind": "machine" },
+  "band": { "zh": "弹力带", "home": true, "kind": "portable" },
+  "resistance band": { "zh": "弹力带", "home": true, "kind": "portable" },
+  "kettlebell": { "zh": "壶铃", "home": true, "kind": "free-weight" },
+  "stability ball": { "zh": "健身球", "home": true, "kind": "portable" },
+  "medicine ball": { "zh": "药球", "home": true, "kind": "portable" },
+  "assisted": { "zh": "辅助器械", "home": false, "kind": "machine" },
+  "weighted": { "zh": "负重", "home": false, "kind": "free-weight" },
+  "rope": { "zh": "训练绳", "home": false, "kind": "portable" },
+  "roller": { "zh": "泡沫轴", "home": true, "kind": "portable" },
+  "bosu ball": { "zh": "波速球", "home": true, "kind": "portable" },
+  "wheel roller": { "zh": "健腹轮", "home": true, "kind": "portable" }
+}

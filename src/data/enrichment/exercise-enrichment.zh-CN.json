@@ -1,0 +1,495 @@
+[
+  {
+    "exerciseId": "0025",
+    "chineseName": "杠铃卧推",
+    "aliases": ["平板卧推", "胸推"],
+    "difficulty": "intermediate",
+    "movementPatterns": ["水平推"],
+    "exerciseType": "compound",
+    "laterality": "bilateral",
+    "targetMuscleRegions": ["胸大肌中束"],
+    "stabilizerMuscles": ["肩袖", "前锯肌"],
+    "suitableGoals": ["hypertrophy", "strength", "gym"],
+    "environment": ["gym"],
+    "coachingCues": ["肩胛骨向后下方收紧并稳定在凳面", "前臂在底部尽量垂直地面", "杠铃落点靠近胸骨下段，推起时略向后回到肩上方"],
+    "commonMistakes": [
+      { "mistake": "肩膀向耳朵耸起", "reason": "肩胛失去稳定会增加肩前侧压力", "correction": "降低重量，先保持肩胛后缩下沉再完成每次重复" },
+      { "mistake": "手腕过度后折", "reason": "力量无法顺畅传到前臂并增加腕部压力", "correction": "让杠铃落在掌根上方，使手腕与前臂接近一条直线" }
+    ],
+    "breathing": "下放时吸气并建立躯干张力，推起通过最困难位置后呼气。",
+    "tempoSuggestion": "2-1-1：控制下放 2 秒，胸前短暂停顿，稳定推起。",
+    "regressions": ["0289", "0577"],
+    "progressions": ["0047", "0033"],
+    "alternatives": ["0662", "0289", "0577"],
+    "cautions": ["肩前侧疼痛时停止动作并检查握距与活动范围；持续疼痛应咨询专业人员。"],
+    "recommendationProfiles": {
+      "hypertrophy": { "score": 92, "reasons": ["易于渐进负重", "胸肌与肱三头肌共同参与"], "limitations": ["需要卧推架与保护措施"] },
+      "strength": { "score": 96, "reasons": ["高负重潜力", "技术重复性强"], "limitations": ["新手需要学习保护与安全杆设置"] }
+    },
+    "confidence": "curated"
+  },
+  {
+    "exerciseId": "0662",
+    "chineseName": "标准俯卧撑",
+    "aliases": ["俯卧撑", "伏地挺身"],
+    "difficulty": "beginner",
+    "movementPatterns": ["水平推", "核心抗伸展"],
+    "exerciseType": "compound",
+    "laterality": "bilateral",
+    "targetMuscleRegions": ["胸大肌中束"],
+    "stabilizerMuscles": ["腹横肌", "前锯肌", "臀肌"],
+    "suitableGoals": ["beginner", "home", "bodyweight"],
+    "environment": ["home", "gym", "outdoor"],
+    "coachingCues": ["从头到脚保持一条长直线", "肘部与躯干保持约 30–45 度夹角", "主动把地面推远"],
+    "commonMistakes": [
+      { "mistake": "腰部塌陷", "reason": "躯干张力不足会把压力转移到下背", "correction": "收紧腹部与臀部，必要时改为跪姿或上斜版本" },
+      { "mistake": "头先向下探", "reason": "用颈部动作代替完整的胸部下降", "correction": "保持颈部中立，让胸骨整体靠近地面" }
+    ],
+    "breathing": "下降时吸气，推离地面时呼气。",
+    "tempoSuggestion": "2-0-1：稳定下降，触及有效幅度后推起。",
+    "regressions": ["0659", "3211"],
+    "progressions": ["0279", "1273"],
+    "alternatives": ["0025", "0289", "0577"],
+    "cautions": ["手腕不适可使用俯卧撑把手或适当抬高手掌。"],
+    "recommendationProfiles": {
+      "home": { "score": 96, "reasons": ["无需器械", "随时可调节难度"], "limitations": ["后期渐进负重不如杠铃直观"] },
+      "beginner": { "score": 88, "reasons": ["动作反馈直接", "可从墙面版本逐步进阶"], "limitations": ["完整版本仍需要一定核心与上肢力量"] }
+    },
+    "confidence": "curated"
+  },
+  {
+    "exerciseId": "0043",
+    "chineseName": "杠铃深蹲",
+    "aliases": ["后蹲", "杠铃全蹲"],
+    "difficulty": "intermediate",
+    "movementPatterns": ["蹲"],
+    "exerciseType": "compound",
+    "laterality": "bilateral",
+    "targetMuscleRegions": ["股四头肌", "臀大肌"],
+    "stabilizerMuscles": ["腹横肌", "竖脊肌", "臀中肌"],
+    "suitableGoals": ["hypertrophy", "strength", "gym"],
+    "environment": ["gym"],
+    "coachingCues": ["吸气撑开腹部并保持躯干刚性", "膝盖方向与脚尖一致", "在足底三点均匀承重"],
+    "commonMistakes": [
+      { "mistake": "膝盖明显内扣", "reason": "会降低下肢力线稳定性", "correction": "降低重量并让膝盖持续朝脚尖方向移动" },
+      { "mistake": "下蹲时脚跟抬起", "reason": "重心前移并可能暴露踝活动度或站距问题", "correction": "调整站距与脚尖角度，先在可控幅度内训练" }
+    ],
+    "breathing": "下蹲前吸气并屏住短暂气压，通过最困难位置后呼气。",
+    "tempoSuggestion": "3-1-1：控制下蹲，底部稳定，连续站起。",
+    "regressions": ["1004", "0026"],
+    "progressions": ["0039", "1756"],
+    "alternatives": ["0739", "1004"],
+    "cautions": ["出现膝、髋或下背锐痛时立即停止；深度应服从稳定和无痛范围。"],
+    "recommendationProfiles": {
+      "strength": { "score": 97, "reasons": ["全身高负重潜力", "易于量化进步"], "limitations": ["技术与安全架设置要求较高"] },
+      "hypertrophy": { "score": 90, "reasons": ["同时覆盖股四头肌与臀肌", "负重范围宽"], "limitations": ["局部肌肉可能先后成为限制因素"] }
+    },
+    "confidence": "curated"
+  },
+  {
+    "exerciseId": "0032",
+    "chineseName": "杠铃传统硬拉",
+    "aliases": ["传统硬拉", "硬拉"],
+    "difficulty": "advanced",
+    "movementPatterns": ["髋铰链", "拉"],
+    "exerciseType": "compound",
+    "laterality": "bilateral",
+    "targetMuscleRegions": ["臀大肌", "腘绳肌"],
+    "stabilizerMuscles": ["竖脊肌", "背阔肌", "前臂"],
+    "suitableGoals": ["strength", "gym"],
+    "environment": ["gym"],
+    "coachingCues": ["起拉前把杠铃贴近小腿", "先建立背阔肌和腹压，再用脚推地", "髋与肩同步上升"],
+    "commonMistakes": [
+      { "mistake": "杠铃离开身体", "reason": "力臂变长会显著增加下背负担", "correction": "让杠铃沿小腿和大腿近距离垂直移动" },
+      { "mistake": "用腰部过度后仰锁定", "reason": "顶端不需要继续挤压腰椎", "correction": "站直并夹紧臀部即可，不要向后折腰" }
+    ],
+    "breathing": "每次起拉前吸气建立腹压，杠铃稳定越过膝盖后呼气。",
+    "tempoSuggestion": "离地稳定加速，回程约 2 秒并保持杠铃贴身。",
+    "regressions": ["0085", "1009"],
+    "progressions": ["1756"],
+    "alternatives": ["0085", "3236"],
+    "cautions": ["动作不是下背康复手段；疼痛、麻木或放射性不适时停止并寻求专业评估。"],
+    "recommendationProfiles": {
+      "strength": { "score": 95, "reasons": ["后链与握力的高负重训练", "进步易量化"], "limitations": ["疲劳成本和技术门槛较高"] }
+    },
+    "confidence": "curated"
+  },
+  {
+    "exerciseId": "0652",
+    "chineseName": "正握引体向上",
+    "aliases": ["引体向上", "正手引体"],
+    "difficulty": "intermediate",
+    "movementPatterns": ["垂直拉"],
+    "exerciseType": "compound",
+    "laterality": "bilateral",
+    "targetMuscleRegions": ["背阔肌"],
+    "stabilizerMuscles": ["腹肌", "前臂", "肩胛稳定肌"],
+    "suitableGoals": ["hypertrophy", "bodyweight", "gym", "progression"],
+    "environment": ["gym", "outdoor"],
+    "coachingCues": ["先让肩胛骨下沉，再开始屈肘", "胸口朝向横杆并避免摆腿", "全程保持肋骨与骨盆关系稳定"],
+    "commonMistakes": [
+      { "mistake": "借助摆动完成重复", "reason": "惯性降低目标肌群张力并让动作难以比较", "correction": "减少次数或使用弹力带辅助，保持下肢安静" },
+      { "mistake": "肩膀始终耸起", "reason": "肩胛控制不足会让颈肩先疲劳", "correction": "先练习肩胛引体，再完成屈肘阶段" }
+    ],
+    "breathing": "上拉时呼气，控制下降时吸气。",
+    "tempoSuggestion": "1-1-3：稳定上拉，顶部短停，缓慢下降。",
+    "regressions": ["0017", "0970", "2330"],
+    "progressions": ["3418"],
+    "alternatives": ["2330", "0673"],
+    "cautions": ["肩部夹痛或手臂麻木时停止；握距不应强迫超过舒适范围。"],
+    "recommendationProfiles": {
+      "bodyweight": { "score": 96, "reasons": ["垂直拉的代表动作", "可长期进阶"], "limitations": ["初学者可能无法完成完整重复"] },
+      "hypertrophy": { "score": 88, "reasons": ["背阔肌与肘屈肌共同参与", "有效活动范围较大"], "limitations": ["负重和动作幅度较难精细控制"] }
+    },
+    "confidence": "curated"
+  },
+  {
+    "exerciseId": "2330",
+    "chineseName": "全幅度高位下拉",
+    "aliases": ["高位下拉", "背阔肌下拉"],
+    "difficulty": "beginner",
+    "movementPatterns": ["垂直拉"],
+    "exerciseType": "compound",
+    "laterality": "bilateral",
+    "targetMuscleRegions": ["背阔肌"],
+    "stabilizerMuscles": ["腹肌", "肩胛稳定肌"],
+    "suitableGoals": ["beginner", "hypertrophy", "gym", "low-stability"],
+    "environment": ["gym"],
+    "coachingCues": ["保持胸廓自然抬起但不要后仰借力", "把肘部向身体两侧下方拉", "回程时允许肩胛骨自然上旋"],
+    "commonMistakes": [
+      { "mistake": "身体大幅后仰", "reason": "动作变成划船并减少背阔肌目标幅度", "correction": "减轻重量并保持躯干角度基本不变" },
+      { "mistake": "把杆拉到颈后", "reason": "对多数人没有额外收益且可能迫使肩颈进入不舒适位置", "correction": "将把手拉向上胸前方" }
+    ],
+    "breathing": "下拉时呼气，控制回程时吸气。",
+    "regressions": ["0673"],
+    "progressions": ["0652"],
+    "alternatives": ["0652", "0673"],
+    "cautions": ["肩关节出现夹痛时缩小幅度并调整握距。"],
+    "recommendationProfiles": {
+      "beginner": { "score": 94, "reasons": ["重量易调节", "躯干稳定要求适中"], "limitations": ["需要高位下拉器械"] },
+      "hypertrophy": { "score": 91, "reasons": ["全程张力稳定", "容易接近目标重复范围"], "limitations": ["器械轨迹限制动作自由度"] }
+    },
+    "confidence": "curated"
+  },
+  {
+    "exerciseId": "0027",
+    "chineseName": "杠铃俯身划船",
+    "aliases": ["杠铃划船"],
+    "difficulty": "intermediate",
+    "movementPatterns": ["水平拉", "髋铰链"],
+    "exerciseType": "compound",
+    "laterality": "bilateral",
+    "targetMuscleRegions": ["上背部", "背阔肌"],
+    "stabilizerMuscles": ["竖脊肌", "腘绳肌", "腹肌"],
+    "suitableGoals": ["hypertrophy", "strength", "gym"],
+    "environment": ["gym"],
+    "coachingCues": ["固定髋铰链角度", "肘部向后划并让肩胛骨自然后缩", "杠铃沿腿部附近移动"],
+    "commonMistakes": [
+      { "mistake": "每次借助躯干弹起", "reason": "惯性取代背部发力并让负荷难以比较", "correction": "降低重量并固定躯干角度" },
+      { "mistake": "含胸耸肩", "reason": "上背部和肩胛运动空间受限", "correction": "保持长脊柱并在顶点主动后缩肩胛" }
+    ],
+    "breathing": "划向身体时呼气，控制下放时吸气并维持腹压。",
+    "regressions": ["0861", "1350"],
+    "progressions": ["1756"],
+    "alternatives": ["0861", "1350"],
+    "cautions": ["下背容易先疲劳时优先选择胸托或坐姿划船。"],
+    "recommendationProfiles": {
+      "strength": { "score": 89, "reasons": ["上背与髋铰链协同", "负重潜力高"], "limitations": ["下背疲劳可能限制背部训练量"] }
+    },
+    "confidence": "curated"
+  },
+  {
+    "exerciseId": "0405",
+    "chineseName": "哑铃坐姿推举",
+    "aliases": ["哑铃肩推", "坐姿肩上推举"],
+    "difficulty": "beginner",
+    "movementPatterns": ["垂直推"],
+    "exerciseType": "compound",
+    "laterality": "bilateral",
+    "targetMuscleRegions": ["三角肌前束", "三角肌中束"],
+    "stabilizerMuscles": ["肩袖", "腹肌"],
+    "suitableGoals": ["beginner", "hypertrophy", "dumbbell", "gym"],
+    "environment": ["home", "gym"],
+    "coachingCues": ["肋骨保持下沉，不用腰部后仰换取高度", "前臂在主要发力阶段保持接近垂直", "在舒适的肩部平面内推举"],
+    "commonMistakes": [
+      { "mistake": "腰部过度反弓", "reason": "躯干代偿会减少肩部刺激并增加腰部压力", "correction": "降低重量、收紧腹部并使用有靠背的训练凳" }
+    ],
+    "breathing": "上推时呼气，下放时吸气。",
+    "regressions": ["0219"],
+    "progressions": ["0361"],
+    "alternatives": ["0219", "0997"],
+    "cautions": ["肩部疼痛时不要强行追求最低下放位置。"],
+    "recommendationProfiles": {
+      "dumbbell": { "score": 93, "reasons": ["左右独立发力", "握法和轨迹可调整"], "limitations": ["大重量哑铃就位较困难"] },
+      "beginner": { "score": 87, "reasons": ["坐姿降低下肢代偿", "重量增量清晰"], "limitations": ["仍需要基本肩关节活动度"] }
+    },
+    "confidence": "curated"
+  },
+  {
+    "exerciseId": "0334",
+    "chineseName": "哑铃侧平举",
+    "aliases": ["侧平举", "哑铃飞肩"],
+    "difficulty": "beginner",
+    "movementPatterns": ["肩外展"],
+    "exerciseType": "isolation",
+    "laterality": "bilateral",
+    "targetMuscleRegions": ["三角肌中束"],
+    "stabilizerMuscles": ["肩袖", "斜方肌"],
+    "suitableGoals": ["beginner", "hypertrophy", "dumbbell", "isolation"],
+    "environment": ["home", "gym"],
+    "coachingCues": ["用肘部带动手臂向外抬起", "保持肩膀远离耳朵", "在无痛且可控的范围内停止"],
+    "commonMistakes": [
+      { "mistake": "身体摆动甩起哑铃", "reason": "惯性降低三角肌持续张力", "correction": "减轻重量并用短暂停顿确认顶点控制" },
+      { "mistake": "用手腕带动并耸肩", "reason": "前臂和上斜方肌可能过早主导", "correction": "保持手腕中立，想象肘部向两侧展开" }
+    ],
+    "breathing": "抬起时呼气，下放时吸气。",
+    "tempoSuggestion": "2-1-3：平稳抬起，顶点短停，缓慢下放。",
+    "regressions": ["0178"],
+    "progressions": ["0323"],
+    "alternatives": ["0178", "0192"],
+    "cautions": ["肩部夹痛时调整手臂平面和幅度，不要执着抬到水平以上。"],
+    "recommendationProfiles": {
+      "isolation": { "score": 95, "reasons": ["直接训练三角肌中束", "器械要求低"], "limitations": ["负重潜力有限且容易借力"] }
+    },
+    "confidence": "curated"
+  },
+  {
+    "exerciseId": "0294",
+    "chineseName": "哑铃弯举",
+    "aliases": ["二头弯举", "哑铃二头弯举"],
+    "difficulty": "beginner",
+    "movementPatterns": ["屈肘"],
+    "exerciseType": "isolation",
+    "laterality": "bilateral",
+    "targetMuscleRegions": ["肱二头肌"],
+    "stabilizerMuscles": ["前臂", "肩袖"],
+    "suitableGoals": ["beginner", "hypertrophy", "dumbbell", "isolation"],
+    "environment": ["home", "gym"],
+    "coachingCues": ["上臂保持相对固定", "掌心逐渐向上并完整收缩", "控制哑铃回到伸展位置"],
+    "commonMistakes": [
+      { "mistake": "身体后仰甩动", "reason": "肩和腰部代偿会减少肘屈肌张力", "correction": "减轻重量并让背部靠墙练习" }
+    ],
+    "breathing": "弯举时呼气，下放时吸气。",
+    "regressions": ["0968"],
+    "progressions": ["0361"],
+    "alternatives": ["0023", "0968"],
+    "cautions": ["肘前侧或腕部不适时尝试中立握法并减少重量。"],
+    "recommendationProfiles": {
+      "dumbbell": { "score": 94, "reasons": ["左右可独立调整", "学习门槛低"], "limitations": ["容易用摆动完成过重负荷"] }
+    },
+    "confidence": "curated"
+  },
+  {
+    "exerciseId": "0585",
+    "chineseName": "器械腿屈伸",
+    "aliases": ["腿屈伸", "股四头肌伸展"],
+    "difficulty": "beginner",
+    "movementPatterns": ["伸膝"],
+    "exerciseType": "isolation",
+    "laterality": "bilateral",
+    "targetMuscleRegions": ["股四头肌"],
+    "stabilizerMuscles": ["腹肌"],
+    "suitableGoals": ["beginner", "hypertrophy", "isolation", "low-stability", "gym"],
+    "environment": ["gym"],
+    "coachingCues": ["让膝关节轴线接近器械转轴", "臀部和背部贴稳座椅", "顶端收紧但不要弹震锁死"],
+    "commonMistakes": [
+      { "mistake": "快速弹起并失控下落", "reason": "惯性减少肌肉张力并增加冲击", "correction": "减轻重量并用 2–3 秒控制下放" }
+    ],
+    "breathing": "伸膝时呼气，回程时吸气。",
+    "regressions": ["3007"],
+    "progressions": [],
+    "alternatives": ["0739", "3007"],
+    "cautions": ["膝部不适时调整座椅、起始角度和负重；疼痛持续应停止。"],
+    "recommendationProfiles": {
+      "isolation": { "score": 96, "reasons": ["股四头肌目标明确", "稳定性要求低"], "limitations": ["需要专用器械"] },
+      "beginner": { "score": 91, "reasons": ["轨迹稳定", "重量易调节"], "limitations": ["不能替代完整的下肢复合训练"] }
+    },
+    "confidence": "curated"
+  },
+  {
+    "exerciseId": "0586",
+    "chineseName": "器械俯卧腿弯举",
+    "aliases": ["俯卧腿弯举", "腿弯举"],
+    "difficulty": "beginner",
+    "movementPatterns": ["屈膝"],
+    "exerciseType": "isolation",
+    "laterality": "bilateral",
+    "targetMuscleRegions": ["腘绳肌"],
+    "stabilizerMuscles": ["腹肌", "臀肌"],
+    "suitableGoals": ["beginner", "hypertrophy", "isolation", "low-stability", "gym"],
+    "environment": ["gym"],
+    "coachingCues": ["髋部保持贴垫", "用脚跟向臀部方向弯曲", "在骨盆不抬起的范围内完成"],
+    "commonMistakes": [
+      { "mistake": "髋部离开垫面", "reason": "腰椎与髋部代偿会缩短腘绳肌有效幅度", "correction": "收紧腹部并降低重量" }
+    ],
+    "breathing": "屈膝时呼气，控制伸膝时吸气。",
+    "regressions": [],
+    "progressions": ["3195"],
+    "alternatives": ["0496", "1009"],
+    "cautions": ["膝后侧不适时检查滚垫位置和动作幅度。"],
+    "recommendationProfiles": {
+      "isolation": { "score": 94, "reasons": ["直接训练膝屈功能", "稳定性要求低"], "limitations": ["对髋伸功能覆盖有限"] }
+    },
+    "confidence": "curated"
+  },
+  {
+    "exerciseId": "1372",
+    "chineseName": "杠铃站姿提踵",
+    "aliases": ["站姿提踵", "小腿提踵"],
+    "difficulty": "intermediate",
+    "movementPatterns": ["踝跖屈"],
+    "exerciseType": "isolation",
+    "laterality": "bilateral",
+    "targetMuscleRegions": ["腓肠肌", "比目鱼肌"],
+    "stabilizerMuscles": ["足底肌群", "腹肌"],
+    "suitableGoals": ["hypertrophy", "strength", "gym", "isolation"],
+    "environment": ["gym"],
+    "coachingCues": ["脚掌稳定压住支撑面", "脚跟充分下降后再向上提", "顶端短暂停顿并避免弹震"],
+    "commonMistakes": [
+      { "mistake": "快速弹跳式重复", "reason": "跟腱弹性替代小腿肌主动收缩", "correction": "底部停顿并缓慢控制回程" }
+    ],
+    "breathing": "提起时呼气，下降时吸气。",
+    "regressions": ["0999"],
+    "progressions": ["0108"],
+    "alternatives": ["0999", "0088"],
+    "cautions": ["跟腱或足底锐痛时停止动作。"],
+    "recommendationProfiles": {
+      "hypertrophy": { "score": 88, "reasons": ["负重潜力较高", "活动范围可控"], "limitations": ["杠铃平衡可能先于小腿成为限制"] }
+    },
+    "confidence": "curated"
+  },
+  {
+    "exerciseId": "0464",
+    "chineseName": "转体平板支撑",
+    "aliases": ["平板转体", "动态平板支撑"],
+    "difficulty": "intermediate",
+    "movementPatterns": ["核心抗伸展", "旋转"],
+    "exerciseType": "compound",
+    "laterality": "alternating",
+    "targetMuscleRegions": ["腹直肌", "腹斜肌"],
+    "stabilizerMuscles": ["腹横肌", "肩胛稳定肌", "臀肌"],
+    "suitableGoals": ["home", "bodyweight", "progression"],
+    "environment": ["home", "gym", "outdoor"],
+    "coachingCues": ["先建立稳定的平板姿势", "旋转来自胸椎和髋部协同", "避免腰部塌陷"],
+    "commonMistakes": [
+      { "mistake": "转体时腰部下沉", "reason": "核心张力丢失会把压力转移到下背", "correction": "减小旋转幅度或先练习静态平板支撑" }
+    ],
+    "breathing": "保持连续呼吸，旋转时缓慢呼气。",
+    "regressions": ["2135"],
+    "progressions": ["0664"],
+    "alternatives": ["2135", "0267"],
+    "cautions": ["下背疼痛时停止并改用更稳定的核心练习。"],
+    "recommendationProfiles": {
+      "home": { "score": 90, "reasons": ["无需器械", "同时训练躯干稳定与旋转控制"], "limitations": ["不适合尚不能稳定完成基础平板的人"] }
+    },
+    "confidence": "curated"
+  },
+  {
+    "exerciseId": "0241",
+    "chineseName": "V 杆绳索下压",
+    "aliases": ["绳索三头下压", "三头肌下压"],
+    "difficulty": "beginner",
+    "movementPatterns": ["伸肘"],
+    "exerciseType": "isolation",
+    "laterality": "bilateral",
+    "targetMuscleRegions": ["肱三头肌"],
+    "stabilizerMuscles": ["前臂", "肩胛稳定肌"],
+    "suitableGoals": ["beginner", "hypertrophy", "gym", "isolation", "low-stability"],
+    "environment": ["gym"],
+    "coachingCues": ["上臂贴近躯干并保持固定", "只用肘关节把手柄压向下方", "底端伸直但不要猛烈锁肘"],
+    "commonMistakes": [
+      { "mistake": "身体前后摆动借力", "reason": "躯干惯性会减少肱三头肌的有效张力", "correction": "减轻重量并让肘部保持在身体两侧" }
+    ],
+    "breathing": "下压时呼气，控制回程时吸气。",
+    "regressions": [],
+    "progressions": [],
+    "alternatives": ["0298", "0060"],
+    "cautions": ["肘部疼痛时缩小幅度、调整握法并停止强行锁定。"],
+    "recommendationProfiles": {
+      "isolation": { "score": 95, "reasons": ["肱三头肌目标明确", "轨迹稳定且重量易调"], "limitations": ["需要绳索器械"] },
+      "beginner": { "score": 92, "reasons": ["学习成本低", "负重可以小幅递增"], "limitations": ["容易用躯干借力"] }
+    },
+    "confidence": "curated"
+  },
+  {
+    "exerciseId": "3236",
+    "chineseName": "跪姿弹力带臀推",
+    "aliases": ["弹力带臀推", "跪姿髋伸"],
+    "difficulty": "beginner",
+    "movementPatterns": ["髋铰链"],
+    "exerciseType": "compound",
+    "laterality": "bilateral",
+    "targetMuscleRegions": ["臀大肌"],
+    "stabilizerMuscles": ["腹肌", "腘绳肌"],
+    "suitableGoals": ["beginner", "home", "hypertrophy"],
+    "environment": ["home", "gym"],
+    "coachingCues": ["保持肋骨下沉与骨盆中立", "用臀部推动髋关节伸展", "顶端收紧臀部而不是后仰腰椎"],
+    "commonMistakes": [
+      { "mistake": "顶端过度挺腰", "reason": "腰椎伸展替代了臀肌完成髋伸", "correction": "收紧腹部，在躯干与大腿成直线时停止" }
+    ],
+    "breathing": "髋部向前伸展时呼气，回到跪姿时吸气。",
+    "regressions": [],
+    "progressions": ["1409"],
+    "alternatives": ["1409", "0043"],
+    "cautions": ["膝盖压迫不适时增加软垫或改用仰卧臀桥。"],
+    "recommendationProfiles": {
+      "home": { "score": 93, "reasons": ["器械轻便", "适合练习主动髋伸"], "limitations": ["弹力带阻力增量不够精细"] }
+    },
+    "confidence": "curated"
+  },
+  {
+    "exerciseId": "0739",
+    "chineseName": "45 度器械腿举",
+    "aliases": ["斜板腿举", "器械腿推"],
+    "difficulty": "beginner",
+    "movementPatterns": ["蹲"],
+    "exerciseType": "compound",
+    "laterality": "bilateral",
+    "targetMuscleRegions": ["股四头肌", "臀肌"],
+    "stabilizerMuscles": ["内收肌", "腹肌"],
+    "suitableGoals": ["beginner", "hypertrophy", "gym", "low-stability"],
+    "environment": ["gym"],
+    "coachingCues": ["脚掌全程稳定贴住踏板", "让膝盖与脚尖方向一致", "在骨盆不离开靠垫的范围内下放"],
+    "commonMistakes": [
+      { "mistake": "下放过深导致骨盆卷起", "reason": "腰背会离开靠垫并承受额外压力", "correction": "缩小幅度，在骨盆仍稳定的位置反向推起" },
+      { "mistake": "膝盖向内塌", "reason": "膝关节与髋部控制变差", "correction": "减轻重量并让膝盖跟随第二脚趾方向" }
+    ],
+    "breathing": "下放时吸气，推起时呼气；大重量时保持稳定腹压。",
+    "regressions": ["0585"],
+    "progressions": ["0043"],
+    "alternatives": ["0043", "0585"],
+    "cautions": ["膝、髋或腰背出现锐痛时立即停止，不要用手推膝盖完成重复。"],
+    "recommendationProfiles": {
+      "hypertrophy": { "score": 94, "reasons": ["负重与幅度易调整", "下肢肌群可获得稳定张力"], "limitations": ["需要大型专用器械"] },
+      "beginner": { "score": 90, "reasons": ["躯干支撑稳定", "动作轨迹直观"], "limitations": ["仍需学习膝髋协同"] }
+    },
+    "confidence": "curated"
+  },
+  {
+    "exerciseId": "0267",
+    "chineseName": "双手过顶卷腹",
+    "aliases": ["过顶卷腹", "长杠杆卷腹"],
+    "difficulty": "intermediate",
+    "movementPatterns": ["核心"],
+    "exerciseType": "isolation",
+    "laterality": "bilateral",
+    "targetMuscleRegions": ["腹直肌"],
+    "stabilizerMuscles": ["腹横肌", "髋屈肌"],
+    "suitableGoals": ["home", "bodyweight", "hypertrophy", "isolation"],
+    "environment": ["home", "gym", "outdoor"],
+    "coachingCues": ["先让肋骨向骨盆靠近", "下背保持自然贴近地面", "用腹部卷起肩胛而不是猛拉颈部"],
+    "commonMistakes": [
+      { "mistake": "用手臂甩动身体", "reason": "惯性会取代腹肌主动收缩", "correction": "缩短手臂杠杆并减小起身幅度" },
+      { "mistake": "下巴过度贴胸", "reason": "颈部紧张会先于腹肌疲劳", "correction": "视线朝斜上方，保持颈部自然延长" }
+    ],
+    "breathing": "卷起时充分呼气，缓慢下放时吸气。",
+    "regressions": ["2135"],
+    "progressions": ["0464"],
+    "alternatives": ["2135", "0464"],
+    "cautions": ["下背或颈部不适时缩短幅度，或改用死虫等更稳定的核心动作。"],
+    "recommendationProfiles": {
+      "bodyweight": { "score": 91, "reasons": ["无需器械", "长杠杆增加腹肌挑战"], "limitations": ["容易用手臂或髋屈肌代偿"] }
+    },
+    "confidence": "curated"
+  }
+]
