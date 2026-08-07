@@ -1,4 +1,4 @@
-import type { AIGeneratedPlan, AIGeneratedPlanPreview, ChatMessage } from '@/types/ai';
+import type { AIGeneratedPlan, AIGeneratedPlanPreview, ChatMessage, DeepSeekModelInfo } from '@/types/ai';
 import type { NormalizedExercise } from '@/types/exercise';
 import type { SplitCount, PlanSession } from '@/types/training';
 import {
@@ -20,12 +20,14 @@ const DEEPSEEK_BASE_URL = 'https://api.deepseek.com';
 const PLAN_TIMEOUT_MS = 60_000;
 const CHAT_TIMEOUT_MS = 30_000;
 const ANALYSIS_TIMEOUT_MS = 60_000;
-
-/** DeepSeek 模型类型 */
-export type DeepSeekModel = 'deepseek-chat' | 'deepseek-reasoner';
+const MODELS_TIMEOUT_MS = 15_000;
+const CONNECTION_TIMEOUT_MS = 15_000;
 
 /** 可注入的 fetch 类型，便于测试 */
 export type AIFetchLike = typeof globalThis.fetch;
+
+/** 思考模式类型 */
+export type ThinkingMode = 'enabled' | 'disabled';
 
 /** DeepSeek API 请求消息 */
 interface DeepSeekMessage {
@@ -35,8 +37,10 @@ interface DeepSeekMessage {
 
 /** DeepSeek API 请求体 */
 interface DeepSeekRequest {
-  model: DeepSeekModel;
+  model: string;
   messages: DeepSeekMessage[];
+  thinking: { type: ThinkingMode };
+  reasoning_effort?: 'high' | 'max';
   temperature?: number;
   max_tokens?: number;
   stream?: boolean;
@@ -45,7 +49,7 @@ interface DeepSeekRequest {
 
 /** DeepSeek API 响应体中的选择项 */
 interface DeepSeekChoice {
-  message: { role: string; content: string };
+  message: { role: string; content: string; reasoning_content?: string };
   finish_reason: string;
 }
 
@@ -58,6 +62,8 @@ interface DeepSeekResponse {
 /** 调用选项 */
 interface CallOptions {
   timeoutMs?: number;
+  thinking: ThinkingMode;
+  reasoningEffort?: 'high' | 'max';
   temperature?: number;
   jsonMode?: boolean;
 }
@@ -66,16 +72,21 @@ interface CallOptions {
  * 调用 DeepSeek API 的核心函数。
  * 使用 fetch + AbortController 实现超时控制。
  * API Key 不出现在任何日志或错误信息中。
+ * 思考模式下不发送 temperature，只读取最终 content。
  */
 export async function callDeepSeekAPI(
   apiKey: string,
-  model: DeepSeekModel,
+  model: string,
   messages: DeepSeekMessage[],
-  options?: CallOptions,
+  options: CallOptions,
   fetchImpl?: AIFetchLike,
 ): Promise<string> {
   if (!apiKey.trim()) {
     throw new Error('请先在设置中填写 DeepSeek API Key');
+  }
+
+  if (!model || !model.trim()) {
+    throw new Error('请先选择 DeepSeek 模型');
   }
 
   const fetchFn = fetchImpl ?? globalThis.fetch;
@@ -86,9 +97,19 @@ export async function callDeepSeekAPI(
   const requestBody: DeepSeekRequest = {
     model,
     messages,
-    ...(options?.temperature !== undefined ? { temperature: options.temperature } : {}),
-    ...(options?.jsonMode ? { response_format: { type: 'json_object' as const } } : {}),
+    thinking: { type: options.thinking },
   };
+
+  // 思考模式下不发送 temperature
+  if (options.thinking === 'enabled') {
+    requestBody.reasoning_effort = options.reasoningEffort ?? 'high';
+  } else if (options.temperature !== undefined) {
+    requestBody.temperature = options.temperature;
+  }
+
+  if (options?.jsonMode) {
+    requestBody.response_format = { type: 'json_object' };
+  }
 
   let response: Response;
   try {
@@ -121,6 +142,7 @@ export async function callDeepSeekAPI(
     throw new Error('DeepSeek 返回了无效的响应格式，请重试');
   }
 
+  // 只读取最终 content，不展示或持久化 reasoning_content
   const content = data.choices?.[0]?.message?.content;
   if (!content) {
     throw new Error('DeepSeek 返回了空内容，请重试');
@@ -138,11 +160,77 @@ function parseHttpError(status: number): string {
 }
 
 /**
- * 调用 DeepSeek API 生成训练计划（使用 deepseek-reasoner）。
+ * 获取当前 API Key 可用的 DeepSeek 模型列表。
+ * GET https://api.deepseek.com/models
+ * 15 秒超时，API Key 不出现在 URL、日志或错误信息中。
+ */
+export async function listDeepSeekModels(
+  apiKey: string,
+  fetchImpl?: AIFetchLike,
+): Promise<DeepSeekModelInfo[]> {
+  if (!apiKey.trim()) {
+    throw new Error('请先输入 API Key');
+  }
+
+  const fetchFn = fetchImpl ?? globalThis.fetch;
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), MODELS_TIMEOUT_MS);
+
+  let response: Response;
+  try {
+    response = await fetchFn(`${DEEPSEEK_BASE_URL}/models`, {
+      method: 'GET',
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+      },
+      signal: controller.signal,
+    });
+  } catch (error) {
+    if (error instanceof DOMException && error.name === 'AbortError') {
+      throw new Error('获取模型列表超时，请稍后重试');
+    }
+    throw new Error('无法连接到 DeepSeek 服务器，请检查网络后重试');
+  } finally {
+    clearTimeout(timer);
+  }
+
+  if (!response.ok) {
+    throw new Error(parseHttpError(response.status));
+  }
+
+  let data: unknown;
+  try {
+    data = await response.json();
+  } catch {
+    throw new Error('DeepSeek 返回了无效的响应格式，请重试');
+  }
+
+  const obj = (data ?? {}) as Record<string, unknown>;
+  if (obj.object !== 'list' || !Array.isArray(obj.data)) {
+    throw new Error('DeepSeek 返回了非法的模型列表格式，请重试');
+  }
+
+  const models: DeepSeekModelInfo[] = (obj.data as Record<string, unknown>[])
+    .map((item) => {
+      const id = typeof item.id === 'string' ? item.id.trim() : '';
+      const ownedBy = typeof item.owned_by === 'string' ? item.owned_by : '';
+      return { id, object: 'model' as const, ownedBy };
+    })
+    .filter((item) => item.id.length > 0);
+
+  // 按模型 ID 稳定排序
+  models.sort((a, b) => a.id.localeCompare(b.id));
+
+  return models;
+}
+
+/**
+ * 调用 DeepSeek API 生成训练计划（思考模式，reasoning_effort = high）。
  * 返回解析后的 AIGeneratedPlan。
  */
 export async function generatePlanWithAI(
   apiKey: string,
+  model: string,
   context: AIContext,
   splitCount?: SplitCount,
   fetchImpl?: AIFetchLike,
@@ -150,12 +238,12 @@ export async function generatePlanWithAI(
   const systemPrompt = buildPlanGenerationPrompt(context, splitCount);
   const content = await callDeepSeekAPI(
     apiKey,
-    'deepseek-reasoner',
+    model,
     [
       { role: 'system', content: systemPrompt },
       { role: 'user', content: splitCount ? `请生成一份 ${splitCount} 分化的训练计划。` : '请根据我的信息生成一份训练计划。' },
     ],
-    { timeoutMs: PLAN_TIMEOUT_MS, jsonMode: true },
+    { timeoutMs: PLAN_TIMEOUT_MS, thinking: 'enabled', reasoningEffort: 'high', jsonMode: true },
     fetchImpl,
   );
 
@@ -167,11 +255,12 @@ export async function generatePlanWithAI(
 }
 
 /**
- * 调用 DeepSeek API 进行健身问答（使用 deepseek-chat）。
+ * 调用 DeepSeek API 进行健身问答（非思考模式）。
  * 返回 AI 回复文本。
  */
 export async function chatWithAI(
   apiKey: string,
+  model: string,
   messages: ChatMessage[],
   context: AIContext,
   fetchImpl?: AIFetchLike,
@@ -185,44 +274,48 @@ export async function chatWithAI(
     })),
   ];
 
-  return callDeepSeekAPI(apiKey, 'deepseek-chat', apiMessages, { timeoutMs: CHAT_TIMEOUT_MS }, fetchImpl);
+  return callDeepSeekAPI(apiKey, model, apiMessages, { timeoutMs: CHAT_TIMEOUT_MS, thinking: 'disabled' }, fetchImpl);
 }
 
 /**
- * 调用 DeepSeek API 进行训练数据分析（使用 deepseek-reasoner）。
+ * 调用 DeepSeek API 进行训练数据分析（思考模式，reasoning_effort = high）。
  * 返回分析报告文本（Markdown 格式）。
  */
 export async function analyzeTrainingWithAI(
   apiKey: string,
+  model: string,
   context: AIContext,
   fetchImpl?: AIFetchLike,
 ): Promise<string> {
   const systemPrompt = buildAnalysisPrompt(context);
   return callDeepSeekAPI(
     apiKey,
-    'deepseek-reasoner',
+    model,
     [
       { role: 'system', content: systemPrompt },
       { role: 'user', content: '请分析我的训练数据并给出建议。' },
     ],
-    { timeoutMs: ANALYSIS_TIMEOUT_MS },
+    { timeoutMs: ANALYSIS_TIMEOUT_MS, thinking: 'enabled', reasoningEffort: 'high' },
     fetchImpl,
   );
 }
 
 /**
- * 测试 API Key 连通性。
+ * 测试 API Key 连通性（非思考模式）。
  * 发送一个最简请求，成功返回 true，失败抛出可读错误。
  */
-export async function testAIConnection(apiKey: string, fetchImpl?: AIFetchLike): Promise<boolean> {
+export async function testAIConnection(apiKey: string, model: string, fetchImpl?: AIFetchLike): Promise<boolean> {
   if (!apiKey.trim()) {
     throw new Error('请先输入 API Key');
   }
+  if (!model || !model.trim()) {
+    throw new Error('请先选择 DeepSeek 模型');
+  }
   await callDeepSeekAPI(
     apiKey,
-    'deepseek-chat',
+    model,
     [{ role: 'user', content: '你好' }],
-    { timeoutMs: 15_000 },
+    { timeoutMs: CONNECTION_TIMEOUT_MS, thinking: 'disabled' },
     fetchImpl,
   );
   return true;
@@ -333,11 +426,12 @@ export function aiPlanToCreateInput(
  */
 export async function generateAndMatchPlan(
   apiKey: string,
+  model: string,
   context: AIContext,
   exercises: NormalizedExercise[],
   splitCount?: SplitCount,
   fetchImpl?: AIFetchLike,
 ): Promise<AIGeneratedPlanPreview> {
-  const plan = await generatePlanWithAI(apiKey, context, splitCount, fetchImpl);
+  const plan = await generatePlanWithAI(apiKey, model, context, splitCount, fetchImpl);
   return matchExercisesByName(plan, exercises);
 }

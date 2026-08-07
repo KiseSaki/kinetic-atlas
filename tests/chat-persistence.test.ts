@@ -48,7 +48,7 @@ function makeState(overrides: Partial<PersistedUserState> = {}): PersistedUserSt
     bodyWeightRecords: [],
     onboardingCompleted: true,
     chatSessions: [],
-    aiSettings: { apiKey: '', consentAccepted: false, enabled: true },
+    aiSettings: { apiKey: '', consentAccepted: false, enabled: true, selectedModelId: 'deepseek-v4-flash' },
     ...overrides,
   };
 }
@@ -115,7 +115,7 @@ describe('聊天会话 store 持久化', () => {
       bodyWeightRecords: [],
       onboardingCompleted: true,
       chatSessions: [],
-      aiSettings: { apiKey: '', consentAccepted: false, enabled: true },
+      aiSettings: { apiKey: '', consentAccepted: false, enabled: true, selectedModelId: 'deepseek-v4-flash' },
       achievementToastQueue: [],
     });
   });
@@ -265,7 +265,7 @@ describe('聊天会话 WebDAV 同步合并', () => {
   it('API Key 不参与同步，上传时置空', async () => {
     const server = createMemoryServer();
     const state = makeState({
-      aiSettings: { apiKey: 'sk-secret-key', consentAccepted: true, enabled: true },
+      aiSettings: { apiKey: 'sk-secret-key', consentAccepted: true, enabled: true, selectedModelId: 'deepseek-v4-flash' },
     });
     await uploadBackup(state, config, '2026-08-01T00:00:00.000Z', server.fetchImpl);
     const downloaded = await downloadBackup(config, server.fetchImpl);
@@ -277,10 +277,10 @@ describe('聊天会话 WebDAV 同步合并', () => {
 
   it('合并时 consentAccepted 取两者为 true', () => {
     const remote = makeState({
-      aiSettings: { apiKey: 'sk-remote', consentAccepted: true, enabled: false },
+      aiSettings: { apiKey: 'sk-remote', consentAccepted: true, enabled: false, selectedModelId: 'deepseek-v4-flash' },
     });
     const local = makeState({
-      aiSettings: { apiKey: 'sk-local', consentAccepted: false, enabled: true },
+      aiSettings: { apiKey: 'sk-local', consentAccepted: false, enabled: true, selectedModelId: 'deepseek-v4-flash' },
     });
     const merged = mergeTopLevelFields(remote, local);
     expect(merged.aiSettings.apiKey).toBe('sk-local');

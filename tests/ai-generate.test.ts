@@ -4,6 +4,8 @@ import { buildAIContext } from '@/services/ai-prompt-builder';
 import { defaultProfile } from '@/stores/user-persistence';
 import type { NormalizedExercise } from '@/types/exercise';
 
+const TEST_MODEL = 'deepseek-v4-flash';
+
 /** 创建模拟 fetch 响应 */
 function mockFetchResponse(content: string, status = 200): Response {
   return {
@@ -54,7 +56,7 @@ const exercises: NormalizedExercise[] = [
 ];
 
 describe('generateAndMatchPlan', () => {
-  it('完整流程：API 返回计划 → 解析 → 匹配动作库', async () => {
+  it('完整流程：API 返回计划 -> 解析 -> 匹配动作库', async () => {
     const planJson = {
       name: 'AI 推拉腿三分化',
       splitCount: 3,
@@ -83,7 +85,7 @@ describe('generateAndMatchPlan', () => {
     };
     const mockFetch = vi.fn(() => Promise.resolve(mockFetchResponse(JSON.stringify(planJson))));
     const context = buildAIContext(defaultProfile, null, [], exercises);
-    const preview = await generateAndMatchPlan('sk-test', context, exercises, 3, mockFetch as unknown as AIFetchLike);
+    const preview = await generateAndMatchPlan('sk-test', TEST_MODEL, context, exercises, 3, mockFetch as unknown as AIFetchLike);
 
     expect(preview.plan.name).toBe('AI 推拉腿三分化');
     expect(preview.plan.splitCount).toBe(3);
@@ -115,7 +117,7 @@ describe('generateAndMatchPlan', () => {
     };
     const mockFetch = vi.fn(() => Promise.resolve(mockFetchResponse(JSON.stringify(planJson))));
     const context = buildAIContext(defaultProfile, null, [], exercises);
-    const preview = await generateAndMatchPlan('sk-test', context, exercises, undefined, mockFetch as unknown as AIFetchLike);
+    const preview = await generateAndMatchPlan('sk-test', TEST_MODEL, context, exercises, undefined, mockFetch as unknown as AIFetchLike);
 
     expect(preview.unmatchedCount).toBe(1);
     expect(preview.warnings).toHaveLength(1);
@@ -128,7 +130,7 @@ describe('generateAndMatchPlan', () => {
     const mockFetch = vi.fn(() => Promise.resolve(mockFetchResponse('这不是JSON')));
     const context = buildAIContext(defaultProfile, null, [], exercises);
     await expect(
-      generateAndMatchPlan('sk-test', context, exercises, undefined, mockFetch as unknown as AIFetchLike),
+      generateAndMatchPlan('sk-test', TEST_MODEL, context, exercises, undefined, mockFetch as unknown as AIFetchLike),
     ).rejects.toThrow('格式异常');
   });
 
@@ -136,7 +138,7 @@ describe('generateAndMatchPlan', () => {
     const mockFetch = vi.fn(() => Promise.reject(new TypeError('network error')));
     const context = buildAIContext(defaultProfile, null, [], exercises);
     await expect(
-      generateAndMatchPlan('sk-test', context, exercises, undefined, mockFetch as unknown as AIFetchLike),
+      generateAndMatchPlan('sk-test', TEST_MODEL, context, exercises, undefined, mockFetch as unknown as AIFetchLike),
     ).rejects.toThrow('无法连接');
   });
 
@@ -151,11 +153,28 @@ describe('generateAndMatchPlan', () => {
     const content = `好的，这是你的计划：\n\`\`\`json\n${JSON.stringify(planJson)}\n\`\`\``;
     const mockFetch = vi.fn(() => Promise.resolve(mockFetchResponse(content)));
     const context = buildAIContext(defaultProfile, null, [], exercises);
-    const preview = await generateAndMatchPlan('sk-test', context, exercises, 4, mockFetch as unknown as AIFetchLike);
+    const preview = await generateAndMatchPlan('sk-test', TEST_MODEL, context, exercises, 4, mockFetch as unknown as AIFetchLike);
 
     expect(preview.plan.name).toBe('Markdown 计划');
     expect(preview.matches[0]![0]!.exerciseId).toBe('0001');
     expect(preview.unmatchedCount).toBe(0);
+  });
+
+  it('请求使用用户选择的模型 ID 和思考模式', async () => {
+    const planJson = {
+      name: '模型验证计划',
+      splitCount: 3,
+      sessions: [{ name: '第1练', exercises: [{ exerciseName: '杠铃卧推', sets: 4 }] }],
+    };
+    const mockFetch = vi.fn(() => Promise.resolve(mockFetchResponse(JSON.stringify(planJson))));
+    const context = buildAIContext(defaultProfile, null, [], exercises);
+    await generateAndMatchPlan('sk-test', 'deepseek-v4-pro', context, exercises, 3, mockFetch as unknown as AIFetchLike);
+    const callArgs = (mockFetch.mock.calls as unknown as [string, RequestInit][])[0];
+    const body = JSON.parse(callArgs![1].body as string);
+    expect(body.model).toBe('deepseek-v4-pro');
+    expect(body.thinking).toEqual({ type: 'enabled' });
+    expect(body.reasoning_effort).toBe('high');
+    expect(body.temperature).toBeUndefined();
   });
 });
 
@@ -182,7 +201,7 @@ describe('aiPlanToCreateInput 完整转换', () => {
     };
     const mockFetch = vi.fn(() => Promise.resolve(mockFetchResponse(JSON.stringify(planJson))));
     const context = buildAIContext(defaultProfile, null, [], exercises);
-    const preview = await generateAndMatchPlan('sk-test', context, exercises, 3, mockFetch as unknown as AIFetchLike);
+    const preview = await generateAndMatchPlan('sk-test', TEST_MODEL, context, exercises, 3, mockFetch as unknown as AIFetchLike);
     const input = aiPlanToCreateInput(preview);
 
     expect(input).not.toBeNull();
@@ -218,7 +237,7 @@ describe('aiPlanToCreateInput 完整转换', () => {
     };
     const mockFetch = vi.fn(() => Promise.resolve(mockFetchResponse(JSON.stringify(planJson))));
     const context = buildAIContext(defaultProfile, null, [], exercises);
-    const preview = await generateAndMatchPlan('sk-test', context, exercises, 3, mockFetch as unknown as AIFetchLike);
+    const preview = await generateAndMatchPlan('sk-test', TEST_MODEL, context, exercises, 3, mockFetch as unknown as AIFetchLike);
     const input = aiPlanToCreateInput(preview);
 
     expect(input).not.toBeNull();
@@ -243,7 +262,7 @@ describe('aiPlanToCreateInput 完整转换', () => {
     };
     const mockFetch = vi.fn(() => Promise.resolve(mockFetchResponse(JSON.stringify(planJson))));
     const context = buildAIContext(defaultProfile, null, [], exercises);
-    const preview = await generateAndMatchPlan('sk-test', context, exercises, 3, mockFetch as unknown as AIFetchLike);
+    const preview = await generateAndMatchPlan('sk-test', TEST_MODEL, context, exercises, 3, mockFetch as unknown as AIFetchLike);
     const input = aiPlanToCreateInput(preview);
 
     expect(input).toBeNull();

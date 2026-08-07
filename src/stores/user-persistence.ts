@@ -3,7 +3,7 @@ import type { SplitCount, TrainingPlan, WorkoutDraft, WorkoutLog, WorkoutSkip } 
 import type { UnlockedAchievement } from '@/types/achievements';
 import type { BodyWeightRecord } from '@/types/body-weight';
 import type { AISettings, ChatSession } from '@/types/ai';
-import { defaultAISettings } from '@/types/ai';
+import { defaultAISettings, DEFAULT_DEEPSEEK_MODEL } from '@/types/ai';
 
 export const defaultProfile: UserProfile = {
   goal: 'hypertrophy',
@@ -70,6 +70,20 @@ function migrateProfile(raw: Record<string, unknown>): Partial<UserProfile> {
   return { ...(rest as Partial<UserProfile>), preferredSplitCount };
 }
 
+/** 将旧 AI 设置迁移为包含 selectedModelId 的 v10 格式，校验非法值并回退到默认模型。 */
+function migrateAISettings(raw: unknown): AISettings {
+  const source = raw && typeof raw === 'object' ? (raw as Record<string, unknown>) : {};
+  const base = { ...defaultAISettings, ...(source as Partial<AISettings>) };
+  // 校验 selectedModelId：空字符串、非字符串、纯空白值回退到默认模型
+  const rawModel = source.selectedModelId;
+  if (typeof rawModel === 'string' && rawModel.trim()) {
+    base.selectedModelId = rawModel.trim();
+  } else {
+    base.selectedModelId = DEFAULT_DEEPSEEK_MODEL;
+  }
+  return base;
+}
+
 export function partializeUserState(state: PersistedUserState): PersistedUserState {
   return {
     favorites: state.favorites,
@@ -124,8 +138,6 @@ export function migratePersistedState(persisted: unknown): PersistedUserState {
     bodyWeightRecords: Array.isArray(source.bodyWeightRecords) ? (source.bodyWeightRecords as BodyWeightRecord[]) : [],
     onboardingCompleted: isOldUser ? true : Boolean(source.onboardingCompleted),
     chatSessions: Array.isArray(source.chatSessions) ? (source.chatSessions as ChatSession[]) : [],
-    aiSettings: typeof source.aiSettings === 'object' && source.aiSettings
-      ? { ...defaultAISettings, ...(source.aiSettings as Partial<AISettings>) }
-      : { ...defaultAISettings },
+    aiSettings: migrateAISettings(source.aiSettings),
   };
 }

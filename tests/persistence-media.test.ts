@@ -10,7 +10,7 @@ describe('收藏持久化与媒体地址', () => {
       plans: [], activePlanId: null, activeWorkout: null, workoutLogs: [], workoutSkips: [], workoutRestStartedAt: null,
       lastSyncedAt: null, lastRemoteModified: null, achievements: [],
       bodyWeightRecords: [], onboardingCompleted: true,
-      chatSessions: [], aiSettings: { apiKey: '', consentAccepted: false, enabled: true },
+      chatSessions: [], aiSettings: { apiKey: '', consentAccepted: false, enabled: true, selectedModelId: 'deepseek-v4-flash' },
       toggleFavorite: () => undefined,
     };
     const snapshot = partializeUserState(state);

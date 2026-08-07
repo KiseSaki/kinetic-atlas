@@ -73,7 +73,7 @@ export default function AIAnalysisScreen() {
 
     try {
       const context = buildAIContext(profile, weight, workoutLogs, allExercises);
-      const report = await analyzeTrainingWithAI(aiSettings.apiKey, context);
+      const report = await analyzeTrainingWithAI(aiSettings.apiKey, aiSettings.selectedModelId, context);
       setResult(report);
     } catch (err) {
       setError(err instanceof Error ? err.message : '生成分析报告时出错，请重试');
@@ -94,7 +94,7 @@ export default function AIAnalysisScreen() {
       (async () => {
         try {
           const context = buildAIContext(profile, weight, workoutLogs, allExercises);
-          const report = await analyzeTrainingWithAI(aiSettings.apiKey, context);
+          const report = await analyzeTrainingWithAI(aiSettings.apiKey, aiSettings.selectedModelId, context);
           setResult(report);
         } catch (err) {
           setError(err instanceof Error ? err.message : '生成分析报告时出错，请重试');

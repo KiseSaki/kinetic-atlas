@@ -59,7 +59,7 @@ function makeState(overrides: Partial<PersistedUserState> = {}): PersistedUserSt
     bodyWeightRecords: [],
     onboardingCompleted: true,
     chatSessions: [],
-    aiSettings: { apiKey: '', consentAccepted: false, enabled: true },
+    aiSettings: { apiKey: '', consentAccepted: false, enabled: true, selectedModelId: 'deepseek-v4-flash' },
     ...overrides,
   };
 }
@@ -314,6 +314,31 @@ describe('合并策略', () => {
     await applyLocalOverRemote(makeState({ plans: [makePlan('plan-1', '本地', '2026-01-01T00:00:00.000Z')] }), config, '2026-08-02T00:00:00.000Z', server.fetchImpl);
     const { backup } = await downloadBackup(config, server.fetchImpl);
     expect(backup.plans[0]!.name).toBe('本地');
+  });
+
+  it('合并时 selectedModelId 保留本地选择，API Key 保留本地', () => {
+    const remote = makeState({
+      aiSettings: { apiKey: 'sk-remote', consentAccepted: true, enabled: true, selectedModelId: 'deepseek-v4-pro' },
+    });
+    const local = makeState({
+      aiSettings: { apiKey: 'sk-local', consentAccepted: false, enabled: false, selectedModelId: 'deepseek-v4-flash' },
+    });
+    const merged = mergeTopLevelFields(remote, local);
+    expect(merged.aiSettings.apiKey).toBe('sk-local');
+    expect(merged.aiSettings.selectedModelId).toBe('deepseek-v4-flash');
+    expect(merged.aiSettings.consentAccepted).toBe(true);
+    expect(merged.aiSettings.enabled).toBe(false);
+  });
+
+  it('上传时 API Key 置空但保留 selectedModelId', async () => {
+    const server = createMemoryServer();
+    const state = makeState({
+      aiSettings: { apiKey: 'sk-secret', consentAccepted: true, enabled: true, selectedModelId: 'deepseek-v4-pro' },
+    });
+    await uploadBackup(state, config, '2026-08-01T00:00:00.000Z', server.fetchImpl);
+    const { backup } = await downloadBackup(config, server.fetchImpl);
+    expect(backup.aiSettings.apiKey).toBe('');
+    expect(backup.aiSettings.selectedModelId).toBe('deepseek-v4-pro');
   });
 });
 

@@ -63,7 +63,7 @@ export interface AIGeneratedPlanPreview {
   warnings: string[];
 }
 
-/** AI 设置（API Key 仅存本地，不参与 WebDAV 同步） */
+/** AI 设置（API Key 仅存本地，不参与 WebDAV 同步；selectedModelId 可同步） */
 export interface AISettings {
   /** 用户输入的 DeepSeek API Key，仅存本地 */
   apiKey: string;
@@ -71,11 +71,24 @@ export interface AISettings {
   consentAccepted: boolean;
   /** 是否启用 AI 功能（用户可手动关闭） */
   enabled: boolean;
+  /** 用户选择的全局默认 DeepSeek 模型 ID */
+  selectedModelId: string;
 }
+
+/** 旧用户迁移时使用的默认模型 */
+export const DEFAULT_DEEPSEEK_MODEL = 'deepseek-v4-flash';
 
 /** 默认 AI 设置 */
 export const defaultAISettings: AISettings = {
   apiKey: '',
   consentAccepted: false,
   enabled: true,
+  selectedModelId: DEFAULT_DEEPSEEK_MODEL,
 };
+
+/** DeepSeek /models 接口返回的单个模型信息 */
+export interface DeepSeekModelInfo {
+  id: string;
+  object: 'model';
+  ownedBy: string;
+}

@@ -73,7 +73,7 @@ function makeState(): PersistedUserState {
     bodyWeightRecords: [],
     onboardingCompleted: true,
     chatSessions: [],
-    aiSettings: { apiKey: '', consentAccepted: false, enabled: true },
+    aiSettings: { apiKey: '', consentAccepted: false, enabled: true, selectedModelId: 'deepseek-v4-flash' },
   };
 }
 
@@ -98,6 +98,28 @@ describe('备份导出与解析', () => {
     expect(restored.plans[0]!.name).toBe('四分化');
     expect(restored.workoutLogs[0]!.planNameSnapshot).toBe('四分化');
     expect(restored.profile.goal).toBe('strength');
+  });
+
+  it('备份保留 selectedModelId', () => {
+    const state = makeState();
+    state.aiSettings.selectedModelId = 'deepseek-v4-pro';
+    const restored = parseBackup(exportBackup(state, '2026-08-05T00:00:00.000Z')).data;
+    expect(restored.aiSettings.selectedModelId).toBe('deepseek-v4-pro');
+  });
+
+  it('旧备份缺少 selectedModelId 时迁移补默认值', () => {
+    const legacy = {
+      app: 'kinetic-atlas',
+      backupVersion: 0,
+      exportedAt: '2026-01-01T00:00:00.000Z',
+      data: {
+        ...makeState(),
+        aiSettings: { apiKey: 'sk-old', consentAccepted: true, enabled: true },
+      },
+    };
+    const restored = parseBackup(JSON.stringify(legacy)).data;
+    expect(restored.aiSettings.selectedModelId).toBe('deepseek-v4-flash');
+    expect(restored.aiSettings.apiKey).toBe('sk-old');
   });
 
   it('非本应用备份或非法 JSON 抛出可读错误', () => {

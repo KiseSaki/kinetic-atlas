@@ -137,7 +137,7 @@ export default function AIChatScreen() {
     setSending(true);
     try {
       const context = buildAIContext(profile, weight, workoutLogs, allExercises);
-      const reply = await chatWithAI(aiSettings.apiKey, chatMessages, context);
+      const reply = await chatWithAI(aiSettings.apiKey, aiSettings.selectedModelId, chatMessages, context);
       addChatMessage(sessionId, 'assistant', reply);
 
       // 检测回复中是否包含计划 JSON
@@ -174,7 +174,7 @@ export default function AIChatScreen() {
         setSending(true);
         try {
           const context = buildAIContext(profile, weight, workoutLogs, allExercises);
-          const reply = await chatWithAI(aiSettings.apiKey, chatMessages, context);
+          const reply = await chatWithAI(aiSettings.apiKey, aiSettings.selectedModelId, chatMessages, context);
           addChatMessage(sessionId, 'assistant', reply);
           const plan = extractPlanFromResponse(reply);
           if (plan) {

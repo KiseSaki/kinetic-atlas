@@ -1,12 +1,14 @@
 import { useRouter } from 'expo-router';
-import { ArrowLeft, Bot, Check, Eye, EyeOff, ExternalLink, KeyRound, MessageSquareOff, ShieldCheck, Trash2 } from 'lucide-react-native';
+import { ArrowLeft, Bot, Check, Eye, EyeOff, ExternalLink, KeyRound, MessageSquareOff, RefreshCw, ShieldCheck, Trash2 } from 'lucide-react-native';
 import { useState } from 'react';
 import { ActivityIndicator, Alert as RNAlert, Linking, Platform, Pressable, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
 import { Screen } from '@/components/Screen';
 import { AIConsentModal } from '@/components/ai/AIConsentModal';
-import { testAIConnection } from '@/services/ai-service';
+import { listDeepSeekModels, testAIConnection } from '@/services/ai-service';
 import { useUserStore } from '@/stores/user-store';
 import { colors, radii, spacing, typography } from '@/theme/tokens';
+import type { DeepSeekModelInfo } from '@/types/ai';
+import { DEFAULT_DEEPSEEK_MODEL } from '@/types/ai';
 
 function confirmWeb(title: string, message: string, onConfirm: () => void): void {
   if (Platform.OS === 'web' && typeof window !== 'undefined') {
@@ -33,6 +35,11 @@ export default function AISettingsScreen() {
   const [message, setMessage] = useState<{ kind: 'ok' | 'error'; text: string } | null>(null);
   const [consentModalVisible, setConsentModalVisible] = useState(false);
 
+  // 模型目录临时状态，不持久化
+  const [models, setModels] = useState<DeepSeekModelInfo[] | null>(null);
+  const [loadingModels, setLoadingModels] = useState(false);
+  const [modelError, setModelError] = useState<string | null>(null);
+
   const flash = (kind: 'ok' | 'error', text: string) => setMessage({ kind, text });
 
   const handleSaveKey = () => {
@@ -41,6 +48,48 @@ export default function AISettingsScreen() {
     flash('ok', trimmed ? 'API Key 已保存（仅存储在本机）' : 'API Key 已清除');
   };
 
+  /** 获取可用模型列表 */
+  const handleFetchModels = async () => {
+    const trimmed = keyInput.trim();
+    if (!trimmed) {
+      flash('error', '请先输入 API Key');
+      return;
+    }
+    // 先保存 Key 再获取
+    updateAISettings({ apiKey: trimmed });
+    setLoadingModels(true);
+    setModelError(null);
+    try {
+      const list = await listDeepSeekModels(trimmed);
+      setModels(list);
+
+      if (list.length === 0) {
+        setModelError('当前账号没有可用模型');
+        return;
+      }
+
+      // 检查已选模型是否仍在列表中
+      const currentModel = aiSettings.selectedModelId;
+      const stillExists = list.some((m) => m.id === currentModel);
+
+      if (!stillExists) {
+        // 优先选择 Flash，否则选择返回列表第一项
+        const flashModel = list.find((m) => m.id === DEFAULT_DEEPSEEK_MODEL);
+        const fallback = flashModel ?? list[0]!;
+        updateAISettings({ selectedModelId: fallback.id });
+        flash('error', `已选模型「${currentModel}」已不可用，已切换为「${fallback.id}」`);
+      } else {
+        flash('ok', `获取成功，共 ${list.length} 个可用模型`);
+      }
+    } catch (error) {
+      // 请求失败时保留之前选中的模型，不静默清空
+      setModelError(error instanceof Error ? error.message : '获取模型列表失败');
+    } finally {
+      setLoadingModels(false);
+    }
+  };
+
+  /** 测试连接并获取模型 */
   const handleTest = async () => {
     const trimmed = keyInput.trim();
     if (!trimmed) {
@@ -51,7 +100,7 @@ export default function AISettingsScreen() {
     updateAISettings({ apiKey: trimmed });
     try {
       setTesting(true);
-      await testAIConnection(trimmed);
+      await testAIConnection(trimmed, aiSettings.selectedModelId);
       flash('ok', '连接成功，API Key 有效');
     } catch (error) {
       flash('error', error instanceof Error ? error.message : '连接测试失败');
@@ -60,13 +109,16 @@ export default function AISettingsScreen() {
     }
   };
 
+  const handleSelectModel = (modelId: string) => {
+    updateAISettings({ selectedModelId: modelId });
+  };
+
   const handleToggleEnabled = (value: boolean) => {
     updateAISettings({ enabled: value });
   };
 
   const handleToggleConsent = (value: boolean) => {
     if (value) {
-      // 开启同意时弹出说明
       setConsentModalVisible(true);
     } else {
       setAIConsent(false);
@@ -102,6 +154,9 @@ export default function AISettingsScreen() {
   const openDeepSeekPrivacy = () => {
     Linking.openURL('https://platform.deepseek.com/');
   };
+
+  // 判断已选模型是否在当前列表中（用于失效提示）
+  const selectedModelInList = models?.some((m) => m.id === aiSettings.selectedModelId) ?? true;
 
   return (
     <Screen scroll contentStyle={styles.content}>
@@ -167,6 +222,75 @@ export default function AISettingsScreen() {
             <Text style={styles.secondaryButtonText}>测试连接</Text>
           </Pressable>
         </View>
+      </View>
+
+      {/* 模型选择 */}
+      <View style={styles.section}>
+        <View style={styles.modelSectionHeader}>
+          <Text style={styles.sectionTitle}>模型选择</Text>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="刷新模型列表"
+            disabled={loadingModels || !keyInput.trim()}
+            onPress={handleFetchModels}
+            style={[styles.refreshButton, (loadingModels || !keyInput.trim()) && styles.buttonDisabled]}
+          >
+            {loadingModels ? <ActivityIndicator color={colors.cyan} size={14} /> : <RefreshCw color={colors.cyan} size={14} />}
+            <Text style={styles.refreshText}>{loadingModels ? '获取中...' : '获取可用模型'}</Text>
+          </Pressable>
+        </View>
+        <Text style={styles.sectionDesc}>
+          所有 AI 功能使用同一个模型。健身问答使用非思考模式；计划生成和训练分析使用思考模式。
+        </Text>
+        <Text style={styles.currentModelText}>
+          当前模型：<Text style={styles.currentModelId}>{aiSettings.selectedModelId || '未选择'}</Text>
+        </Text>
+
+        {/* 无 Key 时提示 */}
+        {!keyInput.trim() && !models && (
+          <Text style={styles.modelHint}>请先填写 API Key，然后点击「获取可用模型」</Text>
+        )}
+
+        {/* 模型列表 */}
+        {models && models.length > 0 && (
+          <View style={styles.modelList}>
+            {models.map((model) => {
+              const selected = model.id === aiSettings.selectedModelId;
+              return (
+                <Pressable
+                  accessibilityRole="radio"
+                  accessibilityState={{ selected }}
+                  key={model.id}
+                  onPress={() => handleSelectModel(model.id)}
+                  style={[styles.modelItem, selected && styles.modelItemSelected]}
+                >
+                  <View style={[styles.radio, selected && styles.radioSelected]}>
+                    {selected ? <Check color={colors.ink} size={12} /> : null}
+                  </View>
+                  <View style={styles.modelCopy}>
+                    <Text style={[styles.modelId, selected && styles.modelIdSelected]}>{model.id}</Text>
+                    {model.ownedBy ? <Text style={styles.modelOwner}>{model.ownedBy}</Text> : null}
+                  </View>
+                </Pressable>
+              );
+            })}
+          </View>
+        )}
+
+        {/* 空列表提示 */}
+        {models && models.length === 0 && (
+          <Text style={styles.modelError}>当前账号没有可用模型，请检查 API Key 或账户状态。</Text>
+        )}
+
+        {/* 已选模型失效提示 */}
+        {models && models.length > 0 && !selectedModelInList && (
+          <Text style={styles.modelError}>已选模型不在当前列表中，请重新选择或刷新模型列表。</Text>
+        )}
+
+        {/* 请求错误提示 */}
+        {modelError && (
+          <Text style={styles.modelError}>{modelError}</Text>
+        )}
       </View>
 
       {/* 隐私同意 */}
@@ -242,6 +366,23 @@ const styles = StyleSheet.create({
   secondaryButton: { flex: 1, height: 44, borderRadius: radii.pill, borderWidth: 1, borderColor: colors.cyan, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: spacing.sm },
   secondaryButtonText: { ...typography.label, color: colors.cyan, fontSize: 13 },
   buttonDisabled: { opacity: 0.45 },
+  // 模型选择区域
+  modelSectionHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  refreshButton: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, height: 34, paddingHorizontal: spacing.md, borderRadius: radii.pill, borderWidth: 1, borderColor: colors.cyan },
+  refreshText: { ...typography.label, color: colors.cyan, fontSize: 12 },
+  currentModelText: { ...typography.body, color: colors.textMuted, fontSize: 12, marginTop: spacing.sm },
+  currentModelId: { ...typography.label, color: colors.signal, fontSize: 12 },
+  modelHint: { ...typography.body, color: colors.textDim, fontSize: 11, marginTop: spacing.md, lineHeight: 16 },
+  modelList: { marginTop: spacing.md, gap: spacing.sm },
+  modelItem: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: spacing.md, paddingHorizontal: spacing.lg, borderRadius: radii.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface },
+  modelItemSelected: { borderColor: colors.signal, backgroundColor: colors.signalSoft },
+  radio: { width: 20, height: 20, borderRadius: 10, borderWidth: 2, borderColor: colors.border, alignItems: 'center', justifyContent: 'center' },
+  radioSelected: { borderColor: colors.signal, backgroundColor: colors.signal },
+  modelCopy: { flex: 1 },
+  modelId: { ...typography.label, color: colors.text, fontSize: 13 },
+  modelIdSelected: { color: colors.signal },
+  modelOwner: { ...typography.body, color: colors.textDim, fontSize: 10, marginTop: 2 },
+  modelError: { ...typography.body, color: colors.danger, fontSize: 11, marginTop: spacing.md, lineHeight: 16 },
   dangerButton: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.sm, marginTop: spacing.md, height: 44, borderRadius: radii.pill, borderWidth: 1, borderColor: colors.danger },
   dangerButtonText: { ...typography.label, color: colors.danger, fontSize: 13 },
   linkRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginTop: spacing.lg },

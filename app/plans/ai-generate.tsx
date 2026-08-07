@@ -96,7 +96,7 @@ export default function AIGeneratePlanScreen() {
     try {
       const context = buildAIContext(profile, weight, workoutLogs, allExercises);
       const splitCount = splitChoice === 'auto' ? undefined : splitChoice;
-      const result = await generateAndMatchPlan(aiSettings.apiKey, context, allExercises, splitCount);
+      const result = await generateAndMatchPlan(aiSettings.apiKey, aiSettings.selectedModelId, context, allExercises, splitCount);
       setPreview(result);
     } catch (err) {
       setError(err instanceof Error ? err.message : '生成计划时出错，请重试');
@@ -117,7 +117,7 @@ export default function AIGeneratePlanScreen() {
       try {
         const context = buildAIContext(profile, weight, workoutLogs, allExercises);
         const splitCount = splitChoice === 'auto' ? undefined : splitChoice;
-        const result = await generateAndMatchPlan(aiSettings.apiKey, context, allExercises, splitCount);
+        const result = await generateAndMatchPlan(aiSettings.apiKey, aiSettings.selectedModelId, context, allExercises, splitCount);
         setPreview(result);
       } catch (err) {
         setError(err instanceof Error ? err.message : '生成计划时出错，请重试');

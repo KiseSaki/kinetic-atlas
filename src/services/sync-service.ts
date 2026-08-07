@@ -169,11 +169,12 @@ export function mergeTopLevelFields(remote: PersistedUserState, local: Persisted
     workoutSkips: mergeById(remote.workoutSkips, local.workoutSkips),
     bodyWeightRecords: mergeById(remote.bodyWeightRecords, local.bodyWeightRecords),
     chatSessions: mergeByIdNewest(remote.chatSessions, local.chatSessions, (session) => session.updatedAt),
-    // API Key 仅保留本地，不取远程；consentAccepted 取两者为 true；enabled 保留本地设置
+    // API Key 仅保留本地，不取远程；consentAccepted 取两者为 true；enabled 保留本地设置；selectedModelId 保留本地
     aiSettings: {
       apiKey: local.aiSettings.apiKey,
       consentAccepted: local.aiSettings.consentAccepted || remote.aiSettings.consentAccepted,
       enabled: local.aiSettings.enabled,
+      selectedModelId: local.aiSettings.selectedModelId,
     },
     favorites: [...new Set([...local.favorites, ...remote.favorites])],
     recentViewed: appendUnique(local.recentViewed, remote.recentViewed),
