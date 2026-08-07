@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { exercises } from '@/data';
-import { generateFromTemplate, matchesRegions, PLAN_TEMPLATES } from '@/services/template-service';
+import { filterTemplatesByGoal, generateFromTemplate, matchesRegions, PLAN_TEMPLATES } from '@/services/template-service';
 import type { UserProfile } from '@/types/profile';
 
 const HOME_PROFILE: UserProfile = {
@@ -15,8 +15,9 @@ const HOME_PROFILE: UserProfile = {
 };
 
 describe('计划模板结构', () => {
-  it('内置五个基础模板且训练单元数与分化数一致', () => {
-    expect(PLAN_TEMPLATES).toHaveLength(5);
+  it('内置模板覆盖三至七分化且训练单元数与分化数一致', () => {
+    expect(PLAN_TEMPLATES.length).toBeGreaterThanOrEqual(10);
+    expect(new Set(PLAN_TEMPLATES.map((template) => template.splitCount))).toEqual(new Set([3, 4, 5, 6, 7]));
     for (const template of PLAN_TEMPLATES) {
       expect(template.sessions).toHaveLength(template.splitCount);
       // 每个槽位必须有目标肌群与目标组次
@@ -34,6 +35,14 @@ describe('计划模板结构', () => {
     for (const template of PLAN_TEMPLATES) {
       const names = new Set(template.sessions.map((session) => session.name));
       expect(names.size).toBe(template.sessions.length);
+    }
+  });
+
+  it('按训练目标严格筛选，并为每个目标提供多个模板', () => {
+    for (const goal of ['hypertrophy', 'strength', 'beginner'] as const) {
+      const filtered = filterTemplatesByGoal(PLAN_TEMPLATES, goal);
+      expect(filtered.length).toBeGreaterThanOrEqual(4);
+      expect(filtered.every((template) => template.goals.includes(goal))).toBe(true);
     }
   });
 });

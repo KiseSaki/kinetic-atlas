@@ -22,7 +22,7 @@ export interface TemplateSessionPreset {
 export interface PlanTemplate {
   id: string;
   kind: TemplateKind;
-  splitCount: 3 | 4 | 5;
+  splitCount: 3 | 4 | 5 | 6 | 7;
   name: string;
   description: string;
   sessions: TemplateSessionPreset[];
@@ -97,7 +97,87 @@ export const PLAN_TEMPLATES: PlanTemplate[] = [
       { name: '全身 C', slots: [{ regions: ['quads', 'glutes'], label: '腿臀', prescription: { sets: 3, repMin: 8, repMax: 12 } }, { regions: ['pectorals', 'delts'], label: '胸肩', prescription: { sets: 3, repMin: 8, repMax: 12 } }, { regions: ['lats', 'biceps'], label: '背与手臂', prescription: { sets: 3, repMin: 8, repMax: 12 } }] },
     ],
   },
+  {
+    id: 'strength-full-body-3',
+    kind: 'full-body',
+    splitCount: 3,
+    name: '全身力量三分化',
+    description: '用深蹲、推、拉和后链模式构成三个力量训练单元，采用偏低次数区间。',
+    goals: ['strength'],
+    sessions: [
+      { name: '力量 A', slots: [{ regions: ['quads', 'glutes'], label: '蹲类', prescription: { sets: 5, repMin: 3, repMax: 6 } }, { regions: ['pectorals'], label: '水平推', prescription: { sets: 5, repMin: 3, repMax: 6 } }, { regions: ['lats', 'upper back'], label: '上肢拉', prescription: { sets: 4, repMin: 5, repMax: 8 } }] },
+      { name: '力量 B', slots: [{ regions: ['hamstrings', 'glutes'], label: '后链', prescription: { sets: 5, repMin: 3, repMax: 6 } }, { regions: ['delts'], label: '垂直推', prescription: { sets: 5, repMin: 3, repMax: 6 } }, { regions: ['lats'], label: '垂直拉', prescription: { sets: 4, repMin: 5, repMax: 8 } }] },
+      { name: '力量 C', slots: [{ regions: ['quads'], label: '腿部力量', prescription: { sets: 4, repMin: 4, repMax: 6 } }, { regions: ['pectorals', 'triceps'], label: '推力辅助', prescription: { sets: 4, repMin: 5, repMax: 8 } }, { regions: ['upper back', 'biceps'], label: '拉力辅助', prescription: { sets: 4, repMin: 5, repMax: 8 } }] },
+    ],
+  },
+  {
+    id: 'beginner-upper-lower-4',
+    kind: 'upper-lower',
+    splitCount: 4,
+    name: '新手上下肢四分化',
+    description: '上下肢交替并控制每次动作数量，适合已经熟悉全身训练的新手。',
+    goals: ['beginner'],
+    sessions: [
+      { name: '上肢基础 A', slots: [{ regions: ['pectorals'], label: '胸部', prescription: { sets: 3, repMin: 8, repMax: 12 } }, { regions: ['lats', 'upper back'], label: '背部', prescription: { sets: 3, repMin: 8, repMax: 12 } }, { regions: ['delts'], label: '肩部', prescription: { sets: 2, repMin: 10, repMax: 12 } }] },
+      { name: '下肢基础 A', slots: [{ regions: ['quads'], label: '股四头肌', prescription: { sets: 3, repMin: 8, repMax: 12 } }, { regions: ['glutes', 'hamstrings'], label: '后链', prescription: { sets: 3, repMin: 8, repMax: 12 } }, { regions: ['abs'], label: '核心', prescription: { sets: 2, repMin: 10, repMax: 15 } }] },
+      { name: '上肢基础 B', slots: [{ regions: ['lats'], label: '背部', prescription: { sets: 3, repMin: 8, repMax: 12 } }, { regions: ['pectorals', 'delts'], label: '胸肩', prescription: { sets: 3, repMin: 8, repMax: 12 } }, { regions: ['biceps', 'triceps'], label: '手臂', prescription: { sets: 2, repMin: 10, repMax: 15 } }] },
+      { name: '下肢基础 B', slots: [{ regions: ['glutes', 'hamstrings'], label: '臀腿后侧', prescription: { sets: 3, repMin: 8, repMax: 12 } }, { regions: ['quads'], label: '腿部', prescription: { sets: 3, repMin: 8, repMax: 12 } }, { regions: ['calves'], label: '小腿', prescription: { sets: 2, repMin: 12, repMax: 15 } }] },
+    ],
+  },
+  {
+    id: 'body-part-5',
+    kind: 'upper-body',
+    splitCount: 5,
+    name: '经典五分化',
+    description: '胸、背、腿、肩和手臂各占一个训练单元，适合更细致地分配训练容量。',
+    goals: ['hypertrophy', 'strength'],
+    sessions: [
+      { name: '胸部', slots: [{ regions: ['pectorals'], label: '胸部主项', prescription: { sets: 4, repMin: 6, repMax: 10 } }, { regions: ['pectorals', 'triceps'], label: '胸部辅助', prescription: { sets: 3, repMin: 8, repMax: 12 } }] },
+      { name: '背部', slots: [{ regions: ['lats'], label: '背阔肌', prescription: { sets: 4, repMin: 6, repMax: 10 } }, { regions: ['upper back'], label: '上背', prescription: { sets: 3, repMin: 8, repMax: 12 } }] },
+      { name: '腿部', slots: [{ regions: ['quads'], label: '股四头肌', prescription: { sets: 4, repMin: 6, repMax: 10 } }, { regions: ['hamstrings', 'glutes'], label: '后链', prescription: { sets: 4, repMin: 6, repMax: 10 } }, { regions: ['calves'], label: '小腿', prescription: { sets: 3, repMin: 12, repMax: 15 } }] },
+      { name: '肩部', slots: [{ regions: ['delts'], label: '三角肌', prescription: { sets: 4, repMin: 8, repMax: 12 } }, { regions: ['upper back'], label: '肩胛稳定', prescription: { sets: 3, repMin: 10, repMax: 15 } }] },
+      { name: '手臂', slots: [{ regions: ['biceps'], label: '肱二头肌', prescription: { sets: 3, repMin: 8, repMax: 12 } }, { regions: ['triceps'], label: '肱三头肌', prescription: { sets: 3, repMin: 8, repMax: 12 } }, { regions: ['forearms'], label: '前臂', prescription: { sets: 2, repMin: 10, repMax: 15 } }] },
+    ],
+  },
+  {
+    id: 'ppl-6',
+    kind: 'push-pull-legs',
+    splitCount: 6,
+    name: '推拉腿六分化',
+    description: '用 A/B 两套推、拉、腿单元形成六练循环，兼顾主要模式与动作变化。',
+    goals: ['hypertrophy', 'strength'],
+    sessions: [
+      { name: '推力 A', slots: [{ regions: ['pectorals'], label: '胸部', prescription: { sets: 4, repMin: 6, repMax: 10 } }, { regions: ['delts'], label: '肩部', prescription: { sets: 3, repMin: 8, repMax: 12 } }, { regions: ['triceps'], label: '肱三头肌', prescription: { sets: 3, repMin: 8, repMax: 12 } }] },
+      { name: '拉力 A', slots: [{ regions: ['lats'], label: '背阔肌', prescription: { sets: 4, repMin: 6, repMax: 10 } }, { regions: ['upper back'], label: '上背', prescription: { sets: 3, repMin: 8, repMax: 12 } }, { regions: ['biceps'], label: '肱二头肌', prescription: { sets: 3, repMin: 8, repMax: 12 } }] },
+      { name: '腿部 A', slots: [{ regions: ['quads'], label: '股四头肌', prescription: { sets: 4, repMin: 6, repMax: 10 } }, { regions: ['glutes'], label: '臀部', prescription: { sets: 3, repMin: 8, repMax: 12 } }, { regions: ['calves'], label: '小腿', prescription: { sets: 3, repMin: 12, repMax: 15 } }] },
+      { name: '推力 B', slots: [{ regions: ['delts'], label: '肩部', prescription: { sets: 4, repMin: 6, repMax: 10 } }, { regions: ['pectorals'], label: '胸部', prescription: { sets: 3, repMin: 8, repMax: 12 } }, { regions: ['triceps'], label: '肱三头肌', prescription: { sets: 3, repMin: 10, repMax: 15 } }] },
+      { name: '拉力 B', slots: [{ regions: ['upper back'], label: '上背', prescription: { sets: 4, repMin: 6, repMax: 10 } }, { regions: ['lats'], label: '背阔肌', prescription: { sets: 3, repMin: 8, repMax: 12 } }, { regions: ['biceps', 'forearms'], label: '手臂拉力', prescription: { sets: 3, repMin: 10, repMax: 15 } }] },
+      { name: '腿部 B', slots: [{ regions: ['hamstrings', 'glutes'], label: '后链', prescription: { sets: 4, repMin: 6, repMax: 10 } }, { regions: ['quads'], label: '股四头肌', prescription: { sets: 3, repMin: 8, repMax: 12 } }, { regions: ['abs'], label: '核心', prescription: { sets: 3, repMin: 10, repMax: 15 } }] },
+    ],
+  },
+  {
+    id: 'body-part-7',
+    kind: 'upper-body',
+    splitCount: 7,
+    name: '精细七分化',
+    description: '将主要肌群拆成七个训练单元，适合偏好短时、单重点训练的进阶训练者。',
+    goals: ['hypertrophy'],
+    sessions: [
+      { name: '胸部', slots: [{ regions: ['pectorals'], label: '胸部', prescription: { sets: 4, repMin: 8, repMax: 12 } }, { regions: ['triceps'], label: '推力辅助', prescription: { sets: 3, repMin: 10, repMax: 15 } }] },
+      { name: '背部', slots: [{ regions: ['lats'], label: '背阔肌', prescription: { sets: 4, repMin: 8, repMax: 12 } }, { regions: ['upper back'], label: '上背', prescription: { sets: 3, repMin: 10, repMax: 15 } }] },
+      { name: '股四头肌', slots: [{ regions: ['quads'], label: '股四头肌', prescription: { sets: 4, repMin: 8, repMax: 12 } }, { regions: ['calves'], label: '小腿', prescription: { sets: 3, repMin: 12, repMax: 15 } }] },
+      { name: '肩部', slots: [{ regions: ['delts'], label: '三角肌', prescription: { sets: 4, repMin: 8, repMax: 12 } }, { regions: ['upper back'], label: '肩胛稳定', prescription: { sets: 3, repMin: 10, repMax: 15 } }] },
+      { name: '手臂', slots: [{ regions: ['biceps'], label: '肱二头肌', prescription: { sets: 3, repMin: 8, repMax: 12 } }, { regions: ['triceps'], label: '肱三头肌', prescription: { sets: 3, repMin: 8, repMax: 12 } }, { regions: ['forearms'], label: '前臂', prescription: { sets: 2, repMin: 12, repMax: 15 } }] },
+      { name: '臀腿后侧', slots: [{ regions: ['hamstrings'], label: '腘绳肌', prescription: { sets: 4, repMin: 8, repMax: 12 } }, { regions: ['glutes'], label: '臀肌', prescription: { sets: 4, repMin: 8, repMax: 12 } }] },
+      { name: '核心与小腿', slots: [{ regions: ['abs'], label: '核心', prescription: { sets: 4, repMin: 10, repMax: 15 } }, { regions: ['calves'], label: '小腿', prescription: { sets: 4, repMin: 12, repMax: 20 } }] },
+    ],
+  },
 ];
+
+/** 目标按钮使用严格筛选，避免不匹配模板继续混在列表中。 */
+export function filterTemplatesByGoal(templates: PlanTemplate[], goal: TemplateGoal): PlanTemplate[] {
+  return templates.filter((template) => template.goals.includes(goal));
+}
 
 export interface TemplateSlotChoice {
   slotIndex: number;

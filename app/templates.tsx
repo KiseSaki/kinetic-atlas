@@ -6,7 +6,7 @@ import { Screen } from '@/components/Screen';
 import { PageHeader } from '@/components/PageHeader';
 import { exercises } from '@/data';
 import { useUserStore } from '@/stores/user-store';
-import { generateFromTemplate, PLAN_TEMPLATES, type PlanTemplate, type TemplateGenerationResult, type TemplateGoal } from '@/services/template-service';
+import { filterTemplatesByGoal, generateFromTemplate, PLAN_TEMPLATES, type PlanTemplate, type TemplateGenerationResult, type TemplateGoal } from '@/services/template-service';
 import { colors, radii, spacing, typography } from '@/theme/tokens';
 import type { TrainingGoal } from '@/types/exercise';
 
@@ -30,14 +30,17 @@ export default function TemplatesScreen() {
   const [result, setResult] = useState<TemplateGenerationResult | null>(null);
   const [saveError, setSaveError] = useState<string | null>(null);
 
-  // 根据用户经验，模板列表按目标匹配度排序；新手优先显示全身与上肢分化
-  const sortedTemplates = useMemo(() => {
-    const rank = (template: PlanTemplate) => {
-      if (template.goals.includes(profile.experience === 'beginner' ? 'beginner' : selectedGoal)) return 0;
-      return 1;
-    };
-    return [...PLAN_TEMPLATES].sort((a, b) => rank(a) - rank(b));
-  }, [profile.experience, selectedGoal]);
+  const filteredTemplates = useMemo(
+    () => filterTemplatesByGoal(PLAN_TEMPLATES, selectedGoal),
+    [selectedGoal],
+  );
+
+  const selectGoal = (goal: TemplateGoal) => {
+    setSelectedGoal(goal);
+    setSelectedTemplate(null);
+    setResult(null);
+    setSaveError(null);
+  };
 
   const generate = (template: PlanTemplate) => {
     setSelectedTemplate(template);
@@ -94,7 +97,7 @@ export default function TemplatesScreen() {
               accessibilityRole="button"
               accessibilityState={{ selected: selectedGoal === goal }}
               key={goal}
-              onPress={() => setSelectedGoal(goal)}
+              onPress={() => selectGoal(goal)}
               style={[styles.goalChip, selectedGoal === goal && styles.goalChipOn]}
             >
               <Text style={[styles.goalChipText, selectedGoal === goal && styles.goalChipTextOn]}>{goalLabel(goal)}</Text>
@@ -104,7 +107,7 @@ export default function TemplatesScreen() {
       </View>
 
       <View style={styles.list}>
-        {sortedTemplates.map((template) => (
+        {filteredTemplates.map((template) => (
           <Pressable
             accessibilityRole="button"
             key={template.id}
