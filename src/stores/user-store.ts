@@ -9,6 +9,7 @@ import {
 } from './user-persistence';
 import { exerciseById } from '@/data';
 import { advanceCycleIndex, adjustCurrentSession, clonePlan, computeExerciseSummary, createInitialSets, createSkipRecord, createWorkoutLog, hasAtLeastOneCompleted, normalizeExerciseSets, recallLastSets, totalRestSeconds } from '@/services/training-cycle-service';
+import { exportBackup, parseBackup, summarizeBackup, type BackupSummary } from '@/services/backup-service';
 import { toLocalDateKey } from '@/services/calendar-service';
 import type { PlanSession, SplitCount, TrainingPlan, WorkoutDraft, WorkoutExerciseResult, WorkoutSet, WorkoutSetPatch, WorkoutSetType } from '@/types/training';
 import type { UserProfile } from '@/types/profile';
@@ -53,6 +54,8 @@ export interface UserState extends PersistedUserState {
   toggleDeloadSession: (planId: string, sessionId: string) => void;
   skipWorkout: (planId: string, reason: string) => void;
   toggleReminder: (planId: string) => void;
+  createBackup: () => string;
+  importBackup: (json: string) => BackupSummary;
   startWorkout: (planId: string) => void;
   updateWorkoutExercise: (planExerciseId: string, patch: Partial<Pick<WorkoutExerciseResult, 'completed' | 'actualSets' | 'actualReps' | 'actualWeightKg' | 'note'>>) => void;
   updateWorkoutSet: (planExerciseId: string, setId: string, patch: WorkoutSetPatch) => void;
@@ -211,6 +214,19 @@ export const useUserStore = create<UserState>()(
             plan.id === planId ? { ...plan, reminderEnabled: !plan.reminderEnabled, updatedAt: new Date().toISOString() } : plan,
           ),
         })),
+
+      createBackup: () => {
+        const state = get();
+        return exportBackup(partializeUserState(state), new Date().toISOString());
+      },
+
+      importBackup: (json) => {
+        const backup = parseBackup(json);
+        const summary = summarizeBackup(backup);
+        // 覆盖式导入训练数据；收藏/偏好等基础字段随备份恢复
+        set(backup.data);
+        return summary;
+      },
 
       startWorkout: (planId) => {
         const state = get();
