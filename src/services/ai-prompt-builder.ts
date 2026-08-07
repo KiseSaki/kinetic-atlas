@@ -61,8 +61,8 @@ function formatProfileSummary(profile: UserProfile): string {
   if (profile.avoidedPatterns.length > 0) {
     lines.push(`- 回避动作模式：${profile.avoidedPatterns.join('、')}`);
   }
-  if (profile.availableDaysPerWeek) {
-    lines.push(`- 每周可练天数：${profile.availableDaysPerWeek}`);
+  if (profile.preferredSplitCount) {
+    lines.push(`- 偏好每轮 ${profile.preferredSplitCount} 练`);
   }
   if (profile.preferredSessionDurationMin) {
     lines.push(`- 每次训练时长：${profile.preferredSessionDurationMin} 分钟`);
@@ -145,9 +145,8 @@ export function buildPlanGenerationPrompt(context: AIContext, splitCount?: Split
   sections.push('3. 训练计划应为循环训练，分化数为 3-7；');
   if (splitCount) {
     sections.push(`4. 分化数必须为 ${splitCount}；`);
-  }
-  if (profile.availableDaysPerWeek) {
-    sections.push(`${splitCount ? '5' : '4'}. 每周可练 ${profile.availableDaysPerWeek} 天，计划应匹配此频率；`);
+  } else if (profile.preferredSplitCount) {
+    sections.push(`4. 偏好分化数为 ${profile.preferredSplitCount}；`);
   }
   sections.push('');
   sections.push('## 输出格式');

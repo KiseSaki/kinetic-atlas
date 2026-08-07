@@ -94,14 +94,6 @@ export default function PersonalizationScreen() {
         <View style={styles.chips}>{movementPatterns.map((item) => <Chip key={item} label={item} onPress={() => toggleListValue('avoidedPatterns', item)} selected={profile.avoidedPatterns.includes(item)} />)}</View>
       </SettingSection>
 
-      <SettingSection title="每周训练次数" description="用于展示训练频率偏好">
-        <View style={styles.counter}>
-          <Pressable accessibilityLabel="减少训练次数" onPress={() => updateProfile({ weeklyFrequency: Math.max(1, profile.weeklyFrequency - 1) })} style={styles.counterButton}><Minus color={colors.text} size={18} /></Pressable>
-          <View style={styles.counterValue}><Text style={styles.counterNumber}>{profile.weeklyFrequency}</Text><Text style={styles.counterUnit}>次 / 周</Text></View>
-          <Pressable accessibilityLabel="增加训练次数" onPress={() => updateProfile({ weeklyFrequency: Math.min(7, profile.weeklyFrequency + 1) })} style={styles.counterButton}><Plus color={colors.text} size={18} /></Pressable>
-        </View>
-      </SettingSection>
-
       <SettingSection title="身体数据" description="身高用于计算 BMI，性别和年龄仅供 AI 计划生成参考">
         <View style={styles.chips}>
           <Chip label="男" onPress={() => updateProfile({ gender: 'male' })} selected={profile.gender === 'male'} />
@@ -121,9 +113,9 @@ export default function PersonalizationScreen() {
         ) : null}
       </SettingSection>
 
-      <SettingSection title="训练频率偏好" description="每周可练天数和每次训练时长，用于 AI 计划生成时控制动作数量">
+      <SettingSection title="训练轮次偏好" description="每轮训练次数和每次训练时长，用于 AI 计划生成时控制计划规模">
         <View style={styles.bodyDataRow}>
-          <NumberStepper label="可练天数" unit="天/周" value={profile.availableDaysPerWeek} min={1} max={7} onChange={(value) => updateProfile({ availableDaysPerWeek: value })} />
+          <NumberStepper label="每轮训练次数" unit="练" value={profile.preferredSplitCount} min={3} max={7} onChange={(value) => updateProfile({ preferredSplitCount: value as 3 | 4 | 5 | 6 | 7 })} />
           <NumberStepper label="训练时长" unit="分钟" value={profile.preferredSessionDurationMin} min={15} max={120} step={5} onChange={(value) => updateProfile({ preferredSessionDurationMin: value })} />
         </View>
       </SettingSection>
@@ -167,11 +159,6 @@ const styles = StyleSheet.create({
   sectionDescription: { ...typography.body, color: colors.textDim, fontSize: 11, marginTop: 4 },
   sectionBody: { marginTop: spacing.md },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
-  counter: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
-  counterButton: { width: 44, height: 44, borderRadius: 14, backgroundColor: colors.surfaceMuted, alignItems: 'center', justifyContent: 'center' },
-  counterValue: { minWidth: 90, alignItems: 'center' },
-  counterNumber: { ...typography.data, color: colors.signal, fontSize: 26 },
-  counterUnit: { ...typography.label, color: colors.textMuted, fontSize: 10 },
   bodyDataRow: { flexDirection: 'row', gap: spacing.lg, marginTop: spacing.md },
   stepperField: { flex: 1, gap: spacing.xs },
   stepperLabel: { ...typography.body, color: colors.textDim, fontSize: 10 },

@@ -19,7 +19,7 @@ import type { BodyWeightRecord, WeightSource } from '@/types/body-weight';
 import type { AISettings, ChatRole, ChatSession } from '@/types/ai';
 import { defaultAISettings } from '@/types/ai';
 
-const CURRENT_VERSION = 8;
+const CURRENT_VERSION = 9;
 
 let setIdCounter = 0;
 function emptySet(type: WorkoutSetType): WorkoutSet {

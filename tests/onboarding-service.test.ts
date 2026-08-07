@@ -46,7 +46,7 @@ describe('getOnboardingDefaults', () => {
 
   it('返回合理的频率默认值', () => {
     const defaults = getOnboardingDefaults();
-    expect(defaults.availableDaysPerWeek).toBe(defaultProfile.weeklyFrequency);
+    expect(defaults.preferredSplitCount).toBe(defaultProfile.preferredSplitCount);
     expect(defaults.preferredSessionDurationMin).toBe(60);
   });
 
@@ -143,14 +143,14 @@ describe('validateOnboardingStep', () => {
   });
 
   it('frequency 步骤验证合法频率', () => {
-    expect(validateOnboardingStep('frequency', { availableDaysPerWeek: 3, preferredSessionDurationMin: 60 })).toBe(true);
-    expect(validateOnboardingStep('frequency', { availableDaysPerWeek: 1 })).toBe(true);
+    expect(validateOnboardingStep('frequency', { preferredSplitCount: 3, preferredSessionDurationMin: 60 })).toBe(true);
+    expect(validateOnboardingStep('frequency', { preferredSplitCount: 7 })).toBe(true);
     expect(validateOnboardingStep('frequency', { preferredSessionDurationMin: 120 })).toBe(true);
   });
 
   it('frequency 步骤拒绝越界值', () => {
-    expect(validateOnboardingStep('frequency', { availableDaysPerWeek: 0 })).toBe(false);
-    expect(validateOnboardingStep('frequency', { availableDaysPerWeek: 8 })).toBe(false);
+    expect(validateOnboardingStep('frequency', { preferredSplitCount: 2 })).toBe(false);
+    expect(validateOnboardingStep('frequency', { preferredSplitCount: 8 })).toBe(false);
     expect(validateOnboardingStep('frequency', { preferredSessionDurationMin: 10 })).toBe(false);
     expect(validateOnboardingStep('frequency', { preferredSessionDurationMin: 200 })).toBe(false);
   });
@@ -185,14 +185,14 @@ describe('onboardingStateToProfilePatch', () => {
     state.gender = 'male';
     state.age = 25;
     state.heightCm = 175;
-    state.availableDaysPerWeek = 4;
+    state.preferredSplitCount = 4;
     state.preferredSessionDurationMin = 90;
 
     const patch = onboardingStateToProfilePatch(state);
     expect(patch.gender).toBe('male');
     expect(patch.age).toBe(25);
     expect(patch.heightCm).toBe(175);
-    expect(patch.availableDaysPerWeek).toBe(4);
+    expect(patch.preferredSplitCount).toBe(4);
     expect(patch.preferredSessionDurationMin).toBe(90);
   });
 

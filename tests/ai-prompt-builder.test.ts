@@ -109,7 +109,7 @@ describe('filterExercisesForAI', () => {
 
 describe('buildPlanGenerationPrompt', () => {
   const context: AIContext = {
-    profile: { ...defaultProfile, gender: 'male', age: 30, heightCm: 175, availableDaysPerWeek: 4, preferredSessionDurationMin: 60 },
+    profile: { ...defaultProfile, gender: 'male', age: 30, heightCm: 175, preferredSplitCount: 4, preferredSessionDurationMin: 60 },
     latestWeight: makeWeight('bw-1', 70, '2026-08-01'),
     workoutLogs: [makeLog('log-1', '2026-08-01')],
     exercises,

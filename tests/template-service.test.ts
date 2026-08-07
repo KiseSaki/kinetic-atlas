@@ -8,7 +8,7 @@ const HOME_PROFILE: UserProfile = {
   experience: 'beginner',
   availableEquipment: ['body weight', 'dumbbell'],
   location: 'home',
-  weeklyFrequency: 3,
+  preferredSplitCount: 3,
   preferredBodyParts: ['chest', 'back', 'upper legs'],
   excludedEquipment: [],
   avoidedPatterns: [],

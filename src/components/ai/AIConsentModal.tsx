@@ -31,7 +31,7 @@ export function AIConsentModal({ visible, onAccept, onDecline }: AIConsentModalP
             <View style={styles.list}>
               <Text style={styles.listItem}>• 训练偏好（目标、经验、器械、地点、偏好部位）</Text>
               <Text style={styles.listItem}>• 身体数据（年龄、性别、身高、最近体重）</Text>
-              <Text style={styles.listItem}>• 训练频率偏好（每周可练天数、每次时长）</Text>
+              <Text style={styles.listItem}>• 训练轮次偏好（每轮训练次数、每次时长）</Text>
               <Text style={styles.listItem}>• 最近 20 条打卡记录摘要（日期、动作数、组数）</Text>
               <Text style={styles.listItem}>• 按偏好筛选的动作库子集（名称、肌肉、器械、难度）</Text>
             </View>

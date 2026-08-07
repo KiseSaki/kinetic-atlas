@@ -1,6 +1,7 @@
 import { defaultProfile } from '@/stores/user-persistence';
 import type { ExperienceLevel, UserProfile } from '@/types/profile';
 import type { TrainingGoal } from '@/types/exercise';
+import type { SplitCount } from '@/types/training';
 
 /**
  * 引导流程纯函数：触发判定、默认值生成、输入验证和数据转换。
@@ -17,7 +18,7 @@ export interface OnboardingState {
   age?: number;
   heightCm?: number;
   weightKg?: number;
-  availableDaysPerWeek?: number;
+  preferredSplitCount?: SplitCount;
   preferredSessionDurationMin?: number;
 }
 
@@ -58,7 +59,7 @@ export function getOnboardingDefaults(): OnboardingState {
     experience: defaultProfile.experience,
     availableEquipment: [...defaultProfile.availableEquipment],
     location: defaultProfile.location,
-    availableDaysPerWeek: defaultProfile.weeklyFrequency,
+    preferredSplitCount: defaultProfile.preferredSplitCount,
     preferredSessionDurationMin: 60,
   };
 }
@@ -102,8 +103,8 @@ export function validateOnboardingStep(step: string, value: unknown): boolean {
     case 'frequency': {
       if (typeof value !== 'object' || value === null) return false;
       const freq = value as Record<string, unknown>;
-      if (freq.availableDaysPerWeek !== undefined) {
-        if (typeof freq.availableDaysPerWeek !== 'number' || freq.availableDaysPerWeek < 1 || freq.availableDaysPerWeek > 7) return false;
+      if (freq.preferredSplitCount !== undefined) {
+        if (typeof freq.preferredSplitCount !== 'number' || freq.preferredSplitCount < 3 || freq.preferredSplitCount > 7) return false;
       }
       if (freq.preferredSessionDurationMin !== undefined) {
         if (typeof freq.preferredSessionDurationMin !== 'number' || freq.preferredSessionDurationMin < 15 || freq.preferredSessionDurationMin > 120) return false;
@@ -126,7 +127,7 @@ export function onboardingStateToProfilePatch(state: OnboardingState): Partial<U
   if (state.gender) patch.gender = state.gender;
   if (state.age !== undefined) patch.age = state.age;
   if (state.heightCm !== undefined) patch.heightCm = state.heightCm;
-  if (state.availableDaysPerWeek !== undefined) patch.availableDaysPerWeek = state.availableDaysPerWeek;
+  if (state.preferredSplitCount !== undefined) patch.preferredSplitCount = state.preferredSplitCount;
   if (state.preferredSessionDurationMin !== undefined) patch.preferredSessionDurationMin = state.preferredSessionDurationMin;
   return patch;
 }

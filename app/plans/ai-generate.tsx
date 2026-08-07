@@ -271,7 +271,7 @@ export default function AIGeneratePlanScreen() {
           <ConditionItem label="训练经验" value={profile.experience === 'beginner' ? '初级' : profile.experience === 'intermediate' ? '中级' : '高级'} />
           <ConditionItem label="训练地点" value={profile.location === 'home' ? '居家' : profile.location === 'gym' ? '健身房' : '户外'} />
           <ConditionItem label="可用器械" value={profile.availableEquipment.map((e) => equipmentLabel(e)).join('、') || '无'} />
-          {profile.availableDaysPerWeek ? <ConditionItem label="每周可练" value={`${profile.availableDaysPerWeek} 天`} /> : null}
+          {profile.preferredSplitCount ? <ConditionItem label="偏好每轮" value={`${profile.preferredSplitCount} 练`} /> : null}
           {profile.preferredSessionDurationMin ? <ConditionItem label="每次时长" value={`${profile.preferredSessionDurationMin} 分钟`} /> : null}
           {weight ? <ConditionItem label="最近体重" value={`${weight.weightKg} kg`} /> : null}
         </View>

@@ -125,9 +125,9 @@ export default function OnboardingScreen() {
         )}
         {currentStepId === 'frequency' && (
           <FrequencyStep
-            days={data.availableDaysPerWeek}
+            splitCount={data.preferredSplitCount}
             duration={data.preferredSessionDurationMin}
-            onDaysChange={(v) => setData({ ...data, availableDaysPerWeek: v })}
+            onSplitCountChange={(v) => setData({ ...data, preferredSplitCount: v as 3 | 4 | 5 | 6 | 7 })}
             onDurationChange={(v) => setData({ ...data, preferredSessionDurationMin: v })}
           />
         )}
@@ -314,26 +314,26 @@ function BodyStep({
 }
 
 function FrequencyStep({
-  days,
+  splitCount,
   duration,
-  onDaysChange,
+  onSplitCountChange,
   onDurationChange,
 }: {
-  days: number | undefined;
+  splitCount: number | undefined;
   duration: number | undefined;
-  onDaysChange: (v: number) => void;
+  onSplitCountChange: (v: number) => void;
   onDurationChange: (v: number) => void;
 }) {
   return (
     <View>
-      <StepHeader eyebrow="STEP 07" title="训练频率偏好" description="每周可练天数和每次训练时长，用于 AI 计划生成时控制动作数量" />
+      <StepHeader eyebrow="STEP 07" title="训练轮次偏好" description="一轮包含多少练，以及每次大约训练多久" />
       <Stepper
-        label="每周可练天数"
-        unit="天"
-        value={days ?? 3}
-        min={1}
+        label="每轮训练次数"
+        unit="练"
+        value={splitCount ?? 3}
+        min={3}
         max={7}
-        onChange={onDaysChange}
+        onChange={onSplitCountChange}
       />
       <Stepper
         label="每次训练时长"

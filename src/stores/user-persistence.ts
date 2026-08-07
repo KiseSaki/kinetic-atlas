@@ -1,5 +1,5 @@
 import type { UserProfile } from '@/types/profile';
-import type { TrainingPlan, WorkoutDraft, WorkoutLog, WorkoutSkip } from '@/types/training';
+import type { SplitCount, TrainingPlan, WorkoutDraft, WorkoutLog, WorkoutSkip } from '@/types/training';
 import type { UnlockedAchievement } from '@/types/achievements';
 import type { BodyWeightRecord } from '@/types/body-weight';
 import type { AISettings, ChatSession } from '@/types/ai';
@@ -10,7 +10,7 @@ export const defaultProfile: UserProfile = {
   experience: 'beginner',
   availableEquipment: ['body weight', 'dumbbell'],
   location: 'home',
-  weeklyFrequency: 3,
+  preferredSplitCount: 3,
   preferredBodyParts: ['chest', 'back', 'upper legs'],
   excludedEquipment: [],
   avoidedPatterns: [],
@@ -53,6 +53,23 @@ const EMPTY_TRAINING_STATE = {
   workoutSkips: [],
 } as const;
 
+/** 将旧 Profile 中的 weeklyFrequency / availableDaysPerWeek 迁移为 preferredSplitCount，并剔除旧字段。 */
+function migrateProfile(raw: Record<string, unknown>): Partial<UserProfile> {
+  const { weeklyFrequency, availableDaysPerWeek, preferredSplitCount: existing, ...rest } = raw;
+  // 已有合法 preferredSplitCount 时原样保留，否则从旧字段迁移
+  if (typeof existing === 'number' && Number.isFinite(existing) && existing >= 3 && existing <= 7) {
+    return { ...(rest as Partial<UserProfile>), preferredSplitCount: existing as SplitCount };
+  }
+  const legacy = availableDaysPerWeek ?? weeklyFrequency;
+  let preferredSplitCount: SplitCount;
+  if (typeof legacy === 'number' && Number.isFinite(legacy)) {
+    preferredSplitCount = Math.min(7, Math.max(3, Math.round(legacy))) as SplitCount;
+  } else {
+    preferredSplitCount = 3;
+  }
+  return { ...(rest as Partial<UserProfile>), preferredSplitCount };
+}
+
 export function partializeUserState(state: PersistedUserState): PersistedUserState {
   return {
     favorites: state.favorites,
@@ -81,12 +98,16 @@ export function migratePersistedState(persisted: unknown): PersistedUserState {
   const source = (persisted ?? {}) as Record<string, unknown>;
   // 旧用户（无 onboardingCompleted 字段）标记为 true，不触发引导
   const isOldUser = source.onboardingCompleted === undefined;
+  const rawProfile = typeof source.profile === 'object' && source.profile
+    ? (source.profile as Record<string, unknown>)
+    : {};
+  const migratedProfile = migrateProfile(rawProfile);
   return {
     favorites: Array.isArray(source.favorites) ? (source.favorites as string[]) : [],
     recentViewed: Array.isArray(source.recentViewed) ? (source.recentViewed as string[]) : [],
     recentSearches: Array.isArray(source.recentSearches) ? (source.recentSearches as string[]) : [],
     compareIds: Array.isArray(source.compareIds) ? (source.compareIds as string[]) : [],
-    profile: { ...defaultProfile, ...(typeof source.profile === 'object' && source.profile ? (source.profile as Partial<UserProfile>) : {}) },
+    profile: { ...defaultProfile, ...migratedProfile },
     plans: Array.isArray(source.plans) ? (source.plans as TrainingPlan[]) : [...EMPTY_TRAINING_STATE.plans],
     activePlanId: typeof source.activePlanId === 'string' ? (source.activePlanId as string) : EMPTY_TRAINING_STATE.activePlanId,
     activeWorkout: source.activeWorkout && typeof source.activeWorkout === 'object'

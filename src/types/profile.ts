@@ -1,4 +1,5 @@
 import type { TrainingGoal } from './exercise';
+import type { SplitCount } from './training';
 
 export type ExperienceLevel = 'beginner' | 'intermediate' | 'advanced';
 
@@ -7,7 +8,8 @@ export interface UserProfile {
   experience: ExperienceLevel;
   availableEquipment: string[];
   location: 'home' | 'gym' | 'outdoor';
-  weeklyFrequency: number;
+  /** 用户偏好的每轮训练单元数量，取值 3–7，不绑定自然周 */
+  preferredSplitCount: SplitCount;
   preferredBodyParts: string[];
   excludedEquipment: string[];
   avoidedPatterns: string[];
@@ -17,8 +19,6 @@ export interface UserProfile {
   age?: number;
   /** 身高（厘米），首次设置后基本不变，用于 BMI 计算 */
   heightCm?: number;
-  /** 每周可练天数，与 weeklyFrequency（推荐偏好）不同，用于 AI 计划生成 */
-  availableDaysPerWeek?: number;
   /** 每次训练时长偏好（分钟），用于 AI 计划生成时控制动作数量 */
   preferredSessionDurationMin?: number;
 }
