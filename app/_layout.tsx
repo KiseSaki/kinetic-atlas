@@ -29,6 +29,9 @@ export default function RootLayout() {
               <Stack.Screen name="muscle/[id]" options={{ headerShown: false }} />
               <Stack.Screen name="compare" options={{ headerShown: false, presentation: 'modal' }} />
               <Stack.Screen name="personalization" options={{ headerShown: false }} />
+              <Stack.Screen name="plans/index" options={{ headerShown: false }} />
+              <Stack.Screen name="plans/create" options={{ headerShown: false }} />
+              <Stack.Screen name="plans/[id]" options={{ headerShown: false }} />
               <Stack.Screen name="settings/license" options={{ headerShown: false }} />
             </Stack>
           </View>
