@@ -1,8 +1,6 @@
 import { useRouter } from 'expo-router';
 import {
-  ArrowLeft,
   Bot,
-  MessageCircle,
   Plus,
   Send,
   Trash2,
@@ -23,6 +21,7 @@ import {
   View,
 } from 'react-native';
 import { Screen } from '@/components/Screen';
+import { PageHeader } from '@/components/PageHeader';
 import { StatePanel } from '@/components/StatePanel';
 import { AIConsentModal } from '@/components/ai/AIConsentModal';
 import { ChatBubble } from '@/components/ai/ChatBubble';
@@ -419,15 +418,11 @@ function NavRow({
   canManage: boolean;
 }) {
   return (
-    <View style={styles.nav}>
-      <Pressable accessibilityLabel="返回" onPress={onBack} style={styles.navButton}>
-        <ArrowLeft color={colors.text} size={21} />
-      </Pressable>
-      <View style={styles.navCenter}>
-        <MessageCircle color={colors.cyan} size={15} />
-        <Text style={styles.navTitle}>{title}</Text>
-      </View>
-      <View style={styles.navRight}>
+    <PageHeader
+      title={title}
+      onBack={onBack}
+      style={styles.nav}
+      actions={<View style={styles.navRight}>
         {canManage && onNewSession ? (
           <Pressable accessibilityLabel="新建会话" onPress={onNewSession} style={styles.navAction}>
             <Plus color={colors.textMuted} size={18} />
@@ -443,8 +438,8 @@ function NavRow({
             <Trash2 color={colors.textDim} size={17} />
           </Pressable>
         ) : null}
-      </View>
-    </View>
+      </View>}
+    />
   );
 }
 
@@ -453,10 +448,7 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   body: { flex: 1 },
   // 导航
-  nav: { height: 48, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: spacing.lg, borderBottomWidth: 1, borderBottomColor: colors.border },
-  navButton: { width: 40, height: 40, borderRadius: 13, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
-  navCenter: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
-  navTitle: { ...typography.label, color: colors.text, fontSize: 14 },
+  nav: { height: 48, marginBottom: 0, marginHorizontal: spacing.lg, borderBottomWidth: 1, borderBottomColor: colors.border },
   navRight: { flexDirection: 'row', gap: spacing.xs },
   navAction: { width: 40, height: 40, borderRadius: 13, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
   // 空状态

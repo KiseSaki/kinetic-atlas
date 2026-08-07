@@ -1,8 +1,9 @@
 import { useRouter } from 'expo-router';
-import { ArrowLeft, Check, RefreshCw, ShieldAlert, Sparkles } from 'lucide-react-native';
+import { Check, RefreshCw, ShieldAlert, Sparkles } from 'lucide-react-native';
 import { useMemo, useState } from 'react';
 import { Alert as RNAlert, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Screen } from '@/components/Screen';
+import { PageHeader } from '@/components/PageHeader';
 import { exercises } from '@/data';
 import { useUserStore } from '@/stores/user-store';
 import { generateFromTemplate, PLAN_TEMPLATES, type PlanTemplate, type TemplateGenerationResult, type TemplateGoal } from '@/services/template-service';
@@ -79,11 +80,7 @@ export default function TemplatesScreen() {
 
   return (
     <Screen scroll contentStyle={styles.content}>
-      <View style={styles.nav}>
-        <Pressable accessibilityLabel="返回" onPress={() => router.back()} style={styles.navButton}><ArrowLeft color={colors.text} size={21} /></Pressable>
-        <Text style={styles.navTitle}>计划模板</Text>
-        <View style={styles.navSpace} />
-      </View>
+      <PageHeader title="计划模板" onBack={() => router.back()} />
 
       <Text style={styles.eyebrow}>SMART TEMPLATES</Text>
       <Text style={styles.title}>从模板开始</Text>
@@ -189,10 +186,6 @@ function equipmentLabel(value: string): string {
 
 const styles = StyleSheet.create({
   content: { paddingHorizontal: spacing.lg, paddingTop: spacing.sm },
-  nav: { height: 46, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: spacing.md },
-  navButton: { width: 42, height: 42, borderRadius: 14, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
-  navTitle: { ...typography.label, color: colors.textMuted, fontSize: 13 },
-  navSpace: { width: 42 },
   eyebrow: { ...typography.data, color: colors.signal, fontSize: 10 },
   title: { ...typography.display, color: colors.text, fontSize: 31, marginTop: 4 },
   intro: { ...typography.body, color: colors.textMuted, fontSize: 13, lineHeight: 20, marginTop: spacing.sm, maxWidth: 520 },

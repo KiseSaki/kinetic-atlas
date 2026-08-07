@@ -1,8 +1,9 @@
 import { FlashList } from '@shopify/flash-list';
 import { useRouter } from 'expo-router';
-import { ArrowLeft, Clock3, Scale } from 'lucide-react-native';
+import { Clock3, Scale } from 'lucide-react-native';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { ExerciseCard } from '@/components/ExerciseCard';
+import { PageHeader } from '@/components/PageHeader';
 import { Screen } from '@/components/Screen';
 import { StatePanel } from '@/components/StatePanel';
 import { exerciseById } from '@/data';
@@ -19,14 +20,7 @@ export default function FavoritesScreen() {
 
   return (
     <Screen>
-      <View style={styles.header}>
-        <Pressable accessibilityLabel="返回" onPress={() => router.back()} style={styles.back}><ArrowLeft color={colors.text} size={21} /></Pressable>
-        <View>
-          <Text style={styles.eyebrow}>YOUR LIBRARY</Text>
-          <Text style={styles.title}>收藏</Text>
-        </View>
-        <View style={styles.navSpace} />
-      </View>
+      <PageHeader style={styles.header} title="我的收藏" onBack={() => router.back()} />
       <View style={styles.summary}>
         <Text style={styles.summaryText}>{favoriteExercises.length} 个已收藏动作</Text>
         {compareIds.length ? (
@@ -54,11 +48,7 @@ export default function FavoritesScreen() {
 }
 
 const styles = StyleSheet.create({
-  header: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingHorizontal: spacing.lg, paddingBottom: spacing.sm },
-  back: { width: 42, height: 42, borderRadius: 14, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
-  navSpace: { width: 42 },
-  eyebrow: { ...typography.data, color: colors.signal, fontSize: 10 },
-  title: { ...typography.display, color: colors.text, fontSize: 28 },
+  header: { marginHorizontal: spacing.lg, marginBottom: spacing.sm },
   summary: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: spacing.lg, paddingBottom: spacing.md },
   summaryText: { ...typography.body, color: colors.textMuted, fontSize: 13 },
   compare: { flexDirection: 'row', gap: 6, alignItems: 'center', height: 36, paddingHorizontal: spacing.md, backgroundColor: colors.signal, borderRadius: radii.pill },

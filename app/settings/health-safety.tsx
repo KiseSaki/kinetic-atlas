@@ -1,6 +1,7 @@
 import { useRouter } from 'expo-router';
-import { ArrowLeft, Stethoscope, TriangleAlert } from 'lucide-react-native';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Stethoscope, TriangleAlert } from 'lucide-react-native';
+import { StyleSheet, Text, View } from 'react-native';
+import { PageHeader } from '@/components/PageHeader';
 import { Screen } from '@/components/Screen';
 import { colors, radii, spacing, typography } from '@/theme/tokens';
 
@@ -8,11 +9,7 @@ export default function HealthSafetyScreen() {
   const router = useRouter();
   return (
     <Screen scroll contentStyle={styles.content}>
-      <View style={styles.nav}>
-        <Pressable accessibilityLabel="返回" onPress={() => router.back()} style={styles.back}><ArrowLeft color={colors.text} size={21} /></Pressable>
-        <Text style={styles.navTitle}>健康与安全说明</Text>
-        <View style={styles.navSpace} />
-      </View>
+      <PageHeader title="健康与安全说明" onBack={() => router.back()} />
 
       <Text style={styles.eyebrow}>HEALTH & SAFETY</Text>
       <Text style={styles.title}>安全地使用训练工具</Text>
@@ -55,10 +52,6 @@ export default function HealthSafetyScreen() {
 
 const styles = StyleSheet.create({
   content: { paddingHorizontal: spacing.lg, paddingTop: spacing.sm },
-  nav: { height: 46, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: spacing.md },
-  back: { width: 42, height: 42, borderRadius: 14, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
-  navTitle: { ...typography.label, color: colors.textMuted, fontSize: 13 },
-  navSpace: { width: 42 },
   eyebrow: { ...typography.data, color: colors.signal, fontSize: 10 },
   title: { ...typography.display, color: colors.text, fontSize: 32, marginTop: 4, maxWidth: 500 },
   intro: { ...typography.body, color: colors.textMuted, fontSize: 13, lineHeight: 21, marginTop: spacing.md, maxWidth: 560 },

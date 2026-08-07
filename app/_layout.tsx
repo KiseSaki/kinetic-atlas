@@ -52,6 +52,9 @@ export default function RootLayout() {
               <Stack.Screen name="exercise/[id]" options={{ headerShown: false }} />
               <Stack.Screen name="muscle/[id]" options={{ headerShown: false }} />
               <Stack.Screen name="compare" options={{ headerShown: false, presentation: 'modal' }} />
+              <Stack.Screen name="favorites" options={{ headerShown: false }} />
+              <Stack.Screen name="body-data" options={{ headerShown: false }} />
+              <Stack.Screen name="templates" options={{ headerShown: false }} />
               <Stack.Screen name="personalization" options={{ headerShown: false }} />
               <Stack.Screen name="plans/index" options={{ headerShown: false }} />
               <Stack.Screen name="plans/create" options={{ headerShown: false }} />
@@ -66,6 +69,7 @@ export default function RootLayout() {
               <Stack.Screen name="settings/sync-conflict" options={{ headerShown: false }} />
               <Stack.Screen name="settings/achievements" options={{ headerShown: false }} />
               <Stack.Screen name="settings/reminders" options={{ headerShown: false }} />
+              <Stack.Screen name="settings/health-safety" options={{ headerShown: false }} />
               <Stack.Screen name="ai/chat" options={{ headerShown: false }} />
               <Stack.Screen name="ai/analysis" options={{ headerShown: false }} />
             </Stack>

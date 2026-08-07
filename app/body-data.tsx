@@ -1,8 +1,9 @@
 import { useRouter } from 'expo-router';
-import { ArrowLeft, Plus, Trash2 } from 'lucide-react-native';
+import { Plus, Trash2 } from 'lucide-react-native';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { NumericWheelPicker } from '@/components/NumericWheelPicker';
+import { PageHeader } from '@/components/PageHeader';
 import { Screen } from '@/components/Screen';
 import { SummaryStat } from '@/components/shared/SummaryStat';
 import { WeightLineChart, WeightTrendCard } from '@/components/shared/WeightCharts';
@@ -30,11 +31,7 @@ export default function BodyDataScreen() {
 
   return (
     <Screen scroll contentStyle={styles.content}>
-      <View style={styles.nav}>
-        <Pressable accessibilityLabel="返回" onPress={() => router.back()} style={styles.back}><ArrowLeft color={colors.text} size={21} /></Pressable>
-        <Text style={styles.navTitle}>身体数据</Text>
-        <View style={styles.navSpace} />
-      </View>
+      <PageHeader title="身体数据" onBack={() => router.back()} />
 
       <Text style={styles.eyebrow}>BODY DATA</Text>
       <Text style={styles.title}>身体数据</Text>
@@ -124,10 +121,6 @@ export default function BodyDataScreen() {
 
 const styles = StyleSheet.create({
   content: { paddingHorizontal: spacing.lg, paddingTop: spacing.sm },
-  nav: { height: 46, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: spacing.md },
-  back: { width: 42, height: 42, borderRadius: 14, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
-  navTitle: { ...typography.label, color: colors.textMuted, fontSize: 13 },
-  navSpace: { width: 42 },
   eyebrow: { ...typography.data, color: colors.signal, fontSize: 10 },
   title: { ...typography.display, color: colors.text, fontSize: 31, marginTop: 4 },
   summaryRow: { flexDirection: 'row', gap: spacing.md, marginTop: spacing.md },
