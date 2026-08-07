@@ -1,4 +1,4 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle, Ellipse, G, Path, Rect } from 'react-native-svg';
 import { colors, radii, spacing, typography } from '@/theme/tokens';
 
@@ -85,17 +85,25 @@ export function MuscleMap({
           <Path d="M162 90 C181 88 193 100 198 122 L211 215 C212 226 205 231 196 225 L173 158 Z" fill="#242A2F" />
           <Path d="M82 218 C71 251 76 301 84 326 L86 388 C87 400 101 402 108 392 L116 316 L120 240 Z" fill="#242A2F" />
           <Path d="M158 218 C169 251 164 301 156 326 L154 388 C153 400 139 402 132 392 L124 316 L120 240 Z" fill="#242A2F" />
-          {regions.map((region) => (
-            <G key={region.id} onPress={() => onRegionPress?.(region.id)}>
-              <Path
-                d={region.path}
-                fill={regionColor(region.id, primary, secondary, stabilizers)}
-                opacity={onRegionPress ? 0.95 : 0.9}
-                stroke={colors.ink}
-                strokeWidth="2"
-              />
-            </G>
-          ))}
+          {regions.map((region) => {
+            const touchProps: React.ComponentProps<typeof G> = onRegionPress
+              ? Platform.OS === 'web'
+                ? ({ onClick: () => onRegionPress(region.id) } as unknown as React.ComponentProps<typeof G>)
+                : { onPress: () => onRegionPress(region.id) }
+              : {};
+
+            return (
+              <G key={region.id} {...touchProps}>
+                <Path
+                  d={region.path}
+                  fill={regionColor(region.id, primary, secondary, stabilizers)}
+                  opacity={onRegionPress ? 0.95 : 0.9}
+                  stroke={colors.ink}
+                  strokeWidth="2"
+                />
+              </G>
+            );
+          })}
           <Ellipse cx="120" cy="405" fill={colors.black} opacity="0.26" rx="74" ry="4" />
         </Svg>
       </View>
