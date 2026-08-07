@@ -124,7 +124,12 @@ export async function probeRemoteFile(config: SyncConfig, fetchImpl?: FetchLike)
 
 /** 上传：把当前状态序列化为备份 JSON 并 PUT 到远程固定文件；冲突由调用方在写入前处理。 */
 export async function uploadBackup(state: PersistedUserState, config: SyncConfig, nowIso: string, fetchImpl?: FetchLike): Promise<void> {
-  const json = exportBackup(state, nowIso);
+  // API Key 不参与 WebDAV 同步，上传时置空
+  const safeState: PersistedUserState = {
+    ...state,
+    aiSettings: { ...state.aiSettings, apiKey: '' },
+  };
+  const json = exportBackup(safeState, nowIso);
   const url = remoteFileUrl(normalizeBaseUrl(config.baseUrl));
   const result = await requestWebDav(url, 'PUT', config, json, fetchImpl);
   if (result.status < 200 || result.status >= 300) {
@@ -163,6 +168,13 @@ export function mergeTopLevelFields(remote: PersistedUserState, local: Persisted
     workoutLogs: mergeById(remote.workoutLogs, local.workoutLogs),
     workoutSkips: mergeById(remote.workoutSkips, local.workoutSkips),
     bodyWeightRecords: mergeById(remote.bodyWeightRecords, local.bodyWeightRecords),
+    chatSessions: mergeByIdNewest(remote.chatSessions, local.chatSessions, (session) => session.updatedAt),
+    // API Key 仅保留本地，不取远程；consentAccepted 取两者为 true；enabled 保留本地设置
+    aiSettings: {
+      apiKey: local.aiSettings.apiKey,
+      consentAccepted: local.aiSettings.consentAccepted || remote.aiSettings.consentAccepted,
+      enabled: local.aiSettings.enabled,
+    },
     favorites: [...new Set([...local.favorites, ...remote.favorites])],
     recentViewed: appendUnique(local.recentViewed, remote.recentViewed),
     recentSearches: appendUnique(local.recentSearches, remote.recentSearches),

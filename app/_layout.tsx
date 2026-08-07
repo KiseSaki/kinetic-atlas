@@ -60,6 +60,7 @@ export default function RootLayout() {
               <Stack.Screen name="workout/log/[id]" options={{ headerShown: false }} />
               <Stack.Screen name="calendar" options={{ headerShown: false }} />
               <Stack.Screen name="settings/license" options={{ headerShown: false }} />
+              <Stack.Screen name="settings/ai" options={{ headerShown: false }} />
               <Stack.Screen name="settings/backup" options={{ headerShown: false }} />
               <Stack.Screen name="settings/sync" options={{ headerShown: false }} />
               <Stack.Screen name="settings/sync-conflict" options={{ headerShown: false }} />

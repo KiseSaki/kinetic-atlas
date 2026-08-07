@@ -58,6 +58,8 @@ function makeState(overrides: Partial<PersistedUserState> = {}): PersistedUserSt
     achievements: [],
     bodyWeightRecords: [],
     onboardingCompleted: true,
+    chatSessions: [],
+    aiSettings: { apiKey: '', consentAccepted: false, enabled: true },
     ...overrides,
   };
 }

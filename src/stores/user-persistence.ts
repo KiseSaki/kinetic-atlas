@@ -2,6 +2,8 @@ import type { UserProfile } from '@/types/profile';
 import type { TrainingPlan, WorkoutDraft, WorkoutLog, WorkoutSkip } from '@/types/training';
 import type { UnlockedAchievement } from '@/types/achievements';
 import type { BodyWeightRecord } from '@/types/body-weight';
+import type { AISettings, ChatSession } from '@/types/ai';
+import { defaultAISettings } from '@/types/ai';
 
 export const defaultProfile: UserProfile = {
   goal: 'hypertrophy',
@@ -37,6 +39,10 @@ export interface PersistedUserState {
   bodyWeightRecords: BodyWeightRecord[];
   /** 是否已完成首次引导；旧用户迁移后为 true，不触发引导。 */
   onboardingCompleted: boolean;
+  /** AI 聊天会话列表，持久化保存。 */
+  chatSessions: ChatSession[];
+  /** AI 设置（API Key 仅存本地，不参与 WebDAV 同步）。 */
+  aiSettings: AISettings;
 }
 
 const EMPTY_TRAINING_STATE = {
@@ -65,6 +71,8 @@ export function partializeUserState(state: PersistedUserState): PersistedUserSta
     achievements: state.achievements,
     bodyWeightRecords: state.bodyWeightRecords,
     onboardingCompleted: state.onboardingCompleted,
+    chatSessions: state.chatSessions,
+    aiSettings: state.aiSettings,
   };
 }
 
@@ -94,5 +102,9 @@ export function migratePersistedState(persisted: unknown): PersistedUserState {
     achievements: Array.isArray(source.achievements) ? (source.achievements as UnlockedAchievement[]) : [],
     bodyWeightRecords: Array.isArray(source.bodyWeightRecords) ? (source.bodyWeightRecords as BodyWeightRecord[]) : [],
     onboardingCompleted: isOldUser ? true : Boolean(source.onboardingCompleted),
+    chatSessions: Array.isArray(source.chatSessions) ? (source.chatSessions as ChatSession[]) : [],
+    aiSettings: typeof source.aiSettings === 'object' && source.aiSettings
+      ? { ...defaultAISettings, ...(source.aiSettings as Partial<AISettings>) }
+      : { ...defaultAISettings },
   };
 }

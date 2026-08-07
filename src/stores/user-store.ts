@@ -16,8 +16,10 @@ import type { PlanSession, SplitCount, TrainingPlan, WorkoutDraft, WorkoutExerci
 import type { UserProfile } from '@/types/profile';
 import type { AchievementId } from '@/types/achievements';
 import type { BodyWeightRecord, WeightSource } from '@/types/body-weight';
+import type { AISettings, ChatRole, ChatSession } from '@/types/ai';
+import { defaultAISettings } from '@/types/ai';
 
-const CURRENT_VERSION = 7;
+const CURRENT_VERSION = 8;
 
 let setIdCounter = 0;
 function emptySet(type: WorkoutSetType): WorkoutSet {
@@ -50,6 +52,12 @@ export interface UserState extends PersistedUserState {
   deleteBodyWeight: (id: string) => void;
   updateProfileHeight: (heightCm: number) => void;
   completeOnboarding: () => void;
+  updateAISettings: (patch: Partial<AISettings>) => void;
+  setAIConsent: (accepted: boolean) => void;
+  createChatSession: () => string;
+  addChatMessage: (sessionId: string, role: ChatRole, content: string) => void;
+  deleteChatSession: (sessionId: string) => void;
+  clearAllChatSessions: () => void;
   createPlan: (input: { name: string; splitCount: SplitCount; sessions: Omit<PlanSession, 'id' | 'order'>[] }) => TrainingPlan;
   updatePlan: (planId: string, patch: Partial<Pick<TrainingPlan, 'name' | 'sessions' | 'currentSessionIndex' | 'cycleNumber' | 'reminderEnabled'>>) => void;
   deletePlan: (planId: string) => void;
@@ -100,6 +108,8 @@ export const useUserStore = create<UserState>()(
       achievements: [],
       bodyWeightRecords: [],
       onboardingCompleted: false,
+      chatSessions: [],
+      aiSettings: { ...defaultAISettings },
       achievementToastQueue: [],
 
       toggleFavorite: (id) =>
@@ -148,6 +158,57 @@ export const useUserStore = create<UserState>()(
         set((state) => ({ profile: { ...state.profile, heightCm: Math.round(heightCm * 10) / 10 } })),
 
       completeOnboarding: () => set({ onboardingCompleted: true }),
+
+      updateAISettings: (patch) =>
+        set((state) => ({ aiSettings: { ...state.aiSettings, ...patch } })),
+
+      setAIConsent: (accepted) =>
+        set((state) => ({ aiSettings: { ...state.aiSettings, consentAccepted: accepted } })),
+
+      createChatSession: () => {
+        const now = new Date().toISOString();
+        const id = `chat-${now}-${Math.random().toString(36).slice(2, 8)}`;
+        const session: ChatSession = {
+          id,
+          title: '新对话',
+          messages: [],
+          createdAt: now,
+          updatedAt: now,
+        };
+        set((state) => ({ chatSessions: [...state.chatSessions, session] }));
+        return id;
+      },
+
+      addChatMessage: (sessionId, role, content) =>
+        set((state) => {
+          const now = new Date().toISOString();
+          const message = {
+            id: `msg-${now}-${Math.random().toString(36).slice(2, 8)}`,
+            role,
+            content,
+            timestamp: now,
+          };
+          return {
+            chatSessions: state.chatSessions.map((session) =>
+              session.id === sessionId
+                ? {
+                    ...session,
+                    messages: [...session.messages, message],
+                    // 第一条用户消息自动设为会话标题
+                    title: session.messages.length === 0 && role === 'user'
+                      ? content.slice(0, 20)
+                      : session.title,
+                    updatedAt: now,
+                  }
+                : session,
+            ),
+          };
+        }),
+
+      deleteChatSession: (sessionId) =>
+        set((state) => ({ chatSessions: state.chatSessions.filter((session) => session.id !== sessionId) })),
+
+      clearAllChatSessions: () => set({ chatSessions: [] }),
 
       createPlan: ({ name, splitCount, sessions }) => {
         const now = new Date().toISOString();

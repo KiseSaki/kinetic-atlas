@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { BarChart3, Bell, ChevronRight, CircleHelp, ClipboardCheck, Cloud, Database, Flame, MapPin, Plus, Scale, Settings2, ShieldCheck, Sparkles, Trophy } from 'lucide-react-native';
+import { BarChart3, Bell, Bot, ChevronRight, CircleHelp, ClipboardCheck, Cloud, Database, Flame, MapPin, Plus, Scale, Settings2, ShieldCheck, Sparkles, Trophy } from 'lucide-react-native';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import Svg, { Polyline } from 'react-native-svg';
@@ -246,6 +246,7 @@ export default function ProfileScreen() {
           <MenuRow icon={ShieldCheck} label="数据备份" meta="导入导出 · 本地 JSON" onPress={() => router.push('/settings/backup')} />
         </View>
         <View style={[styles.links, { marginTop: spacing.md }]}>
+          <MenuRow icon={Bot} label="AI 设置" meta="DeepSeek · API Key · 隐私同意" onPress={() => router.push('/settings/ai')} />
           <MenuRow icon={Database} label="数据来源与版权" meta="MIT 数据 · 媒体单独授权" onPress={() => router.push('/settings/license')} />
           <MenuRow icon={CircleHelp} label="健康与安全说明" meta="不替代医疗诊断" />
         </View>

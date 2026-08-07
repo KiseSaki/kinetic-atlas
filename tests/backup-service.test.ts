@@ -72,6 +72,8 @@ function makeState(): PersistedUserState {
     achievements: [],
     bodyWeightRecords: [],
     onboardingCompleted: true,
+    chatSessions: [],
+    aiSettings: { apiKey: '', consentAccepted: false, enabled: true },
   };
 }
 
