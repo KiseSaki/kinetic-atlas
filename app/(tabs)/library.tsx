@@ -2,7 +2,7 @@ import { FlashList } from '@shopify/flash-list';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Scale } from 'lucide-react-native';
 import { useMemo, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { FilterModal } from '@/components/FilterModal';
 import { ExerciseCard } from '@/components/ExerciseCard';
 import { SearchField } from '@/components/SearchField';
@@ -34,7 +34,9 @@ export default function LibraryScreen() {
   const debouncedQuery = useDebouncedValue(query);
   const compareIds = useUserStore((state) => state.compareIds);
   const profile = useUserStore((state) => state.profile);
+  const recentSearches = useUserStore((state) => state.recentSearches);
   const addRecentSearch = useUserStore((state) => state.addRecentSearch);
+  const clearRecentSearches = useUserStore((state) => state.clearRecentSearches);
 
   const filtered = useMemo(() => {
     const result = filterExercises(data, debouncedQuery, filters);
@@ -71,6 +73,23 @@ export default function LibraryScreen() {
           onSubmit={() => addRecentSearch(query)}
           value={query}
         />
+        {recentSearches.length ? (
+          <View style={styles.recentSearchWrap}>
+            <View style={styles.recentSearchHeader}>
+              <Text style={styles.recentSearchTitle}>最近搜索</Text>
+              <Pressable accessibilityLabel="清除最近搜索" onPress={clearRecentSearches}>
+                <Text style={styles.clearSearch}>清除</Text>
+              </Pressable>
+            </View>
+            <ScrollView horizontal contentContainerStyle={styles.recentSearches} showsHorizontalScrollIndicator={false}>
+              {recentSearches.map((item) => (
+                <Pressable key={item} onPress={() => setQuery(item)} style={styles.searchChip}>
+                  <Text style={styles.searchChipText}>{item}</Text>
+                </Pressable>
+              ))}
+            </ScrollView>
+          </View>
+        ) : null}
       </View>
       <FlashList
         contentContainerStyle={styles.list}
@@ -106,6 +125,13 @@ const styles = StyleSheet.create({
   titleRow: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', marginTop: 4, marginBottom: spacing.lg },
   title: { ...typography.display, color: colors.text, fontSize: 32 },
   count: { ...typography.data, color: colors.textMuted, fontSize: 12 },
+  recentSearchWrap: { marginTop: spacing.md },
+  recentSearchHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: spacing.sm },
+  recentSearchTitle: { ...typography.label, color: colors.textMuted, fontSize: 11 },
+  clearSearch: { ...typography.label, color: colors.signal, fontSize: 11 },
+  recentSearches: { gap: spacing.sm, paddingRight: spacing.lg },
+  searchChip: { paddingHorizontal: spacing.md, paddingVertical: 8, borderRadius: radii.pill, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
+  searchChipText: { ...typography.body, color: colors.text, fontSize: 11 },
   list: { paddingHorizontal: spacing.lg, paddingTop: spacing.sm, paddingBottom: 132 },
   item: { paddingBottom: spacing.md },
   compareBar: { position: 'absolute', left: spacing.lg, right: spacing.lg, bottom: 14, height: 58, borderRadius: radii.lg, backgroundColor: colors.surfaceRaised, borderWidth: 1, borderColor: colors.signal, flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingHorizontal: spacing.md },

@@ -42,7 +42,7 @@ const styles = StyleSheet.create({
   intro: { ...typography.body, color: colors.textMuted, fontSize: 14, lineHeight: 21, marginTop: spacing.sm, maxWidth: 520 },
   grid: { marginTop: spacing.xl, gap: spacing.md },
   gridWide: { flexDirection: 'row', alignItems: 'flex-start' },
-  map: { flex: 0.86, minWidth: 280 },
+  map: { minWidth: 280 },
   list: { flex: 1.14, minWidth: 300, borderRadius: radii.lg, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface, paddingHorizontal: spacing.lg },
   note: { flexDirection: 'row', gap: spacing.sm, alignItems: 'flex-start', paddingVertical: spacing.md, borderBottomWidth: 1, borderBottomColor: colors.border },
   noteText: { ...typography.body, color: colors.textMuted, fontSize: 11, lineHeight: 16, flex: 1 },

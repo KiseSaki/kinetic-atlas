@@ -5,7 +5,6 @@ import { Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } fr
 import { ExerciseCard } from '@/components/ExerciseCard';
 import { MuscleMap } from '@/components/MuscleMap';
 import { Screen } from '@/components/Screen';
-import { SearchField } from '@/components/SearchField';
 import { SectionHeader } from '@/components/SectionHeader';
 import { exerciseById, exercises, muscleTaxonomy } from '@/data';
 import { rankExercises } from '@/services/recommendation-service';
@@ -26,17 +25,13 @@ const quickEntries = [
 export default function HomeScreen() {
   const router = useRouter();
   const { width } = useWindowDimensions();
-  const [query, setQuery] = useState('');
   const [mapSide, setMapSide] = useState<'front' | 'back'>('front');
   const profile = useUserStore((state) => state.profile);
   const plans = useUserStore((state) => state.plans);
   const activePlanId = useUserStore((state) => state.activePlanId);
   const activeWorkout = useUserStore((state) => state.activeWorkout);
   const recentViewed = useUserStore((state) => state.recentViewed);
-  const recentSearches = useUserStore((state) => state.recentSearches);
   const favorites = useUserStore((state) => state.favorites);
-  const addRecentSearch = useUserStore((state) => state.addRecentSearch);
-  const clearRecentSearches = useUserStore((state) => state.clearRecentSearches);
 
   const recommendationPool = useMemo(() => {
     const accessible = exercises.filter(
@@ -64,12 +59,6 @@ export default function HomeScreen() {
     router.push('/workout/active');
   };
 
-  const submitSearch = () => {
-    if (!query.trim()) return;
-    addRecentSearch(query);
-    router.push({ pathname: '/library', params: { q: query.trim() } });
-  };
-
   return (
     <Screen scroll contentStyle={styles.content}>
       <View style={styles.header}>
@@ -81,23 +70,6 @@ export default function HomeScreen() {
           <Text style={styles.avatarText}>练</Text>
         </Pressable>
       </View>
-
-      <SearchField onChangeText={setQuery} onSubmit={submitSearch} value={query} />
-      {recentSearches.length ? (
-        <View style={styles.recentSearchWrap}>
-          <View style={styles.recentSearchHeader}>
-            <Text style={styles.recentSearchTitle}>最近搜索</Text>
-            <Pressable onPress={clearRecentSearches}><Text style={styles.clearSearch}>清除</Text></Pressable>
-          </View>
-          <ScrollView horizontal contentContainerStyle={styles.recentSearches} showsHorizontalScrollIndicator={false}>
-            {recentSearches.map((item) => (
-              <Pressable key={item} onPress={() => router.push({ pathname: '/library', params: { q: item } })} style={styles.searchChip}>
-                <Text style={styles.searchChipText}>{item}</Text>
-              </Pressable>
-            ))}
-          </ScrollView>
-        </View>
-      ) : null}
 
       {!activePlan ? (
         <Pressable onPress={() => router.push('/plans')} style={styles.hero}>
@@ -229,19 +201,12 @@ export default function HomeScreen() {
 
 const styles = StyleSheet.create({
   content: { paddingHorizontal: spacing.lg, paddingTop: spacing.sm },
-  header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: spacing.xl },
+  header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: spacing.lg },
   brand: { ...typography.data, color: colors.signal, fontSize: 11 },
   greeting: { ...typography.display, color: colors.text, fontSize: 28, marginTop: 5 },
   avatar: { width: 43, height: 43, borderRadius: 15, backgroundColor: colors.signal, alignItems: 'center', justifyContent: 'center' },
   avatarText: { ...typography.title, color: colors.ink, fontSize: 17 },
-  recentSearchWrap: { marginTop: spacing.md },
-  recentSearchHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: spacing.sm },
-  recentSearchTitle: { ...typography.label, color: colors.textMuted, fontSize: 11 },
-  clearSearch: { ...typography.label, color: colors.signal, fontSize: 11 },
-  recentSearches: { gap: spacing.sm, paddingRight: spacing.lg },
-  searchChip: { paddingHorizontal: spacing.md, paddingVertical: 8, borderRadius: radii.pill, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
-  searchChipText: { ...typography.body, color: colors.text, fontSize: 11 },
-  hero: { marginTop: spacing.lg, borderRadius: radii.lg, backgroundColor: colors.signal, padding: spacing.lg, overflow: 'hidden' },
+  hero: { marginTop: 0, borderRadius: radii.lg, backgroundColor: colors.signal, padding: spacing.lg, overflow: 'hidden' },
   heroTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   heroBadge: { flexDirection: 'row', gap: 5, alignItems: 'center' },
   heroBadgeText: { ...typography.label, color: colors.ink, fontSize: 12 },
