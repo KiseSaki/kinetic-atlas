@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { ArrowUpRight, ChevronRight, Dumbbell, Flame, Home as HomeIcon, Sparkles, Target } from 'lucide-react-native';
+import { ChevronRight, ClipboardCheck, Dumbbell, Flame, Home as HomeIcon, Sparkles, Target } from 'lucide-react-native';
 import { useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { ExerciseCard } from '@/components/ExerciseCard';
@@ -11,7 +11,6 @@ import { exerciseById, exercises, muscleTaxonomy } from '@/data';
 import { rankExercises } from '@/services/recommendation-service';
 import { useUserStore } from '@/stores/user-store';
 import { colors, radii, spacing, typography } from '@/theme/tokens';
-import { goalLabels } from '@/utils/labels';
 
 const quickEntries = [
   { label: '徒手训练', params: { equipment: 'body weight' }, icon: HomeIcon },
@@ -24,8 +23,6 @@ const quickEntries = [
   { label: '复合动作', params: { type: 'compound' }, icon: Flame },
   { label: '孤立动作', params: { type: 'isolation' }, icon: Target },
 ] as const;
-const dailyRotationSeed = Math.floor(Date.now() / 86_400_000);
-
 export default function HomeScreen() {
   const router = useRouter();
   const { width } = useWindowDimensions();
@@ -48,8 +45,6 @@ export default function HomeScreen() {
   }, [profile]);
   const recommendations = useMemo(() => rankExercises(recommendationPool, profile.goal, profile, 8), [profile, recommendationPool]);
   const beginnerRecommendations = useMemo(() => rankExercises(recommendationPool, 'beginner', profile, 6), [profile, recommendationPool]);
-  const dayIndex = dailyRotationSeed % Math.max(recommendations.length, 1);
-  const today = recommendations[dayIndex] ?? recommendations[0];
   const recentExercises = recentViewed.map((id) => exerciseById.get(id)).filter((item) => item !== undefined).slice(0, 6);
   const favoriteExercises = favorites.map((id) => exerciseById.get(id)).filter((item) => item !== undefined).slice(0, 6);
   const popularMuscles = muscleTaxonomy.filter((item) => ['pectoralis-major', 'latissimus', 'quadriceps', 'glute-max', 'side-deltoid'].includes(item.id));
@@ -89,23 +84,23 @@ export default function HomeScreen() {
         </View>
       ) : null}
 
-      {today ? (
-        <Pressable onPress={() => router.push(`/exercise/${today.exercise.id}`)} style={styles.hero}>
+      {(
+        <Pressable onPress={() => router.push('/plans')} style={styles.hero}>
           <View style={styles.heroTop}>
-            <View style={styles.heroBadge}><Flame color={colors.ink} size={15} /><Text style={styles.heroBadgeText}>今日一练</Text></View>
-            <Text style={styles.heroScore}>{today.score} 适配分</Text>
+            <View style={styles.heroBadge}><ClipboardCheck color={colors.ink} size={15} /><Text style={styles.heroBadgeText}>打卡</Text></View>
+            <Text style={styles.heroScore}>创建计划</Text>
           </View>
           <View style={styles.heroBody}>
             <View style={styles.heroCopy}>
-              <Text style={styles.heroTitle}>{today.exercise.chineseName}</Text>
-              <Text numberOfLines={1} style={styles.heroEnglish}>{today.exercise.name}</Text>
-              <Text style={styles.heroReason}>{today.reasons[0]}。基于你的“{goalLabels[profile.goal]}”偏好。</Text>
+              <Text style={styles.heroTitle}>创建循环训练计划</Text>
+              <Text numberOfLines={1} style={styles.heroEnglish}>三至七分化 · 周期推进</Text>
+              <Text style={styles.heroReason}>完成一次训练后，计划自动推进到下一练；你的训练记录会沉淀到“我的”和日历中。</Text>
             </View>
-            <View style={styles.heroArrow}><ArrowUpRight color={colors.ink} size={23} /></View>
+            <View style={styles.heroArrow}><ChevronRight color={colors.ink} size={23} /></View>
           </View>
-          <View style={styles.track}><View style={[styles.trackFill, { width: `${today.score}%` }]} /></View>
+          <View style={styles.track}><View style={[styles.trackFill, { width: '100%' }]} /></View>
         </Pressable>
-      ) : null}
+      )}
 
       <View style={styles.section}>
         <SectionHeader eyebrow="QUICK START" title="按条件开始" />

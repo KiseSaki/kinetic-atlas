@@ -4,7 +4,7 @@ import globals from 'globals';
 import { config, configs } from 'typescript-eslint';
 
 export default config(
-  { ignores: ['dist/**', 'node_modules/**', 'dataset/**', 'src/data/normalized/**'] },
+  { ignores: ['dist/**', 'node_modules/**', 'dataset/**', '.expo/**', 'src/data/normalized/**'] },
   js.configs.recommended,
   ...configs.recommended,
   ...expoConfig,
