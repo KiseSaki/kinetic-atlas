@@ -57,6 +57,10 @@ describe('训练校验', () => {
     expect(validatePrescription({ sets: 3, repMin: 12, repMax: 8 }).valid).toBe(false);
   });
 
+  it('动作次数没有 20 或 200 的上限', () => {
+    expect(validatePrescription({ sets: 3, repMin: 201, repMax: 500 }).valid).toBe(true);
+  });
+
   it('草稿需要至少一个完成动作', () => {
     expect(hasAtLeastOneCompleted([{ planExerciseId: 'a', exerciseId: '1', chineseNameSnapshot: '', englishNameSnapshot: '', completed: false }])).toBe(false);
     expect(hasAtLeastOneCompleted([{ planExerciseId: 'a', exerciseId: '1', chineseNameSnapshot: '', englishNameSnapshot: '', completed: true }])).toBe(true);

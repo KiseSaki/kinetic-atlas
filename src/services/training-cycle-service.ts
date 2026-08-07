@@ -46,7 +46,7 @@ export interface ValidatePrescriptionResult {
   message?: string;
 }
 
-/** 校验一组目标组次：组数 1–20，次数或时长至少配置一种，次数最小值不大于最大值。 */
+/** 校验一组目标组次：组数 1–20，次数或时长至少配置一种，次数为正整数且最小值不大于最大值。 */
 export function validatePrescription(prescription: ExercisePrescription): ValidatePrescriptionResult {
   if (!Number.isInteger(prescription.sets) || prescription.sets < 1 || prescription.sets > 20) {
     return { valid: false, message: '组数需为 1–20 的整数' };
@@ -60,8 +60,8 @@ export function validatePrescription(prescription: ExercisePrescription): Valida
     if (prescription.repMin! > prescription.repMax!) {
       return { valid: false, message: '次数最小值不能大于最大值' };
     }
-    if (prescription.repMin! < 1 || prescription.repMax! > 200) {
-      return { valid: false, message: '次数范围需在 1–200 之间' };
+    if (!Number.isInteger(prescription.repMin) || !Number.isInteger(prescription.repMax) || prescription.repMin! < 1) {
+      return { valid: false, message: '次数需为正整数' };
     }
   }
   return { valid: true };

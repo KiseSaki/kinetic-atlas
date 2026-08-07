@@ -246,7 +246,7 @@ function PlanExerciseRow({ exercise, exerciseName, onRemove, onUpdate }: { exerc
         <Pressable accessibilityLabel="移除动作" hitSlop={8} onPress={onRemove}><X color={colors.textDim} size={17} /></Pressable>
       </View>
       <View style={styles.prescriptionRow}>
-        <PrescriptionNumber label="组数" onChange={(value) => onUpdate({ ...prescription, sets: value })} value={prescription.sets} />
+        <PrescriptionNumber label="组数" max={20} onChange={(value) => onUpdate({ ...prescription, sets: value })} value={prescription.sets} />
         <PrescriptionNumber label="次" onChange={(value) => onUpdate({ ...prescription, repMin: value, repMax: value })} value={prescription.repMin ?? 8} />
         <PrescriptionNumber label="组间休息（秒）" onChange={(value) => onUpdate({ ...prescription, restSeconds: value })} value={prescription.restSeconds ?? 90} />
       </View>
@@ -254,14 +254,14 @@ function PlanExerciseRow({ exercise, exerciseName, onRemove, onUpdate }: { exerc
   );
 }
 
-function PrescriptionNumber({ label, value, onChange }: { label: string; value: number; onChange: (value: number) => void }) {
+function PrescriptionNumber({ label, max, value, onChange }: { label: string; max?: number; value: number; onChange: (value: number) => void }) {
   return (
     <View style={styles.numberField}>
       <Text style={styles.numberLabel}>{label}</Text>
       <View style={styles.numberStepper}>
         <Pressable accessibilityLabel={`减少${label}`} onPress={() => onChange(Math.max(1, value - 1))} style={styles.stepButton}><Text style={styles.stepText}>−</Text></Pressable>
         <Text style={styles.numberValue}>{value}</Text>
-        <Pressable accessibilityLabel={`增加${label}`} onPress={() => onChange(Math.min(20, value + 1))} style={styles.stepButton}><Text style={styles.stepText}>+</Text></Pressable>
+        <Pressable accessibilityLabel={`增加${label}`} onPress={() => onChange(max == null ? value + 1 : Math.min(max, value + 1))} style={styles.stepButton}><Text style={styles.stepText}>+</Text></Pressable>
       </View>
     </View>
   );
