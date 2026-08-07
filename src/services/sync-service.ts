@@ -162,10 +162,12 @@ export function mergeTopLevelFields(remote: PersistedUserState, local: Persisted
     plans: mergeByIdNewest(remote.plans, local.plans, (plan) => plan.updatedAt),
     workoutLogs: mergeById(remote.workoutLogs, local.workoutLogs),
     workoutSkips: mergeById(remote.workoutSkips, local.workoutSkips),
+    bodyWeightRecords: mergeById(remote.bodyWeightRecords, local.bodyWeightRecords),
     favorites: [...new Set([...local.favorites, ...remote.favorites])],
     recentViewed: appendUnique(local.recentViewed, remote.recentViewed),
     recentSearches: appendUnique(local.recentSearches, remote.recentSearches),
     compareIds: [...new Set([...local.compareIds, ...remote.compareIds])],
+    onboardingCompleted: local.onboardingCompleted || remote.onboardingCompleted,
   };
 }
 

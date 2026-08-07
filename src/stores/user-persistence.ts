@@ -1,6 +1,7 @@
 import type { UserProfile } from '@/types/profile';
 import type { TrainingPlan, WorkoutDraft, WorkoutLog, WorkoutSkip } from '@/types/training';
 import type { UnlockedAchievement } from '@/types/achievements';
+import type { BodyWeightRecord } from '@/types/body-weight';
 
 export const defaultProfile: UserProfile = {
   goal: 'hypertrophy',
@@ -32,6 +33,10 @@ export interface PersistedUserState {
   lastRemoteModified: string | null;
   /** 已解锁的训练成就；判定逻辑由 achievement-service 从历史重算。 */
   achievements: UnlockedAchievement[];
+  /** 体重记录列表，按时间升序存储。 */
+  bodyWeightRecords: BodyWeightRecord[];
+  /** 是否已完成首次引导；旧用户迁移后为 true，不触发引导。 */
+  onboardingCompleted: boolean;
 }
 
 const EMPTY_TRAINING_STATE = {
@@ -58,12 +63,16 @@ export function partializeUserState(state: PersistedUserState): PersistedUserSta
     lastSyncedAt: state.lastSyncedAt,
     lastRemoteModified: state.lastRemoteModified,
     achievements: state.achievements,
+    bodyWeightRecords: state.bodyWeightRecords,
+    onboardingCompleted: state.onboardingCompleted,
   };
 }
 
 /** 将任意历史持久化数据迁移到当前版本，保留旧字段并初始化训练与同步字段。 */
 export function migratePersistedState(persisted: unknown): PersistedUserState {
   const source = (persisted ?? {}) as Record<string, unknown>;
+  // 旧用户（无 onboardingCompleted 字段）标记为 true，不触发引导
+  const isOldUser = source.onboardingCompleted === undefined;
   return {
     favorites: Array.isArray(source.favorites) ? (source.favorites as string[]) : [],
     recentViewed: Array.isArray(source.recentViewed) ? (source.recentViewed as string[]) : [],
@@ -83,5 +92,7 @@ export function migratePersistedState(persisted: unknown): PersistedUserState {
     lastSyncedAt: typeof source.lastSyncedAt === 'string' ? (source.lastSyncedAt as string) : null,
     lastRemoteModified: typeof source.lastRemoteModified === 'string' ? (source.lastRemoteModified as string) : null,
     achievements: Array.isArray(source.achievements) ? (source.achievements as UnlockedAchievement[]) : [],
+    bodyWeightRecords: Array.isArray(source.bodyWeightRecords) ? (source.bodyWeightRecords as BodyWeightRecord[]) : [],
+    onboardingCompleted: isOldUser ? true : Boolean(source.onboardingCompleted),
   };
 }

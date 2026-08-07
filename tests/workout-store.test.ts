@@ -55,6 +55,8 @@ describe('训练打卡闭环', () => {
       workoutLogs: [],
       lastSyncedAt: null,
       lastRemoteModified: null,
+      bodyWeightRecords: [],
+      onboardingCompleted: false,
     });
   });
 

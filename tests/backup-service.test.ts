@@ -70,6 +70,8 @@ function makeState(): PersistedUserState {
     lastSyncedAt: null,
     lastRemoteModified: null,
     achievements: [],
+    bodyWeightRecords: [],
+    onboardingCompleted: true,
   };
 }
 
@@ -156,6 +158,8 @@ describe('备份摘要与 store 导入闭环', () => {
       workoutRestStartedAt: null,
       lastSyncedAt: null,
       lastRemoteModified: null,
+      bodyWeightRecords: [],
+      onboardingCompleted: false,
     });
   });
 
@@ -165,6 +169,7 @@ describe('备份摘要与 store 导入闭环', () => {
     expect(summary.logs).toBe(1);
     expect(summary.skips).toBe(1);
     expect(summary.favorites).toBe(1);
+    expect(summary.bodyWeightRecords).toBe(0);
   });
 
   it('store 导入备份后恢复训练数据', () => {

@@ -56,6 +56,8 @@ function makeState(overrides: Partial<PersistedUserState> = {}): PersistedUserSt
     lastSyncedAt: null,
     lastRemoteModified: null,
     achievements: [],
+    bodyWeightRecords: [],
+    onboardingCompleted: true,
     ...overrides,
   };
 }
@@ -260,6 +262,25 @@ describe('合并策略', () => {
       makeState({ favorites: ['0025', '0041'] }),
     );
     expect(merged.favorites).toEqual(['0025', '0041', '0032']);
+  });
+
+  it('体重记录按 ID 合并，onboardingCompleted 取 true', () => {
+    const remote = makeState({
+      bodyWeightRecords: [
+        { id: 'bw-1', weightKg: 70, localDate: '2026-08-01', recordedAt: '2026-08-01T08:00:00.000Z', source: 'manual' },
+      ],
+      onboardingCompleted: true,
+    });
+    const local = makeState({
+      bodyWeightRecords: [
+        { id: 'bw-2', weightKg: 71, localDate: '2026-08-02', recordedAt: '2026-08-02T08:00:00.000Z', source: 'workout' },
+      ],
+      onboardingCompleted: false,
+    });
+    const merged = mergeTopLevelFields(remote, local);
+    expect(merged.bodyWeightRecords.map((r) => r.id).sort()).toEqual(['bw-1', 'bw-2']);
+    // onboardingCompleted 取 true（任一为 true 即为 true）
+    expect(merged.onboardingCompleted).toBe(true);
   });
 
   it('applyMergeSync 下载、合并并重新上传', async () => {

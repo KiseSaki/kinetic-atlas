@@ -15,8 +15,9 @@ import { toLocalDateKey } from '@/services/calendar-service';
 import type { PlanSession, SplitCount, TrainingPlan, WorkoutDraft, WorkoutExerciseResult, WorkoutSet, WorkoutSetPatch, WorkoutSetType } from '@/types/training';
 import type { UserProfile } from '@/types/profile';
 import type { AchievementId } from '@/types/achievements';
+import type { BodyWeightRecord, WeightSource } from '@/types/body-weight';
 
-const CURRENT_VERSION = 6;
+const CURRENT_VERSION = 7;
 
 let setIdCounter = 0;
 function emptySet(type: WorkoutSetType): WorkoutSet {
@@ -45,6 +46,9 @@ export interface UserState extends PersistedUserState {
   toggleCompare: (id: string) => void;
   clearCompare: () => void;
   updateProfile: (patch: Partial<UserProfile>) => void;
+  addBodyWeight: (weightKg: number, source?: WeightSource) => void;
+  deleteBodyWeight: (id: string) => void;
+  updateProfileHeight: (heightCm: number) => void;
   createPlan: (input: { name: string; splitCount: SplitCount; sessions: Omit<PlanSession, 'id' | 'order'>[] }) => TrainingPlan;
   updatePlan: (planId: string, patch: Partial<Pick<TrainingPlan, 'name' | 'sessions' | 'currentSessionIndex' | 'cycleNumber' | 'reminderEnabled'>>) => void;
   deletePlan: (planId: string) => void;
@@ -67,7 +71,7 @@ export interface UserState extends PersistedUserState {
   startRestTimer: () => void;
   stopRestTimer: () => void;
   discardWorkout: () => void;
-  completeWorkout: () => void;
+  completeWorkout: (options?: { bodyWeightKg?: number }) => void;
   setSyncMeta: (lastSyncedAt: string | null, lastRemoteModified: string | null) => void;
   clearSyncMeta: () => void;
   unlockAchievement: (achievementId: AchievementId) => void;
@@ -93,6 +97,8 @@ export const useUserStore = create<UserState>()(
       lastSyncedAt: null,
       lastRemoteModified: null,
       achievements: [],
+      bodyWeightRecords: [],
+      onboardingCompleted: false,
       achievementToastQueue: [],
 
       toggleFavorite: (id) =>
@@ -121,6 +127,24 @@ export const useUserStore = create<UserState>()(
         }),
       clearCompare: () => set({ compareIds: [] }),
       updateProfile: (patch) => set((state) => ({ profile: { ...state.profile, ...patch } })),
+
+      addBodyWeight: (weightKg, source = 'manual') => {
+        const now = new Date().toISOString();
+        const record: BodyWeightRecord = {
+          id: `bw-${now}-${Math.random().toString(36).slice(2, 8)}`,
+          weightKg: Math.round(weightKg * 10) / 10,
+          localDate: toLocalDateKey(new Date()),
+          recordedAt: now,
+          source,
+        };
+        set((state) => ({ bodyWeightRecords: [...state.bodyWeightRecords, record] }));
+      },
+
+      deleteBodyWeight: (id) =>
+        set((state) => ({ bodyWeightRecords: state.bodyWeightRecords.filter((item) => item.id !== id) })),
+
+      updateProfileHeight: (heightCm) =>
+        set((state) => ({ profile: { ...state.profile, heightCm: Math.round(heightCm * 10) / 10 } })),
 
       createPlan: ({ name, splitCount, sessions }) => {
         const now = new Date().toISOString();
@@ -391,7 +415,7 @@ export const useUserStore = create<UserState>()(
 
       clearAchievementToast: () => set({ achievementToastQueue: [] }),
 
-      completeWorkout: () => {
+      completeWorkout: (options) => {
         const state = get();
         const draft = state.activeWorkout;
         if (!draft) return;
@@ -408,6 +432,17 @@ export const useUserStore = create<UserState>()(
           exercises: draft.exercises.map((item) => normalizeExerciseSets(item, session.exercises.find((planExercise) => planExercise.id === item.planExerciseId))),
         };
         const log = createWorkoutLog(completedDraft, plan, session, now, toLocalDateKey(new Date()), advance.completedCycle);
+        // 打卡时顺带记录体重（可选）
+        const weightRecord: BodyWeightRecord | null =
+          options?.bodyWeightKg && options.bodyWeightKg > 0
+            ? {
+                id: `bw-${now}-${Math.random().toString(36).slice(2, 8)}`,
+                weightKg: Math.round(options.bodyWeightKg * 10) / 10,
+                localDate: toLocalDateKey(new Date()),
+                recordedAt: now,
+                source: 'workout',
+              }
+            : null;
         set((current) => {
           const nextLogs = [...current.workoutLogs, log];
           // 完成打卡后从历史重算成就，首次满足的进入解锁与提示队列
@@ -423,6 +458,9 @@ export const useUserStore = create<UserState>()(
             achievementToastQueue: newAchievements.length
               ? [...current.achievementToastQueue, ...newAchievements.map((item) => item.id)]
               : current.achievementToastQueue,
+            bodyWeightRecords: weightRecord
+              ? [...current.bodyWeightRecords, weightRecord]
+              : current.bodyWeightRecords,
             plans: current.plans.map((item) =>
               item.id === plan.id
                 ? {

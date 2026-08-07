@@ -53,7 +53,7 @@ export default function BackupScreen() {
     const onConfirm = () => {
       try {
         const summary = importBackup(pasteValue.trim());
-        setMessage({ kind: 'ok', text: `导入成功：${summary.plans} 个计划、${summary.logs} 条记录、${summary.skips} 条跳过记录、${summary.favorites} 个收藏。` });
+        setMessage({ kind: 'ok', text: `导入成功：${summary.plans} 个计划、${summary.logs} 条记录、${summary.skips} 条跳过记录、${summary.favorites} 个收藏、${summary.bodyWeightRecords} 条体重记录。` });
         setPasteValue('');
       } catch (error) {
         setMessage({ kind: 'error', text: error instanceof Error ? error.message : '导入失败，备份内容无效。' });

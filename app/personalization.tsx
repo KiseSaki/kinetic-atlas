@@ -4,6 +4,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import type { ReactNode } from 'react';
 import { Chip } from '@/components/Chip';
 import { Screen } from '@/components/Screen';
+import { calculateBMI, formatBMI, latestWeight } from '@/services/body-weight-service';
 import { useUserStore } from '@/stores/user-store';
 import { colors, spacing, typography } from '@/theme/tokens';
 import type { TrainingGoal } from '@/types/exercise';
@@ -26,6 +27,10 @@ export default function PersonalizationScreen() {
   const router = useRouter();
   const profile = useUserStore((state) => state.profile);
   const updateProfile = useUserStore((state) => state.updateProfile);
+  const bodyWeightRecords = useUserStore((state) => state.bodyWeightRecords);
+
+  const latest = latestWeight(bodyWeightRecords);
+  const bmi = calculateBMI(latest?.weightKg ?? 0, profile.heightCm);
 
   const toggleEquipment = (value: string) => {
     updateProfile({
@@ -96,12 +101,56 @@ export default function PersonalizationScreen() {
           <Pressable accessibilityLabel="增加训练次数" onPress={() => updateProfile({ weeklyFrequency: Math.min(7, profile.weeklyFrequency + 1) })} style={styles.counterButton}><Plus color={colors.text} size={18} /></Pressable>
         </View>
       </SettingSection>
+
+      <SettingSection title="身体数据" description="身高用于计算 BMI，性别和年龄仅供 AI 计划生成参考">
+        <View style={styles.chips}>
+          <Chip label="男" onPress={() => updateProfile({ gender: 'male' })} selected={profile.gender === 'male'} />
+          <Chip label="女" onPress={() => updateProfile({ gender: 'female' })} selected={profile.gender === 'female'} tone="cyan" />
+        </View>
+        <View style={styles.bodyDataRow}>
+          <NumberStepper label="年龄" unit="岁" value={profile.age} min={10} max={100} onChange={(value) => updateProfile({ age: value })} />
+          <NumberStepper label="身高" unit="cm" value={profile.heightCm} min={100} max={250} onChange={(value) => updateProfile({ heightCm: value })} />
+        </View>
+        {latest ? (
+          <View style={styles.bmiRow}>
+            <Text style={styles.bmiLabel}>最近体重</Text>
+            <Text style={styles.bmiValue}>{latest.weightKg} kg</Text>
+            <Text style={styles.bmiLabel}>BMI</Text>
+            <Text style={[styles.bmiValue, { color: colors.cyan }]}>{formatBMI(bmi)}</Text>
+          </View>
+        ) : null}
+      </SettingSection>
+
+      <SettingSection title="训练频率偏好" description="每周可练天数和每次训练时长，用于 AI 计划生成时控制动作数量">
+        <View style={styles.bodyDataRow}>
+          <NumberStepper label="可练天数" unit="天/周" value={profile.availableDaysPerWeek} min={1} max={7} onChange={(value) => updateProfile({ availableDaysPerWeek: value })} />
+          <NumberStepper label="训练时长" unit="分钟" value={profile.preferredSessionDurationMin} min={15} max={120} step={5} onChange={(value) => updateProfile({ preferredSessionDurationMin: value })} />
+        </View>
+      </SettingSection>
     </Screen>
   );
 }
 
 function SettingSection({ title, description, children }: { title: string; description: string; children: ReactNode }) {
   return <View style={styles.section}><Text style={styles.sectionTitle}>{title}</Text><Text style={styles.sectionDescription}>{description}</Text><View style={styles.sectionBody}>{children}</View></View>;
+}
+
+function NumberStepper({ label, unit, value, min, max, step = 1, onChange }: { label: string; unit: string; value: number | undefined; min: number; max: number; step?: number; onChange: (value: number) => void }) {
+  const stepValue = (delta: number) => {
+    const current = value ?? min;
+    const next = Math.min(max, Math.max(min, current + delta * step));
+    onChange(next);
+  };
+  return (
+    <View style={styles.stepperField}>
+      <Text style={styles.stepperLabel}>{label}</Text>
+      <View style={styles.stepperRow}>
+        <Pressable accessibilityLabel={`减少${label}`} onPress={() => stepValue(-1)} style={styles.stepperButton}><Minus color={colors.text} size={15} /></Pressable>
+        <View style={styles.stepperValue}><Text style={styles.stepperNumber}>{value ?? '–'}</Text><Text style={styles.stepperUnit}>{unit}</Text></View>
+        <Pressable accessibilityLabel={`增加${label}`} onPress={() => stepValue(1)} style={styles.stepperButton}><Plus color={colors.text} size={15} /></Pressable>
+      </View>
+    </View>
+  );
 }
 
 const styles = StyleSheet.create({
@@ -123,4 +172,15 @@ const styles = StyleSheet.create({
   counterValue: { minWidth: 90, alignItems: 'center' },
   counterNumber: { ...typography.data, color: colors.signal, fontSize: 26 },
   counterUnit: { ...typography.label, color: colors.textMuted, fontSize: 10 },
+  bodyDataRow: { flexDirection: 'row', gap: spacing.lg, marginTop: spacing.md },
+  stepperField: { flex: 1, gap: spacing.xs },
+  stepperLabel: { ...typography.body, color: colors.textDim, fontSize: 10 },
+  stepperRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  stepperButton: { width: 36, height: 36, borderRadius: 10, backgroundColor: colors.surfaceMuted, alignItems: 'center', justifyContent: 'center' },
+  stepperValue: { flex: 1, alignItems: 'center' },
+  stepperNumber: { ...typography.data, color: colors.signal, fontSize: 20 },
+  stepperUnit: { ...typography.label, color: colors.textMuted, fontSize: 9, marginTop: 2 },
+  bmiRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginTop: spacing.md, padding: spacing.md, borderRadius: 10, backgroundColor: colors.surfaceMuted },
+  bmiLabel: { ...typography.body, color: colors.textDim, fontSize: 10 },
+  bmiValue: { ...typography.data, color: colors.signal, fontSize: 14 },
 });

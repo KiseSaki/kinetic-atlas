@@ -31,6 +31,7 @@ export interface BackupSummary {
   logs: number;
   skips: number;
   favorites: number;
+  bodyWeightRecords: number;
   exportedAt: string;
 }
 
@@ -65,6 +66,7 @@ export function summarizeBackup(backup: BackupFile): BackupSummary {
     logs: backup.data.workoutLogs.length,
     skips: backup.data.workoutSkips.length,
     favorites: backup.data.favorites.length,
+    bodyWeightRecords: backup.data.bodyWeightRecords.length,
     exportedAt: backup.exportedAt,
   };
 }

@@ -53,6 +53,7 @@ export default function ActiveWorkoutScreen() {
   const discardWorkout = useUserStore((state) => state.discardWorkout);
   const completeWorkout = useUserStore((state) => state.completeWorkout);
   const [nowTick, setNowTick] = useState(() => Date.now());
+  const [weightInput, setWeightInput] = useState('');
 
   // 每 1 秒刷新一次当前时间，驱动计时器与总时长展示；离线设备不依赖后台精确计时。
   useEffect(() => {
@@ -100,12 +101,14 @@ export default function ActiveWorkoutScreen() {
       confirmWeb('还差一步', '至少需要完成一个动作才能打卡。', () => undefined);
       return;
     }
+    const parsedWeight = parseFloat(weightInput);
+    const bodyWeightKg = parsedWeight > 0 && parsedWeight <= 300 ? parsedWeight : undefined;
     confirmWeb(
       '完成打卡',
       uncompleted > 0
-        ? `还有 ${uncompleted} 个动作未勾选，将以“未完成”保存。确定完成打卡吗？`
+        ? `还有 ${uncompleted} 个动作未勾选，将以"未完成"保存。确定完成打卡吗？`
         : '所有动作已完成，将生成训练记录并推进周期。确定完成吗？',
-      () => { completeWorkout(); router.replace('/(tabs)/profile'); },
+      () => { completeWorkout(bodyWeightKg ? { bodyWeightKg } : undefined); router.replace('/(tabs)/profile'); },
     );
   };
 
@@ -160,6 +163,20 @@ export default function ActiveWorkoutScreen() {
         <Text style={[styles.restButtonText, isResting && styles.restButtonTextActive]}>{isResting ? `停止休息 · ${formatDuration(restSeconds)}` : '开始组间休息'}</Text>
       </Pressable>
       <Text style={styles.restHint}>休息计时只作提示参考，暂停或切后台不会推进周期，也不计入训练总时长。</Text>
+
+      <View style={styles.weightSection}>
+        <Text style={styles.weightLabel}>训练后体重（可选）</Text>
+        <TextInput
+          accessibilityLabel="训练后体重"
+          keyboardType="decimal-pad"
+          onChangeText={setWeightInput}
+          placeholder="如 75.5"
+          placeholderTextColor={colors.textDim}
+          style={styles.weightField}
+          value={weightInput}
+        />
+        <Text style={styles.weightUnit}>kg</Text>
+      </View>
 
       <Pressable accessibilityRole="button" onPress={confirmComplete} style={styles.finishButton}>
         <Flag color={colors.ink} size={18} />
@@ -370,6 +387,10 @@ const styles = StyleSheet.create({
   restButtonText: { ...typography.label, color: colors.signal, fontSize: 13 },
   restButtonTextActive: { color: colors.ink },
   restHint: { ...typography.body, color: colors.textDim, fontSize: 10, textAlign: 'center', marginTop: spacing.sm },
+  weightSection: { marginTop: spacing.lg, flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  weightLabel: { ...typography.body, color: colors.textMuted, fontSize: 12 },
+  weightField: { flex: 1, height: 40, borderRadius: radii.sm, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.ink, color: colors.text, paddingHorizontal: spacing.md, fontSize: 13 },
+  weightUnit: { ...typography.label, color: colors.textMuted, fontSize: 12 },
   finishButton: { marginTop: spacing.xxl, height: 52, borderRadius: radii.pill, backgroundColor: colors.signal, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.sm },
   finishText: { ...typography.label, color: colors.ink, fontSize: 15 },
   finishHint: { ...typography.body, color: colors.textDim, fontSize: 11, textAlign: 'center', marginTop: spacing.sm, lineHeight: 16 },

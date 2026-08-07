@@ -1,9 +1,12 @@
 import { useRouter } from 'expo-router';
-import { BarChart3, Bell, ChevronRight, CircleHelp, ClipboardCheck, Cloud, Database, Flame, MapPin, Scale, Settings2, ShieldCheck, Sparkles, Trophy } from 'lucide-react-native';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { BarChart3, Bell, ChevronRight, CircleHelp, ClipboardCheck, Cloud, Database, Flame, MapPin, Plus, Scale, Settings2, ShieldCheck, Sparkles, Trophy } from 'lucide-react-native';
+import { useState } from 'react';
+import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import Svg, { Polyline } from 'react-native-svg';
 import { Screen } from '@/components/Screen';
 import { MonthCalendar } from '@/components/training/MonthCalendar';
 import { toLocalDateKey } from '@/services/calendar-service';
+import { calculateBMI, formatBMI, latestWeight, weightChange, weightTrend } from '@/services/body-weight-service';
 import { computeCurrentStreak, computeCycleStats, computeExerciseFrequency, computeTrainingVolume, computeVolumeTrend, countWorkoutFrequency, formatWeekLabel } from '@/services/statistics-service';
 import { useUserStore } from '@/stores/user-store';
 import { colors, radii, spacing, typography } from '@/theme/tokens';
@@ -17,6 +20,9 @@ export default function ProfileScreen() {
   const activePlanId = useUserStore((state) => state.activePlanId);
   const activeWorkout = useUserStore((state) => state.activeWorkout);
   const workoutLogs = useUserStore((state) => state.workoutLogs);
+  const bodyWeightRecords = useUserStore((state) => state.bodyWeightRecords);
+  const addBodyWeight = useUserStore((state) => state.addBodyWeight);
+  const [weightInput, setWeightInput] = useState('');
 
   const activePlan = plans.find((item) => item.id === activePlanId) ?? plans[0];
   const currentSession = activePlan ? activePlan.sessions[activePlan.currentSessionIndex] : undefined;
@@ -37,6 +43,13 @@ export default function ProfileScreen() {
   const volumeTrend = computeVolumeTrend(workoutLogs, now, 8);
   const maxTrendSets = Math.max(...volumeTrend.map((point) => point.totalSets), 1);
 
+  // 体重趋势由历史记录重算
+  const weightLatest = latestWeight(bodyWeightRecords);
+  const bmi = calculateBMI(weightLatest?.weightKg ?? 0, profile.heightCm);
+  const weightChangeData = weightChange(bodyWeightRecords);
+  const weightTrend30 = weightTrend(bodyWeightRecords, 30, now);
+  const weightTrend90 = weightTrend(bodyWeightRecords, 90, now);
+
   const beginWorkout = () => {
     if (!activePlan) return;
     startWorkout(activePlan.id);
@@ -54,6 +67,13 @@ export default function ProfileScreen() {
         <View style={styles.profileCopy}><Text style={styles.profileName}>{goalLabels[profile.goal]}</Text><Text style={styles.profileMeta}>{profile.weeklyFrequency} 次 / 周 · {profile.location === 'home' ? '居家' : profile.location === 'gym' ? '健身房' : '户外'}</Text></View>
         <ShieldCheck color={colors.cyan} size={22} />
       </View>
+
+      <WeightTrendCard
+        bmi={bmi}
+        change={weightChangeData}
+        latest={weightLatest}
+        trend={weightTrend30}
+      />
 
       {!activePlan ? (
         <View style={styles.emptyCard}>
@@ -114,6 +134,47 @@ export default function ProfileScreen() {
         </View>
         <VolumeTrendChart max={maxTrendSets} points={volumeTrend} />
         <Text style={styles.statsHint}>近 8 周每周总组数，组数统计正式组与递减组。</Text>
+      </View>
+
+      <View style={styles.section}>
+        <View style={styles.sectionHeader}>
+          <Text style={styles.sectionTitle}>身体数据</Text>
+          <Scale color={colors.textDim} size={16} />
+        </View>
+        <View style={styles.summaryRow}>
+          <SummaryStat label="最新体重" value={weightLatest ? `${weightLatest.weightKg} kg` : '-'} />
+          <SummaryStat label="BMI" value={formatBMI(bmi)} />
+          <SummaryStat label="体重变化" value={weightChangeData ? `${weightChangeData.change > 0 ? '+' : ''}${weightChangeData.change} kg` : '-'} />
+        </View>
+        {weightTrend90.some((point) => point.weightKg !== null) ? (
+          <WeightLineChart points={weightTrend90} />
+        ) : null}
+        <Text style={styles.statsHint}>近 90 天体重趋势，BMI 仅作参考，不构成医学诊断。</Text>
+        <View style={styles.weightInputRow}>
+          <TextInput
+            accessibilityLabel="输入体重"
+            keyboardType="decimal-pad"
+            onChangeText={setWeightInput}
+            placeholder="输入体重（kg）"
+            placeholderTextColor={colors.textDim}
+            style={styles.weightInput}
+            value={weightInput}
+          />
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => {
+              const value = parseFloat(weightInput);
+              if (value > 0 && value <= 300) {
+                addBodyWeight(value, 'manual');
+                setWeightInput('');
+              }
+            }}
+            style={styles.weightAddButton}
+          >
+            <Plus color={colors.ink} size={16} />
+            <Text style={styles.weightAddText}>记录</Text>
+          </Pressable>
+        </View>
       </View>
 
       {frequentExercises.length ? (
@@ -227,6 +288,78 @@ function MenuRow({ icon: Icon, label, meta, onPress }: { icon: typeof Scale; lab
   return <Pressable disabled={!onPress} onPress={onPress} style={styles.menuRow}><View style={styles.menuIcon}><Icon color={colors.signal} size={18} /></View><View style={styles.menuCopy}><Text style={styles.menuLabel}>{label}</Text><Text style={styles.menuMeta}>{meta}</Text></View>{onPress ? <ChevronRight color={colors.textDim} size={18} /> : null}</Pressable>;
 }
 
+/** 体重趋势卡片：最新体重、BMI、近期变化和迷你折线图。 */
+function WeightTrendCard({ latest, bmi, change, trend }: { latest: { weightKg: number } | null; bmi: number | null; change: { change: number; percent: number } | null; trend: { localDate: string; weightKg: number | null }[] }) {
+  const points = trend.filter((point) => point.weightKg !== null) as { localDate: string; weightKg: number }[];
+  return (
+    <View style={styles.weightCard}>
+      <View style={styles.weightCardTop}>
+        <View>
+          <Text style={styles.weightCardEyebrow}>WEIGHT TREND</Text>
+          <Text style={styles.weightCardValue}>{latest ? `${latest.weightKg} kg` : '未记录'}</Text>
+        </View>
+        <View style={styles.weightCardRight}>
+          <View style={styles.weightCardStat}><Text style={[styles.weightCardStatValue, { color: colors.cyan }]}>{formatBMI(bmi)}</Text><Text style={styles.weightCardStatLabel}>BMI</Text></View>
+          <View style={styles.weightCardStat}><Text style={[styles.weightCardStatValue, { color: change ? (change.change > 0 ? colors.signal : change.change < 0 ? colors.cyan : colors.textMuted) : colors.textDim }]}>{change ? `${change.change > 0 ? '+' : ''}${change.change}` : '--'}</Text><Text style={styles.weightCardStatLabel}>变化 kg</Text></View>
+        </View>
+      </View>
+      {points.length >= 2 ? <WeightSparkline points={points} /> : null}
+    </View>
+  );
+}
+
+/** 迷你折线图：用 SVG 绘制体重趋势。 */
+function WeightSparkline({ points }: { points: { weightKg: number }[] }) {
+  const weights = points.map((point) => point.weightKg);
+  const min = Math.min(...weights);
+  const max = Math.max(...weights);
+  const range = max - min || 1;
+  const width = 280;
+  const height = 40;
+  const step = width / (points.length - 1);
+  const coords = points.map((point, index) => {
+    const x = index * step;
+    const y = height - ((point.weightKg - min) / range) * height;
+    return `${x.toFixed(1)},${y.toFixed(1)}`;
+  }).join(' ');
+  return (
+    <View style={styles.sparklineWrap}>
+      <Svg height={height} width={width}>
+        <Polyline fill="none" points={coords} stroke={colors.signal} strokeWidth={2} />
+      </Svg>
+    </View>
+  );
+}
+
+/** 90 天体重折线图：用 SVG 绘制较大的趋势图。 */
+function WeightLineChart({ points }: { points: { localDate: string; weightKg: number | null }[] }) {
+  const valid = points.filter((point) => point.weightKg !== null) as { localDate: string; weightKg: number }[];
+  if (valid.length < 2) return null;
+  const weights = valid.map((point) => point.weightKg);
+  const min = Math.min(...weights);
+  const max = Math.max(...weights);
+  const range = max - min || 1;
+  const width = 300;
+  const height = 80;
+  const step = width / (valid.length - 1);
+  const coords = valid.map((point, index) => {
+    const x = index * step;
+    const y = height - ((point.weightKg - min) / range) * (height - 10) - 5;
+    return `${x.toFixed(1)},${y.toFixed(1)}`;
+  }).join(' ');
+  return (
+    <View style={styles.lineChartWrap}>
+      <Svg height={height} width={width}>
+        <Polyline fill="none" points={coords} stroke={colors.signal} strokeWidth={2} />
+      </Svg>
+      <View style={styles.lineChartLabels}>
+        <Text style={styles.lineChartLabel}>{valid[0]!.weightKg.toFixed(1)} kg</Text>
+        <Text style={styles.lineChartLabel}>{valid[valid.length - 1]!.weightKg.toFixed(1)} kg</Text>
+      </View>
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
   content: { paddingHorizontal: spacing.lg, paddingTop: spacing.sm },
   eyebrow: { ...typography.data, color: colors.signal, fontSize: 10 },
@@ -283,4 +416,20 @@ const styles = StyleSheet.create({
   menuCopy: { flex: 1 },
   menuLabel: { ...typography.label, color: colors.text, fontSize: 14 },
   menuMeta: { ...typography.body, color: colors.textDim, fontSize: 10, marginTop: 3 },
+  weightCard: { marginTop: spacing.lg, borderRadius: radii.lg, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface, padding: spacing.lg },
+  weightCardTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  weightCardEyebrow: { ...typography.data, color: colors.textDim, fontSize: 9 },
+  weightCardValue: { ...typography.title, color: colors.text, fontSize: 22, marginTop: 4 },
+  weightCardRight: { flexDirection: 'row', gap: spacing.lg },
+  weightCardStat: { alignItems: 'center' },
+  weightCardStatValue: { ...typography.data, fontSize: 16 },
+  weightCardStatLabel: { ...typography.body, color: colors.textDim, fontSize: 9, marginTop: 2 },
+  sparklineWrap: { marginTop: spacing.md, alignItems: 'center' },
+  lineChartWrap: { marginTop: spacing.md, alignItems: 'center', borderRadius: radii.md, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, padding: spacing.md },
+  lineChartLabels: { flexDirection: 'row', justifyContent: 'space-between', width: '100%', marginTop: spacing.xs },
+  lineChartLabel: { ...typography.body, color: colors.textDim, fontSize: 9 },
+  weightInputRow: { flexDirection: 'row', gap: spacing.sm, marginTop: spacing.md },
+  weightInput: { flex: 1, height: 40, borderRadius: radii.sm, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.ink, color: colors.text, paddingHorizontal: spacing.md, fontSize: 13 },
+  weightAddButton: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, height: 40, paddingHorizontal: spacing.lg, borderRadius: radii.sm, backgroundColor: colors.signal },
+  weightAddText: { ...typography.label, color: colors.ink, fontSize: 12 },
 });
