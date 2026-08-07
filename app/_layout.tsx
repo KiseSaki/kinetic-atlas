@@ -66,6 +66,8 @@ export default function RootLayout() {
               <Stack.Screen name="settings/sync-conflict" options={{ headerShown: false }} />
               <Stack.Screen name="settings/achievements" options={{ headerShown: false }} />
               <Stack.Screen name="settings/reminders" options={{ headerShown: false }} />
+              <Stack.Screen name="ai/chat" options={{ headerShown: false }} />
+              <Stack.Screen name="ai/analysis" options={{ headerShown: false }} />
             </Stack>
             <AchievementToast />
           </View>

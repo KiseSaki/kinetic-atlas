@@ -232,6 +232,10 @@ export default function ProfileScreen() {
           <MenuRow icon={Sparkles} label="计划模板" meta="推拉腿 · 上下肢 · 按偏好推荐" onPress={() => router.push('/templates')} />
           <MenuRow icon={Trophy} label="训练成就" meta="里程碑 · 正向激励" onPress={() => router.push('/settings/achievements')} />
         </View>
+        <View style={[styles.links, { marginTop: spacing.md }]}>
+          <MenuRow icon={Bot} label="AI 健身问答" meta="对话式训练指导 · 动作纠正" onPress={() => router.push('/ai/chat')} />
+          <MenuRow icon={BarChart3} label="AI 训练分析" meta="历史数据分析 · 周期建议" onPress={() => router.push('/ai/analysis')} />
+        </View>
       </View>
 
       <View style={styles.section}>
