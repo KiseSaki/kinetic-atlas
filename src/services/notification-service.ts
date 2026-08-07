@@ -86,8 +86,8 @@ export async function scheduleReminders(plans: TrainingPlan[], config: Omit<Remi
       await n.scheduleNotificationAsync({
         identifier,
         content: {
-          title: 'Kinetic Atlas',
-          body: '今天练得更好——打开 Kinetic Atlas 看看下一练',
+          title: '力迹',
+          body: '今天练得更好——打开力迹看看下一练',
           data: { planId: plan.id, type: 'reminder' },
         },
         trigger: {
@@ -121,7 +121,7 @@ export async function sendTestNotification(): Promise<void> {
     const { scheduleNotificationAsync } = await import('expo-notifications');
     await scheduleNotificationAsync({
       content: {
-        title: 'Kinetic Atlas',
+        title: '力迹',
         body: '这是一条测试提醒。如果收到说明通知配置正常——训练提醒不包含医疗诊断或治疗承诺。',
         data: { type: 'test' },
       },

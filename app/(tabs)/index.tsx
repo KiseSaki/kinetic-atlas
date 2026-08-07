@@ -63,7 +63,7 @@ export default function HomeScreen() {
     <Screen scroll contentStyle={styles.content}>
       <View style={styles.header}>
         <View>
-          <Text style={styles.brand}>KINETIC / 动作图谱</Text>
+          <Text style={styles.brand}>KINETIC / 力迹</Text>
           <Text style={styles.greeting}>今天练得更明白。</Text>
         </View>
         <Pressable accessibilityLabel="查看个人设置" onPress={() => router.push('/profile')} style={styles.avatar}>
