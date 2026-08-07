@@ -1,15 +1,37 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { Stack } from 'expo-router';
+import { Stack, useRouter, useSegments } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AchievementToast } from '@/components/AchievementToast';
+import { useUserStore } from '@/stores/user-store';
 import { colors } from '@/theme/tokens';
 
 export default function RootLayout() {
   const [queryClient] = useState(() => new QueryClient({ defaultOptions: { queries: { retry: 1 } } }));
+  const [isHydrated, setIsHydrated] = useState(useUserStore.persist.hasHydrated());
+  const onboardingCompleted = useUserStore((state) => state.onboardingCompleted);
+  const segments = useSegments();
+  const router = useRouter();
+
+  // 监听持久化hydration完成
+  useEffect(() => {
+    const unsub = useUserStore.persist.onFinishHydration(() => setIsHydrated(true));
+    return unsub;
+  }, []);
+
+  // 未完成引导时重定向到引导页
+  useEffect(() => {
+    if (!isHydrated) return;
+    const currentRoute = segments[0] as string;
+    const onOnboardingScreen = currentRoute === 'onboarding';
+    if (!onboardingCompleted && !onOnboardingScreen) {
+      router.replace('/onboarding');
+    }
+  }, [isHydrated, onboardingCompleted, segments, router]);
+
   return (
     <GestureHandlerRootView style={styles.root}>
       <SafeAreaProvider>
@@ -26,6 +48,7 @@ export default function RootLayout() {
               }}
             >
               <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+              <Stack.Screen name="onboarding" options={{ headerShown: false }} />
               <Stack.Screen name="exercise/[id]" options={{ headerShown: false }} />
               <Stack.Screen name="muscle/[id]" options={{ headerShown: false }} />
               <Stack.Screen name="compare" options={{ headerShown: false, presentation: 'modal' }} />

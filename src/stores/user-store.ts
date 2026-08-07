@@ -49,6 +49,7 @@ export interface UserState extends PersistedUserState {
   addBodyWeight: (weightKg: number, source?: WeightSource) => void;
   deleteBodyWeight: (id: string) => void;
   updateProfileHeight: (heightCm: number) => void;
+  completeOnboarding: () => void;
   createPlan: (input: { name: string; splitCount: SplitCount; sessions: Omit<PlanSession, 'id' | 'order'>[] }) => TrainingPlan;
   updatePlan: (planId: string, patch: Partial<Pick<TrainingPlan, 'name' | 'sessions' | 'currentSessionIndex' | 'cycleNumber' | 'reminderEnabled'>>) => void;
   deletePlan: (planId: string) => void;
@@ -145,6 +146,8 @@ export const useUserStore = create<UserState>()(
 
       updateProfileHeight: (heightCm) =>
         set((state) => ({ profile: { ...state.profile, heightCm: Math.round(heightCm * 10) / 10 } })),
+
+      completeOnboarding: () => set({ onboardingCompleted: true }),
 
       createPlan: ({ name, splitCount, sessions }) => {
         const now = new Date().toISOString();
