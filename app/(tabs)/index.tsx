@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { ChevronRight, ClipboardCheck, Dumbbell, Flame, Home as HomeIcon, Sparkles, Target } from 'lucide-react-native';
+import { ChevronRight, ClipboardCheck, Dumbbell, Flame, Home as HomeIcon, Play, Sparkles, Target } from 'lucide-react-native';
 import { useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { ExerciseCard } from '@/components/ExerciseCard';
@@ -29,6 +29,9 @@ export default function HomeScreen() {
   const [query, setQuery] = useState('');
   const [mapSide, setMapSide] = useState<'front' | 'back'>('front');
   const profile = useUserStore((state) => state.profile);
+  const plans = useUserStore((state) => state.plans);
+  const activePlanId = useUserStore((state) => state.activePlanId);
+  const activeWorkout = useUserStore((state) => state.activeWorkout);
   const recentViewed = useUserStore((state) => state.recentViewed);
   const recentSearches = useUserStore((state) => state.recentSearches);
   const favorites = useUserStore((state) => state.favorites);
@@ -48,6 +51,11 @@ export default function HomeScreen() {
   const recentExercises = recentViewed.map((id) => exerciseById.get(id)).filter((item) => item !== undefined).slice(0, 6);
   const favoriteExercises = favorites.map((id) => exerciseById.get(id)).filter((item) => item !== undefined).slice(0, 6);
   const popularMuscles = muscleTaxonomy.filter((item) => ['pectoralis-major', 'latissimus', 'quadriceps', 'glute-max', 'side-deltoid'].includes(item.id));
+
+  const activePlan = plans.find((item) => item.id === activePlanId) ?? plans[0];
+  const currentSession = activePlan ? activePlan.sessions[activePlan.currentSessionIndex] : undefined;
+  const workoutCompleted = activeWorkout ? activeWorkout.exercises.filter((item) => item.completed).length : 0;
+  const workoutTotal = activeWorkout?.exercises.length ?? 0;
 
   const submitSearch = () => {
     if (!query.trim()) return;
@@ -84,7 +92,7 @@ export default function HomeScreen() {
         </View>
       ) : null}
 
-      {(
+      {!activePlan ? (
         <Pressable onPress={() => router.push('/plans')} style={styles.hero}>
           <View style={styles.heroTop}>
             <View style={styles.heroBadge}><ClipboardCheck color={colors.ink} size={15} /><Text style={styles.heroBadgeText}>打卡</Text></View>
@@ -99,6 +107,38 @@ export default function HomeScreen() {
             <View style={styles.heroArrow}><ChevronRight color={colors.ink} size={23} /></View>
           </View>
           <View style={styles.track}><View style={[styles.trackFill, { width: '100%' }]} /></View>
+        </Pressable>
+      ) : activeWorkout ? (
+        <Pressable onPress={() => router.push('/workout/active')} style={styles.hero}>
+          <View style={styles.heroTop}>
+            <View style={styles.heroBadge}><ClipboardCheck color={colors.ink} size={15} /><Text style={styles.heroBadgeText}>打卡</Text></View>
+            <Text style={styles.heroScore}>继续训练</Text>
+          </View>
+          <View style={styles.heroBody}>
+            <View style={styles.heroCopy}>
+              <Text style={styles.heroTitle}>{activePlan.name}</Text>
+              <Text numberOfLines={1} style={styles.heroEnglish}>周期 {activeWorkout.cycleNumber} · 第 {currentSession?.order ?? 0 + 1} 练 · {currentSession?.name}</Text>
+              <Text style={styles.heroReason}>已完成 {workoutCompleted} / {workoutTotal} 个动作。上次训练还没完成，继续今天的打卡吧。</Text>
+            </View>
+            <View style={styles.heroArrow}><Play color={colors.ink} size={23} /></View>
+          </View>
+          <View style={styles.track}><View style={[styles.trackFill, { width: `${workoutTotal ? Math.round((workoutCompleted / workoutTotal) * 100) : 0}%` }]} /></View>
+        </Pressable>
+      ) : (
+        <Pressable onPress={() => router.push('/workout/active')} style={styles.hero}>
+          <View style={styles.heroTop}>
+            <View style={styles.heroBadge}><ClipboardCheck color={colors.ink} size={15} /><Text style={styles.heroBadgeText}>打卡</Text></View>
+            <Text style={styles.heroScore}>开始训练</Text>
+          </View>
+          <View style={styles.heroBody}>
+            <View style={styles.heroCopy}>
+              <Text style={styles.heroTitle}>{currentSession?.name ?? activePlan.name}</Text>
+              <Text numberOfLines={1} style={styles.heroEnglish}>{activePlan.name} · 周期 {activePlan.cycleNumber}</Text>
+              <Text style={styles.heroReason}>第 {activePlan.currentSessionIndex + 1} 练，共 {currentSession?.exercises.length ?? 0} 个动作。完成打卡后进入下一练。</Text>
+            </View>
+            <View style={styles.heroArrow}><Play color={colors.ink} size={23} /></View>
+          </View>
+          <View style={styles.track}><View style={[styles.trackFill, { width: `${Math.round(((activePlan.currentSessionIndex + 1) / activePlan.splitCount) * 100)}%` }]} /></View>
         </Pressable>
       )}
 
