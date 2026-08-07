@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { ArrowLeft, Check, ChevronDown, Plus, Search, X } from 'lucide-react-native';
+import { ArrowLeft, Check, ChevronDown, Plus, Search, Sparkles, X } from 'lucide-react-native';
 import { useMemo, useState } from 'react';
 import { FlatList, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Screen } from '@/components/Screen';
@@ -163,6 +163,15 @@ export default function CreatePlanScreen() {
       <Text style={styles.title}>创建循环训练计划</Text>
       <Text style={styles.intro}>三至七分化代表一个周期内的训练单元数量，不绑定自然周。</Text>
 
+      <Pressable accessibilityRole="button" onPress={() => router.push('/plans/ai-generate')} style={styles.aiEntryButton}>
+        <Sparkles color={colors.signal} size={18} />
+        <View style={styles.aiEntryCopy}>
+          <Text style={styles.aiEntryTitle}>AI 智能生成</Text>
+          <Text style={styles.aiEntryDesc}>根据你的偏好和动作库自动生成计划</Text>
+        </View>
+        <ChevronDown color={colors.textDim} size={16} style={{ transform: [{ rotate: '-90deg' }] }} />
+      </Pressable>
+
       <View style={styles.field}>
         <Text style={styles.label}>计划名称</Text>
         <TextInput accessibilityLabel="计划名称" onChangeText={setName} placeholder="例如：推拉腿四分化" placeholderTextColor={colors.textDim} style={styles.input} value={name} />
@@ -276,6 +285,10 @@ const styles = StyleSheet.create({
   eyebrow: { ...typography.data, color: colors.signal, fontSize: 10 },
   title: { ...typography.display, color: colors.text, fontSize: 31, marginTop: 4 },
   intro: { ...typography.body, color: colors.textMuted, fontSize: 13, lineHeight: 20, marginTop: spacing.sm, maxWidth: 520 },
+  aiEntryButton: { marginTop: spacing.lg, flexDirection: 'row', alignItems: 'center', gap: spacing.md, padding: spacing.lg, borderRadius: radii.lg, borderWidth: 1, borderColor: colors.signal, backgroundColor: colors.signalSoft },
+  aiEntryCopy: { flex: 1 },
+  aiEntryTitle: { ...typography.label, color: colors.signal, fontSize: 15 },
+  aiEntryDesc: { ...typography.body, color: colors.textMuted, fontSize: 11, marginTop: 2 },
   field: { marginTop: spacing.xl },
   label: { ...typography.label, color: colors.textMuted, fontSize: 12, marginBottom: spacing.sm },
   input: { height: 50, borderRadius: radii.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface, color: colors.text, paddingHorizontal: spacing.lg, fontSize: 15 },

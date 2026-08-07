@@ -49,7 +49,7 @@ export default function OnboardingScreen() {
   const currentStepId = ONBOARDING_STEPS[step]!;
 
   /** 保存收集的数据并完成引导，可指定跳转目标 */
-  const finish = (redirect?: '/plans/create') => {
+  const finish = (redirect?: '/plans/create' | '/plans/ai-generate') => {
     updateProfile(onboardingStateToProfilePatch(data));
     if (data.weightKg !== undefined && data.weightKg > 0) {
       addBodyWeight(data.weightKg, 'onboarding');
@@ -132,7 +132,11 @@ export default function OnboardingScreen() {
           />
         )}
         {currentStepId === 'create-plan' && (
-          <CreatePlanStep onManualCreate={() => finish('/plans/create')} onSkip={() => finish()} />
+          <CreatePlanStep
+            onManualCreate={() => finish('/plans/create')}
+            onAIGenerate={() => finish('/plans/ai-generate')}
+            onSkip={() => finish()}
+          />
         )}
       </ScrollView>
 
@@ -346,9 +350,11 @@ function FrequencyStep({
 
 function CreatePlanStep({
   onManualCreate,
+  onAIGenerate,
   onSkip,
 }: {
   onManualCreate: () => void;
+  onAIGenerate: () => void;
   onSkip: () => void;
 }) {
   return (
@@ -358,12 +364,12 @@ function CreatePlanStep({
         <Text style={styles.planButtonTitle}>手动创建</Text>
         <Text style={styles.planButtonDesc}>自行选择分化数、训练单元和动作</Text>
       </Pressable>
-      <Pressable accessibilityRole="button" disabled style={styles.planButtonDisabled}>
+      <Pressable accessibilityRole="button" onPress={onAIGenerate} style={styles.planButton}>
         <View style={styles.planButtonHeader}>
-          <Sparkles color={colors.textDim} size={16} />
-          <Text style={styles.planButtonTitleDisabled}>AI 智能生成</Text>
+          <Sparkles color={colors.signal} size={16} />
+          <Text style={styles.planButtonTitle}>AI 智能生成</Text>
         </View>
-        <Text style={styles.planButtonDescDisabled}>即将上线</Text>
+        <Text style={styles.planButtonDesc}>根据偏好和动作库自动生成计划</Text>
       </Pressable>
       <Pressable accessibilityRole="button" onPress={onSkip} style={styles.planButtonSecondary}>
         <Text style={styles.planButtonSecondaryText}>稍后再说</Text>
@@ -442,10 +448,7 @@ const styles = StyleSheet.create({
   planButton: { borderRadius: radii.lg, borderWidth: 1, borderColor: colors.signal, backgroundColor: colors.signalSoft, padding: spacing.lg, marginTop: spacing.md },
   planButtonTitle: { ...typography.label, color: colors.signal, fontSize: 15 },
   planButtonDesc: { ...typography.body, color: colors.textMuted, fontSize: 12, marginTop: spacing.xs },
-  planButtonDisabled: { borderRadius: radii.lg, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface, padding: spacing.lg, marginTop: spacing.md, opacity: 0.6 },
   planButtonHeader: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
-  planButtonTitleDisabled: { ...typography.label, color: colors.textDim, fontSize: 15 },
-  planButtonDescDisabled: { ...typography.body, color: colors.textDim, fontSize: 12, marginTop: spacing.xs },
   planButtonSecondary: { borderRadius: radii.lg, borderWidth: 1, borderColor: colors.border, backgroundColor: 'transparent', padding: spacing.lg, marginTop: spacing.md, alignItems: 'center' },
   planButtonSecondaryText: { ...typography.label, color: colors.textMuted, fontSize: 14 },
 });
