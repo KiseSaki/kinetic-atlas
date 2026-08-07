@@ -9,12 +9,14 @@ import {
 } from './user-persistence';
 import { exerciseById } from '@/data';
 import { advanceCycleIndex, adjustCurrentSession, clonePlan, computeExerciseSummary, createInitialSets, createSkipRecord, createWorkoutLog, hasAtLeastOneCompleted, normalizeExerciseSets, recallLastSets, totalRestSeconds } from '@/services/training-cycle-service';
+import { checkAchievements } from '@/services/achievement-service';
 import { exportBackup, parseBackup, summarizeBackup, type BackupSummary } from '@/services/backup-service';
 import { toLocalDateKey } from '@/services/calendar-service';
 import type { PlanSession, SplitCount, TrainingPlan, WorkoutDraft, WorkoutExerciseResult, WorkoutSet, WorkoutSetPatch, WorkoutSetType } from '@/types/training';
 import type { UserProfile } from '@/types/profile';
+import type { AchievementId } from '@/types/achievements';
 
-const CURRENT_VERSION = 5;
+const CURRENT_VERSION = 6;
 
 let setIdCounter = 0;
 function emptySet(type: WorkoutSetType): WorkoutSet {
@@ -68,6 +70,10 @@ export interface UserState extends PersistedUserState {
   completeWorkout: () => void;
   setSyncMeta: (lastSyncedAt: string | null, lastRemoteModified: string | null) => void;
   clearSyncMeta: () => void;
+  unlockAchievement: (achievementId: AchievementId) => void;
+  /** 待展示的成就解锁提示队列；由页面订阅并消费，不随持久化保存。 */
+  achievementToastQueue: string[];
+  clearAchievementToast: () => void;
 }
 
 export const useUserStore = create<UserState>()(
@@ -86,6 +92,8 @@ export const useUserStore = create<UserState>()(
       workoutRestStartedAt: null,
       lastSyncedAt: null,
       lastRemoteModified: null,
+      achievements: [],
+      achievementToastQueue: [],
 
       toggleFavorite: (id) =>
         set((state) => ({
@@ -372,6 +380,17 @@ export const useUserStore = create<UserState>()(
 
       clearSyncMeta: () => set({ lastSyncedAt: null, lastRemoteModified: null }),
 
+      unlockAchievement: (achievementId) =>
+        set((state) => {
+          if (state.achievements.some((item) => item.id === achievementId)) return state;
+          return {
+            achievements: [...state.achievements, { id: achievementId, unlockedAt: new Date().toISOString() }],
+            achievementToastQueue: [...state.achievementToastQueue, achievementId],
+          };
+        }),
+
+      clearAchievementToast: () => set({ achievementToastQueue: [] }),
+
       completeWorkout: () => {
         const state = get();
         const draft = state.activeWorkout;
@@ -389,21 +408,33 @@ export const useUserStore = create<UserState>()(
           exercises: draft.exercises.map((item) => normalizeExerciseSets(item, session.exercises.find((planExercise) => planExercise.id === item.planExerciseId))),
         };
         const log = createWorkoutLog(completedDraft, plan, session, now, toLocalDateKey(new Date()), advance.completedCycle);
-        set((current) => ({
-          workoutLogs: [...current.workoutLogs, log],
-          activeWorkout: null,
-          workoutRestStartedAt: null,
-          plans: current.plans.map((item) =>
-            item.id === plan.id
-              ? {
-                  ...item,
-                  currentSessionIndex: advance.nextSessionIndex,
-                  cycleNumber: item.cycleNumber + advance.nextCycleNumber,
-                  updatedAt: now,
-                }
-              : item,
-          ),
-        }));
+        set((current) => {
+          const nextLogs = [...current.workoutLogs, log];
+          // 完成打卡后从历史重算成就，首次满足的进入解锁与提示队列
+          const newAchievements = checkAchievements(
+            { workoutLogs: nextLogs, workoutSkips: current.workoutSkips, todayKey: toLocalDateKey(new Date()) },
+            current.achievements,
+          );
+          return {
+            workoutLogs: nextLogs,
+            activeWorkout: null,
+            workoutRestStartedAt: null,
+            achievements: [...current.achievements, ...newAchievements],
+            achievementToastQueue: newAchievements.length
+              ? [...current.achievementToastQueue, ...newAchievements.map((item) => item.id)]
+              : current.achievementToastQueue,
+            plans: current.plans.map((item) =>
+              item.id === plan.id
+                ? {
+                    ...item,
+                    currentSessionIndex: advance.nextSessionIndex,
+                    cycleNumber: item.cycleNumber + advance.nextCycleNumber,
+                    updatedAt: now,
+                  }
+                : item,
+            ),
+          };
+        });
       },
     }),
     {

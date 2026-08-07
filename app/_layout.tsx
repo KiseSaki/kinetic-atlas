@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { AchievementToast } from '@/components/AchievementToast';
 import { colors } from '@/theme/tokens';
 
 export default function RootLayout() {
@@ -39,7 +40,9 @@ export default function RootLayout() {
               <Stack.Screen name="settings/backup" options={{ headerShown: false }} />
               <Stack.Screen name="settings/sync" options={{ headerShown: false }} />
               <Stack.Screen name="settings/sync-conflict" options={{ headerShown: false }} />
+              <Stack.Screen name="settings/achievements" options={{ headerShown: false }} />
             </Stack>
+            <AchievementToast />
           </View>
         </QueryClientProvider>
       </SafeAreaProvider>

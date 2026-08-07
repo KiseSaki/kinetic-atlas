@@ -55,6 +55,7 @@ function makeState(overrides: Partial<PersistedUserState> = {}): PersistedUserSt
     workoutRestStartedAt: null,
     lastSyncedAt: null,
     lastRemoteModified: null,
+    achievements: [],
     ...overrides,
   };
 }

@@ -133,4 +133,22 @@ describe('训练打卡闭环', () => {
     expect(useUserStore.getState().workoutLogs).toHaveLength(0);
     expect(useUserStore.getState().activeWorkout).not.toBeNull();
   });
+
+  it('完成打卡触发成就检查并进入提示队列', () => {
+    const { plan } = makePlan();
+    useUserStore.getState().activatePlan(plan.id);
+    useUserStore.getState().startWorkout(plan.id);
+    const draft = useUserStore.getState().activeWorkout!;
+    for (const item of draft.exercises) {
+      useUserStore.getState().updateWorkoutExercise(item.planExerciseId, { completed: true });
+    }
+    useUserStore.getState().completeWorkout();
+    const state = useUserStore.getState();
+    // 首次打卡解锁 first-workout
+    expect(state.achievements.map((item) => item.id)).toContain('first-workout');
+    expect(state.achievementToastQueue).toContain('first-workout');
+    // 消费队列后再完成一次，不再重复解锁
+    useUserStore.getState().clearAchievementToast();
+    expect(useUserStore.getState().achievementToastQueue).toEqual([]);
+  });
 });

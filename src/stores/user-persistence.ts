@@ -1,5 +1,6 @@
 import type { UserProfile } from '@/types/profile';
 import type { TrainingPlan, WorkoutDraft, WorkoutLog, WorkoutSkip } from '@/types/training';
+import type { UnlockedAchievement } from '@/types/achievements';
 
 export const defaultProfile: UserProfile = {
   goal: 'hypertrophy',
@@ -29,6 +30,8 @@ export interface PersistedUserState {
   lastSyncedAt: string | null;
   /** 远程备份文件最后修改时间；用于与 lastSyncedAt 对比检测冲突。 */
   lastRemoteModified: string | null;
+  /** 已解锁的训练成就；判定逻辑由 achievement-service 从历史重算。 */
+  achievements: UnlockedAchievement[];
 }
 
 const EMPTY_TRAINING_STATE = {
@@ -54,6 +57,7 @@ export function partializeUserState(state: PersistedUserState): PersistedUserSta
     workoutRestStartedAt: state.workoutRestStartedAt,
     lastSyncedAt: state.lastSyncedAt,
     lastRemoteModified: state.lastRemoteModified,
+    achievements: state.achievements,
   };
 }
 
@@ -78,5 +82,6 @@ export function migratePersistedState(persisted: unknown): PersistedUserState {
       : null,
     lastSyncedAt: typeof source.lastSyncedAt === 'string' ? (source.lastSyncedAt as string) : null,
     lastRemoteModified: typeof source.lastRemoteModified === 'string' ? (source.lastRemoteModified as string) : null,
+    achievements: Array.isArray(source.achievements) ? (source.achievements as UnlockedAchievement[]) : [],
   };
 }

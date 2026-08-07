@@ -69,6 +69,7 @@ function makeState(): PersistedUserState {
     workoutRestStartedAt: null,
     lastSyncedAt: null,
     lastRemoteModified: null,
+    achievements: [],
   };
 }
 
