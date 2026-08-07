@@ -120,7 +120,14 @@ export default function ExerciseDetailScreen() {
       </View>
 
       <View style={styles.mediaCard}>
-        <ExerciseImage key={`${exercise.id}-${isPlaying}-${replayKey}`} containerStyle={styles.media} exercise={exercise} showFailureText sourceOverride={mediaSource} />
+        <ExerciseImage
+          key={`${exercise.id}-${isPlaying}-${replayKey}`}
+          containerStyle={styles.media}
+          contentFit={isPlaying ? 'contain' : 'cover'}
+          exercise={exercise}
+          showFailureText
+          sourceOverride={mediaSource}
+        />
         <View style={styles.mediaControls}>
           <Pressable onPress={() => setIsPlaying((value) => !value)} style={styles.playButton}>
             {isPlaying ? <CirclePause color={colors.ink} size={21} /> : <CirclePlay color={colors.ink} size={21} />}

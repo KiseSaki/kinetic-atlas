@@ -12,9 +12,10 @@ interface ExerciseImageProps {
   containerStyle?: StyleProp<ViewStyle>;
   sourceOverride?: string | undefined;
   showFailureText?: boolean;
+  contentFit?: 'cover' | 'contain';
 }
 
-export function ExerciseImage({ exercise, style, containerStyle, sourceOverride, showFailureText = false }: ExerciseImageProps) {
+export function ExerciseImage({ exercise, style, containerStyle, sourceOverride, showFailureText = false, contentFit = 'cover' }: ExerciseImageProps) {
   const [failed, setFailed] = useState(false);
   const source = sourceOverride || resolveImageUrl(exercise);
 
@@ -29,7 +30,7 @@ export function ExerciseImage({ exercise, style, containerStyle, sourceOverride,
         <Image
           accessibilityLabel={`${exercise.chineseName}动作缩略图`}
           cachePolicy="memory-disk"
-          contentFit="cover"
+          contentFit={contentFit}
           onError={() => setFailed(true)}
           source={{ uri: source }}
           style={[styles.image, style]}
