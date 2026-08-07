@@ -18,5 +18,11 @@ expo.on('exit', (code) => {
   process.exitCode = code ?? 0;
 });
 
-process.on('SIGINT', () => expo.kill('SIGINT'));
-process.on('SIGTERM', () => expo.kill('SIGTERM'));
+process.on('SIGINT', () => {
+  expo.kill('SIGINT');
+  process.exit(0);
+});
+process.on('SIGTERM', () => {
+  expo.kill('SIGTERM');
+  process.exit(0);
+});
