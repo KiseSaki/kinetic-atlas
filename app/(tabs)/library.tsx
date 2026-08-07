@@ -1,7 +1,7 @@
-import { FlashList } from '@shopify/flash-list';
+import { FlashList, type FlashListRef } from '@shopify/flash-list';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Scale } from 'lucide-react-native';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { FilterModal } from '@/components/FilterModal';
 import { ExerciseCard } from '@/components/ExerciseCard';
@@ -13,7 +13,7 @@ import { countActiveFilters, emptyFilters, filterExercises, filtersFromRoutePara
 import { scoreExercise } from '@/services/recommendation-service';
 import { useUserStore } from '@/stores/user-store';
 import { colors, radii, spacing, typography } from '@/theme/tokens';
-import type { ExerciseFilters } from '@/types/exercise';
+import type { ExerciseFilters, NormalizedExercise } from '@/types/exercise';
 
 function firstParam(value: string | string[] | undefined): string {
   return Array.isArray(value) ? (value[0] ?? '') : (value ?? '');
@@ -23,6 +23,7 @@ export default function LibraryScreen() {
   const params = useLocalSearchParams<{ q?: string; equipment?: string; beginner?: string; type?: string }>();
   const router = useRouter();
   const { data = [], isLoading, isError, refetch } = useExercises();
+  const listRef = useRef<FlashListRef<NormalizedExercise>>(null);
   const [filterVisible, setFilterVisible] = useState(false);
   const compareIds = useUserStore((state) => state.compareIds);
   const profile = useUserStore((state) => state.profile);
@@ -68,6 +69,10 @@ export default function LibraryScreen() {
   }, [data, debouncedQuery, filters, profile]);
   const activeCount = countActiveFilters(filters);
 
+  useEffect(() => {
+    listRef.current?.scrollToOffset({ offset: 0, animated: false });
+  }, [debouncedQuery, filters]);
+
   if (isError) {
     return <View style={styles.screen}><StatePanel actionLabel="重新读取" kind="error" message="本地动作元数据读取失败。请重新加载；媒体服务不可用不会影响元数据浏览。" onAction={() => void refetch()} title="动作库暂时不可用" /></View>;
   }
@@ -106,6 +111,7 @@ export default function LibraryScreen() {
         ) : null}
       </View>
       <FlashList
+        ref={listRef}
         contentContainerStyle={styles.list}
         data={filtered}
         keyExtractor={(item) => item.id}
