@@ -21,6 +21,7 @@ export default function BodyDataScreen() {
 
   const now = new Date();
   const weightLatest = latestWeight(bodyWeightRecords);
+  const recordWeight = weightValue ?? weightLatest?.weightKg;
   const bmi = calculateBMI(weightLatest?.weightKg ?? 0, profile.heightCm);
   const changeData = weightChange(bodyWeightRecords);
   const trend30 = weightTrend(bodyWeightRecords, 30, now);
@@ -65,10 +66,13 @@ export default function BodyDataScreen() {
         />
         <Pressable
           accessibilityRole="button"
+          accessibilityState={{ disabled: recordWeight === undefined }}
+          disabled={recordWeight === undefined}
           onPress={() => {
-            addBodyWeight(weightValue ?? weightLatest?.weightKg ?? 70, 'manual');
+            if (recordWeight === undefined) return;
+            addBodyWeight(recordWeight, 'manual');
           }}
-          style={styles.addButton}
+          style={[styles.addButton, recordWeight === undefined && styles.buttonDisabled]}
         >
           <Plus color={colors.ink} size={16} />
           <Text style={styles.addText}>记录体重</Text>
@@ -133,6 +137,7 @@ const styles = StyleSheet.create({
   sectionHint: { ...typography.body, color: colors.textDim, fontSize: 11, marginBottom: spacing.md },
   addButton: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.xs, height: 40, marginTop: spacing.md, borderRadius: radii.sm, backgroundColor: colors.signal },
   addText: { ...typography.label, color: colors.ink, fontSize: 12 },
+  buttonDisabled: { opacity: 0.45 },
   wheelRow: { flexDirection: 'row', gap: spacing.lg },
   emptyText: { ...typography.body, color: colors.textDim, fontSize: 13, lineHeight: 20 },
   historyList: { borderRadius: radii.lg, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, paddingHorizontal: spacing.md, overflow: 'hidden' },

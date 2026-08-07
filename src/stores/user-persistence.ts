@@ -56,24 +56,32 @@ const EMPTY_TRAINING_STATE = {
 /** 将旧 Profile 中的 weeklyFrequency / availableDaysPerWeek 迁移为 preferredSplitCount，并剔除旧字段。 */
 function migrateProfile(raw: Record<string, unknown>): Partial<UserProfile> {
   const { weeklyFrequency, availableDaysPerWeek, preferredSplitCount: existing, ...rest } = raw;
-  // 已有合法 preferredSplitCount 时原样保留，否则从旧字段迁移
-  if (typeof existing === 'number' && Number.isFinite(existing) && existing >= 3 && existing <= 7) {
-    return { ...(rest as Partial<UserProfile>), preferredSplitCount: existing as SplitCount };
+  // 已有合法 preferredSplitCount 时保留并归一化，否则从旧字段迁移。
+  if (typeof existing === 'number' && Number.isFinite(existing)) {
+    return { ...(rest as Partial<UserProfile>), preferredSplitCount: normalizeSplitCount(existing) };
   }
   const legacy = availableDaysPerWeek ?? weeklyFrequency;
-  let preferredSplitCount: SplitCount;
-  if (typeof legacy === 'number' && Number.isFinite(legacy)) {
-    preferredSplitCount = Math.min(7, Math.max(3, Math.round(legacy))) as SplitCount;
-  } else {
-    preferredSplitCount = 3;
-  }
+  const preferredSplitCount = typeof legacy === 'number' && Number.isFinite(legacy)
+    ? normalizeSplitCount(legacy)
+    : 3;
   return { ...(rest as Partial<UserProfile>), preferredSplitCount };
+}
+
+/** 将任意数值归一化到三至七分化，保证新状态始终为整数分化数。 */
+function normalizeSplitCount(value: number): SplitCount {
+  return Math.min(7, Math.max(3, Math.round(value))) as SplitCount;
 }
 
 /** 将旧 AI 设置迁移为包含 selectedModelId 的 v10 格式，校验非法值并回退到默认模型。 */
 function migrateAISettings(raw: unknown): AISettings {
   const source = raw && typeof raw === 'object' ? (raw as Record<string, unknown>) : {};
-  const base = { ...defaultAISettings, ...(source as Partial<AISettings>) };
+  const base: AISettings = {
+    ...defaultAISettings,
+    apiKey: typeof source.apiKey === 'string' ? source.apiKey : '',
+    consentAccepted: typeof source.consentAccepted === 'boolean' ? source.consentAccepted : defaultAISettings.consentAccepted,
+    enabled: typeof source.enabled === 'boolean' ? source.enabled : defaultAISettings.enabled,
+    selectedModelId: DEFAULT_DEEPSEEK_MODEL,
+  };
   // 校验 selectedModelId：空字符串、非字符串、纯空白值回退到默认模型
   const rawModel = source.selectedModelId;
   if (typeof rawModel === 'string' && rawModel.trim()) {
@@ -90,7 +98,7 @@ export function partializeUserState(state: PersistedUserState): PersistedUserSta
     recentViewed: state.recentViewed,
     recentSearches: state.recentSearches,
     compareIds: state.compareIds,
-    profile: state.profile,
+    profile: { ...defaultProfile, ...migrateProfile(state.profile as unknown as Record<string, unknown>) } as UserProfile,
     plans: state.plans,
     activePlanId: state.activePlanId,
     activeWorkout: state.activeWorkout,
@@ -103,7 +111,7 @@ export function partializeUserState(state: PersistedUserState): PersistedUserSta
     bodyWeightRecords: state.bodyWeightRecords,
     onboardingCompleted: state.onboardingCompleted,
     chatSessions: state.chatSessions,
-    aiSettings: state.aiSettings,
+    aiSettings: migrateAISettings(state.aiSettings),
   };
 }
 

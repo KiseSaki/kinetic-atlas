@@ -23,7 +23,7 @@ export default function MusclesScreen() {
         <View style={styles.list}>
           <View style={styles.note}><Info color={colors.cyan} size={16} /><Text style={styles.noteText}>细分肌束来自独立的动作知识增强层，未覆盖原始数据字段。</Text></View>
           {visible.map((muscle) => (
-            <Pressable key={muscle.id} onPress={() => router.push(`/muscle/${muscle.id}`)} style={({ pressed }) => [styles.row, pressed && styles.pressed]}>
+            <Pressable accessibilityRole="button" accessibilityLabel={`查看${muscle.zh}肌群`} key={muscle.id} onPress={() => router.push(`/muscle/${muscle.id}`)} style={({ pressed }) => [styles.row, pressed && styles.pressed]}>
               <View style={styles.index}><Text style={styles.indexText}>{String(visible.indexOf(muscle) + 1).padStart(2, '0')}</Text></View>
               <View style={styles.copy}><Text style={styles.name}>{muscle.zh}</Text><Text style={styles.en}>{muscle.en} · {muscle.location}</Text></View>
               <ChevronRight color={colors.textDim} size={18} />

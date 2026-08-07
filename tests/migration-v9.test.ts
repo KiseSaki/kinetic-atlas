@@ -101,6 +101,11 @@ describe('持久化迁移 v8 -> v9（训练轮次偏好）', () => {
     expect(migrated.profile).not.toHaveProperty('availableDaysPerWeek');
   });
 
+  it('已有非整数 preferredSplitCount 迁移为最近的合法整数', () => {
+    expect(migratePersistedState(makeLegacyV8State({ preferredSplitCount: 4.4 })).profile.preferredSplitCount).toBe(4);
+    expect(migratePersistedState(makeLegacyV8State({ preferredSplitCount: 6.6 })).profile.preferredSplitCount).toBe(7);
+  });
+
   it('迁移不修改计划分化数、周期进度、草稿和历史', () => {
     const legacy = makeLegacyV8State({ weeklyFrequency: 5 });
     legacy.plans = [{
@@ -161,6 +166,74 @@ describe('持久化迁移 v8 -> v9（训练轮次偏好）', () => {
     expect(migrated.aiSettings.enabled).toBe(false);
     expect(migrated.chatSessions).toHaveLength(1);
     expect(migrated.onboardingCompleted).toBe(true);
+  });
+
+  it('v8 状态连续迁移到当前版本时保留所有用户数据域', () => {
+    const legacy = makeLegacyV8State({ weeklyFrequency: 4 });
+    legacy.plans = [{
+      id: 'plan-v8',
+      name: '旧计划',
+      splitCount: 4,
+      sessions: [],
+      currentSessionIndex: 0,
+      cycleNumber: 2,
+      createdAt: '2026-01-01T00:00:00.000Z',
+      updatedAt: '2026-08-01T00:00:00.000Z',
+    }];
+    legacy.activePlanId = 'plan-v8';
+    legacy.activeWorkout = {
+      id: 'draft-v8',
+      planId: 'plan-v8',
+      planSessionId: 'session-v8',
+      cycleNumber: 2,
+      startedAt: '2026-08-05T10:00:00.000Z',
+      updatedAt: '2026-08-05T10:10:00.000Z',
+      exercises: [],
+    };
+    legacy.workoutLogs = [{
+      id: 'log-v8',
+      sourceDraftId: 'draft-v8',
+      planId: 'plan-v8',
+      planNameSnapshot: '旧计划',
+      planSessionId: 'session-v8',
+      sessionNameSnapshot: '第 1 练',
+      sessionOrderSnapshot: 0,
+      cycleNumber: 2,
+      localDate: '2026-08-05',
+      startedAt: '2026-08-05T10:00:00.000Z',
+      completedAt: '2026-08-05T11:00:00.000Z',
+      exercises: [],
+      completedCycle: false,
+    }];
+    legacy.bodyWeightRecords = [{
+      id: 'weight-v8',
+      weightKg: 72.4,
+      recordedAt: '2026-08-05T08:00:00.000Z',
+      source: 'manual',
+    }];
+    legacy.chatSessions = [{
+      id: 'chat-v8',
+      title: '旧对话',
+      messages: [],
+      createdAt: '2026-08-01T00:00:00.000Z',
+      updatedAt: '2026-08-01T00:00:00.000Z',
+    }];
+    legacy.aiSettings = {
+      apiKey: 'sk-local',
+      consentAccepted: true,
+      enabled: false,
+      selectedModelId: 'deepseek-v4-pro',
+    };
+
+    const migrated = migratePersistedState(legacy);
+    expect(migrated.favorites).toEqual(['0025']);
+    expect(migrated.plans).toEqual(legacy.plans);
+    expect(migrated.activeWorkout).toEqual(legacy.activeWorkout);
+    expect(migrated.workoutLogs).toEqual(legacy.workoutLogs);
+    expect(migrated.bodyWeightRecords).toEqual(legacy.bodyWeightRecords);
+    expect(migrated.chatSessions).toEqual(legacy.chatSessions);
+    expect(migrated.aiSettings).toEqual(legacy.aiSettings);
+    expect(migrated.profile.preferredSplitCount).toBe(4);
   });
 });
 

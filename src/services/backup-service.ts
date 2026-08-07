@@ -15,13 +15,21 @@ export interface BackupFile {
   data: PersistedUserState;
 }
 
+/** 备份与同步只允许导出非敏感 AI 设置；API Key 只留在当前设备的本地持久化中。 */
+export function sanitizeBackupState(state: PersistedUserState): PersistedUserState {
+  return {
+    ...state,
+    aiSettings: { ...state.aiSettings, apiKey: '' },
+  };
+}
+
 /** 将当前持久化状态序列化为可读的备份 JSON。 */
 export function exportBackup(state: PersistedUserState, nowIso: string): string {
   const backup: BackupFile = {
     app: BACKUP_APP_ID,
     backupVersion: BACKUP_VERSION,
     exportedAt: nowIso,
-    data: state,
+    data: sanitizeBackupState(state),
   };
   return JSON.stringify(backup, null, 2);
 }
@@ -50,7 +58,8 @@ export function parseBackup(json: string): BackupFile {
   if (!obj.data || typeof obj.data !== 'object') {
     throw new Error('备份文件缺少数据内容');
   }
-  const data = migratePersistedState(obj.data);
+  // 兼容旧版本可能已经导出过的 Key，导入时也不得把它带入应用状态。
+  const data = sanitizeBackupState(migratePersistedState(obj.data));
   return {
     app: BACKUP_APP_ID,
     backupVersion: typeof obj.backupVersion === 'number' ? obj.backupVersion : BACKUP_VERSION,

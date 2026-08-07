@@ -65,6 +65,8 @@ export function MuscleMap({
         <View style={styles.segment}>
           {(['front', 'back'] as const).map((item) => (
             <Pressable
+              accessibilityRole="button"
+              accessibilityState={{ selected: side === item }}
               key={item}
               onPress={() => onSideChange(item)}
               style={[styles.segmentItem, side === item && styles.segmentActive]}

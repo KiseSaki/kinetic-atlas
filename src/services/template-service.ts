@@ -49,7 +49,7 @@ export const PLAN_TEMPLATES: PlanTemplate[] = [
     kind: 'upper-lower',
     splitCount: 4,
     name: '上下肢四分化',
-    description: '上肢与下肢交替，每单元 5 个动作，适合一周两次上下身。',
+    description: '上肢与下肢交替，每单元 5 个动作，适合上下肢交替循环。',
     goals: ['hypertrophy', 'strength'],
     sessions: [
       { name: '上肢 A', slots: [{ regions: ['pectorals'], label: '胸部', prescription: { sets: 4, repMin: 8, repMax: 12 } }, { regions: ['lats'], label: '背部', prescription: { sets: 3, repMin: 8, repMax: 12 } }, { regions: ['delts'], label: '肩部', prescription: { sets: 3, repMin: 8, repMax: 12 } }, { regions: ['triceps', 'biceps'], label: '手臂', prescription: { sets: 3, repMin: 10, repMax: 12 } }] },

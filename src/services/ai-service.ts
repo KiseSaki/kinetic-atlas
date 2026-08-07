@@ -81,11 +81,13 @@ export async function callDeepSeekAPI(
   options: CallOptions,
   fetchImpl?: AIFetchLike,
 ): Promise<string> {
-  if (!apiKey.trim()) {
+  const normalizedApiKey = apiKey.trim();
+  const normalizedModel = model.trim();
+  if (!normalizedApiKey) {
     throw new Error('请先在设置中填写 DeepSeek API Key');
   }
 
-  if (!model || !model.trim()) {
+  if (!normalizedModel) {
     throw new Error('请先选择 DeepSeek 模型');
   }
 
@@ -95,7 +97,7 @@ export async function callDeepSeekAPI(
   const timer = setTimeout(() => controller.abort(), timeoutMs);
 
   const requestBody: DeepSeekRequest = {
-    model,
+    model: normalizedModel,
     messages,
     thinking: { type: options.thinking },
   };
@@ -117,13 +119,13 @@ export async function callDeepSeekAPI(
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        Authorization: `Bearer ${apiKey}`,
+        Authorization: `Bearer ${normalizedApiKey}`,
       },
       body: JSON.stringify(requestBody),
       signal: controller.signal,
     });
   } catch (error) {
-    if (error instanceof DOMException && error.name === 'AbortError') {
+    if (isAbortError(error, controller.signal)) {
       throw new Error('请求超时，请稍后重试');
     }
     throw new Error('无法连接到 DeepSeek 服务器，请检查网络后重试');
@@ -155,8 +157,15 @@ function parseHttpError(status: number): string {
   if (status === 401) return 'API Key 无效，请检查设置';
   if (status === 402) return '账户余额不足，请充值后重试';
   if (status === 429) return '请求过于频繁或额度已用尽，请稍后重试';
+  if (status === 404) return '所选模型不可用，请刷新模型列表后重新选择';
+  if (status === 400) return '请求参数无效，可能是所选模型不可用，请刷新模型列表后重试';
   if (status >= 500) return 'DeepSeek 服务器暂时不可用，请稍后重试';
   return `请求失败（HTTP ${status}）`;
+}
+
+/** AbortController 在 Web、React Native 和测试环境中的错误对象形态不同。 */
+function isAbortError(error: unknown, signal: AbortSignal): boolean {
+  return signal.aborted || (error !== null && typeof error === 'object' && 'name' in error && error.name === 'AbortError');
 }
 
 /**
@@ -168,7 +177,8 @@ export async function listDeepSeekModels(
   apiKey: string,
   fetchImpl?: AIFetchLike,
 ): Promise<DeepSeekModelInfo[]> {
-  if (!apiKey.trim()) {
+  const normalizedApiKey = apiKey.trim();
+  if (!normalizedApiKey) {
     throw new Error('请先输入 API Key');
   }
 
@@ -181,12 +191,12 @@ export async function listDeepSeekModels(
     response = await fetchFn(`${DEEPSEEK_BASE_URL}/models`, {
       method: 'GET',
       headers: {
-        Authorization: `Bearer ${apiKey}`,
+        Authorization: `Bearer ${normalizedApiKey}`,
       },
       signal: controller.signal,
     });
   } catch (error) {
-    if (error instanceof DOMException && error.name === 'AbortError') {
+    if (isAbortError(error, controller.signal)) {
       throw new Error('获取模型列表超时，请稍后重试');
     }
     throw new Error('无法连接到 DeepSeek 服务器，请检查网络后重试');
@@ -210,13 +220,17 @@ export async function listDeepSeekModels(
     throw new Error('DeepSeek 返回了非法的模型列表格式，请重试');
   }
 
-  const models: DeepSeekModelInfo[] = (obj.data as Record<string, unknown>[])
-    .map((item) => {
-      const id = typeof item.id === 'string' ? item.id.trim() : '';
-      const ownedBy = typeof item.owned_by === 'string' ? item.owned_by : '';
-      return { id, object: 'model' as const, ownedBy };
-    })
-    .filter((item) => item.id.length > 0);
+  const models: DeepSeekModelInfo[] = [];
+  for (const item of obj.data) {
+    if (!item || typeof item !== 'object' || Array.isArray(item)) {
+      throw new Error('DeepSeek 返回了非法的模型列表格式，请重试');
+    }
+    const record = item as Record<string, unknown>;
+    const id = typeof record.id === 'string' ? record.id.trim() : '';
+    if (!id) continue;
+    const ownedBy = typeof record.owned_by === 'string' ? record.owned_by : '';
+    models.push({ id, object: 'model', ownedBy });
+  }
 
   // 按模型 ID 稳定排序
   models.sort((a, b) => a.id.localeCompare(b.id));

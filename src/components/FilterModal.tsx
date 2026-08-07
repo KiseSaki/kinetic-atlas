@@ -55,7 +55,7 @@ export function FilterModal({ visible, filters, onChange, onClose }: FilterModal
             <Text style={styles.eyebrow}>组合筛选</Text>
             <Text style={styles.title}>缩小动作范围</Text>
           </View>
-          <Pressable accessibilityLabel="关闭筛选" onPress={onClose} style={styles.close}><X color={colors.text} size={22} /></Pressable>
+          <Pressable accessibilityLabel="关闭筛选" accessibilityRole="button" onPress={onClose} style={styles.close}><X color={colors.text} size={22} /></Pressable>
         </View>
         <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
           <View style={styles.quickRow}>
@@ -74,10 +74,10 @@ export function FilterModal({ visible, filters, onChange, onClose }: FilterModal
           ))}
         </ScrollView>
         <View style={styles.footer}>
-          <Pressable onPress={() => onChange({ ...emptyFilters })} style={styles.clear}>
+          <Pressable accessibilityRole="button" onPress={() => onChange({ ...emptyFilters })} style={styles.clear}>
             <RotateCcw color={colors.textMuted} size={17} /><Text style={styles.clearText}>清空</Text>
           </Pressable>
-          <Pressable onPress={onClose} style={styles.done}>
+          <Pressable accessibilityRole="button" onPress={onClose} style={styles.done}>
             <Check color={colors.ink} size={18} /><Text style={styles.doneText}>查看结果</Text>
           </Pressable>
         </View>

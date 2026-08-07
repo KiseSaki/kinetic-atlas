@@ -180,6 +180,8 @@ export default function AISettingsScreen() {
           </View>
         </View>
         <Switch
+          accessibilityHint="切换 AI 计划、问答和分析功能"
+          accessibilityLabel="启用 AI 功能"
           value={aiSettings.enabled}
           onValueChange={handleToggleEnabled}
           trackColor={{ false: colors.surfaceMuted, true: colors.signalSoft }}
@@ -258,6 +260,7 @@ export default function AISettingsScreen() {
               const selected = model.id === aiSettings.selectedModelId;
               return (
                 <Pressable
+                  accessibilityLabel={`选择模型 ${model.id}`}
                   accessibilityRole="radio"
                   accessibilityState={{ selected }}
                   key={model.id}
@@ -305,6 +308,8 @@ export default function AISettingsScreen() {
           </View>
         </View>
         <Switch
+          accessibilityHint="允许将训练数据发送到 DeepSeek 服务器"
+          accessibilityLabel="同意 AI 隐私条款"
           value={aiSettings.consentAccepted}
           onValueChange={handleToggleConsent}
           trackColor={{ false: colors.surfaceMuted, true: colors.signalSoft }}

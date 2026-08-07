@@ -100,6 +100,16 @@ describe('备份导出与解析', () => {
     expect(restored.profile.goal).toBe('strength');
   });
 
+  it('备份 JSON 不包含 API Key，但保留模型选择', () => {
+    const state = makeState();
+    state.aiSettings = { ...state.aiSettings, apiKey: 'sk-secret-key', selectedModelId: 'deepseek-v4-pro' };
+    const json = exportBackup(state, '2026-08-05T00:00:00.000Z');
+    expect(json).not.toContain('sk-secret-key');
+    const restored = parseBackup(json).data;
+    expect(restored.aiSettings.apiKey).toBe('');
+    expect(restored.aiSettings.selectedModelId).toBe('deepseek-v4-pro');
+  });
+
   it('备份保留 selectedModelId', () => {
     const state = makeState();
     state.aiSettings.selectedModelId = 'deepseek-v4-pro';
@@ -119,7 +129,7 @@ describe('备份导出与解析', () => {
     };
     const restored = parseBackup(JSON.stringify(legacy)).data;
     expect(restored.aiSettings.selectedModelId).toBe('deepseek-v4-flash');
-    expect(restored.aiSettings.apiKey).toBe('sk-old');
+    expect(restored.aiSettings.apiKey).toBe('');
   });
 
   it('非本应用备份或非法 JSON 抛出可读错误', () => {
@@ -206,6 +216,19 @@ describe('备份摘要与 store 导入闭环', () => {
     expect(state.workoutSkips).toHaveLength(1);
     expect(state.activePlanId).toBe('plan-1');
     expect(state.profile.goal).toBe('strength');
+  });
+
+  it('store 导入备份时保留本机 API Key', () => {
+    useUserStore.getState().updateAISettings({ apiKey: 'sk-local' });
+    const legacy = JSON.stringify({
+      app: 'kinetic-atlas',
+      backupVersion: 0,
+      exportedAt: '2026-08-05T00:00:00.000Z',
+      data: { ...makeState(), aiSettings: { apiKey: 'sk-remote', consentAccepted: true, enabled: true } },
+    });
+    useUserStore.getState().importBackup(legacy);
+    expect(useUserStore.getState().aiSettings.apiKey).toBe('sk-local');
+    expect(useUserStore.getState().aiSettings.consentAccepted).toBe(true);
   });
 
   it('store 导出备份包含当前所有训练数据', () => {

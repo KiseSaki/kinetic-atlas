@@ -323,8 +323,12 @@ export const useUserStore = create<UserState>()(
       importBackup: (json) => {
         const backup = parseBackup(json);
         const summary = summarizeBackup(backup);
-        // 覆盖式导入训练数据；收藏/偏好等基础字段随备份恢复
-        set(backup.data);
+        // 覆盖式导入训练数据；API Key 始终保留在当前设备，不受备份或远程文件影响。
+        const current = get();
+        set({
+          ...backup.data,
+          aiSettings: { ...backup.data.aiSettings, apiKey: current.aiSettings.apiKey },
+        });
         return summary;
       },
 

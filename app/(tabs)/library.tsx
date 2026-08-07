@@ -77,13 +77,13 @@ export default function LibraryScreen() {
           <View style={styles.recentSearchWrap}>
             <View style={styles.recentSearchHeader}>
               <Text style={styles.recentSearchTitle}>最近搜索</Text>
-              <Pressable accessibilityLabel="清除最近搜索" onPress={clearRecentSearches}>
+              <Pressable accessibilityLabel="清除最近搜索" accessibilityRole="button" onPress={clearRecentSearches}>
                 <Text style={styles.clearSearch}>清除</Text>
               </Pressable>
             </View>
             <ScrollView horizontal contentContainerStyle={styles.recentSearches} showsHorizontalScrollIndicator={false}>
               {recentSearches.map((item) => (
-                <Pressable key={item} onPress={() => setQuery(item)} style={styles.searchChip}>
+                <Pressable accessibilityLabel={`使用最近搜索 ${item}`} accessibilityRole="button" key={item} onPress={() => setQuery(item)} style={styles.searchChip}>
                   <Text style={styles.searchChipText}>{item}</Text>
                 </Pressable>
               ))}
@@ -107,7 +107,7 @@ export default function LibraryScreen() {
         showsVerticalScrollIndicator={false}
       />
       {compareIds.length ? (
-        <Pressable onPress={() => router.push('/compare')} style={styles.compareBar}>
+        <Pressable accessibilityRole="button" onPress={() => router.push('/compare')} style={styles.compareBar}>
           <View style={styles.compareIcon}><Scale color={colors.ink} size={18} /></View>
           <Text style={styles.compareText}>已选 {compareIds.length} 个动作</Text>
           <Text style={styles.compareAction}>{compareIds.length >= 2 ? '开始比较' : '再选一个'}</Text>

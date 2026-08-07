@@ -115,6 +115,11 @@ describe('snapToStep', () => {
     const scale = 1;
     expect(snapToStep(18, 15, 120, 5, scale)).toBe(20);
   });
+
+  it('步长不能整除最大值时也不会超过最大边界', () => {
+    const scale = 10;
+    expect(snapToStep(1, 0, 1, 0.3, scale)).toBe(1);
+  });
 });
 
 describe('stepValue', () => {

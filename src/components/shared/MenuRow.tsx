@@ -13,7 +13,13 @@ interface MenuRowProps {
 /** 通用菜单行：图标 + 标题 + 副标题 + 右侧箭头，无 onPress 时显示为禁用态。 */
 export function MenuRow({ icon: Icon, label, meta, onPress, rightSlot }: MenuRowProps) {
   return (
-    <Pressable disabled={!onPress} onPress={onPress} style={styles.row}>
+    <Pressable
+      accessibilityRole={onPress ? 'button' : undefined}
+      accessibilityState={{ disabled: !onPress }}
+      disabled={!onPress}
+      onPress={onPress}
+      style={({ pressed }) => [styles.row, pressed && onPress && styles.pressed]}
+    >
       <View style={styles.icon}><Icon color={colors.signal} size={18} /></View>
       <View style={styles.copy}>
         <Text style={styles.label}>{label}</Text>
@@ -30,4 +36,5 @@ const styles = StyleSheet.create({
   copy: { flex: 1 },
   label: { ...typography.label, color: colors.text, fontSize: 14 },
   meta: { ...typography.body, color: colors.textDim, fontSize: 10, marginTop: 3 },
+  pressed: { opacity: 0.72 },
 });

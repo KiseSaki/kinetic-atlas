@@ -38,13 +38,14 @@ export function SearchField({
         value={value}
       />
       {value ? (
-        <Pressable accessibilityLabel="清空搜索" hitSlop={8} onPress={() => onChangeText('')}>
+        <Pressable accessibilityLabel="清空搜索" accessibilityRole="button" hitSlop={8} onPress={() => onChangeText('')}>
           <X color={colors.textMuted} size={18} />
         </Pressable>
       ) : null}
       {onFilterPress ? (
         <Pressable
           accessibilityLabel={`筛选${filterCount ? `，已选 ${filterCount} 项` : ''}`}
+          accessibilityRole="button"
           onPress={onFilterPress}
           style={[styles.filter, filterCount > 0 && styles.filterActive]}
         >

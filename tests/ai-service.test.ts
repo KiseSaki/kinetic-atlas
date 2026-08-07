@@ -363,6 +363,20 @@ describe('listDeepSeekModels', () => {
     await expect(listDeepSeekModels('sk-test', mockFetch as unknown as AIFetchLike)).rejects.toThrow('服务器暂时不可用');
   });
 
+  it('模型失效返回重新获取模型的提示', async () => {
+    const mockFetch = vi.fn(() => Promise.resolve({ ok: false, status: 404, json: () => Promise.resolve({}) } as Response));
+    await expect(callDeepSeekAPI('sk-test', 'deepseek-v4-pro', [{ role: 'user', content: 'hi' }], { thinking: 'disabled' }, mockFetch as unknown as AIFetchLike)).rejects.toThrow('模型不可用');
+  });
+
+  it('模型目录含非对象项时返回中文格式错误', async () => {
+    const mockFetch = vi.fn(() => Promise.resolve({
+      ok: true,
+      status: 200,
+      json: () => Promise.resolve({ object: 'list', data: [null] }),
+    } as Response));
+    await expect(listDeepSeekModels('sk-test', mockFetch as unknown as AIFetchLike)).rejects.toThrow('非法的模型列表格式');
+  });
+
   it('网络错误返回中文提示', async () => {
     const mockFetch = vi.fn(() => Promise.reject(new TypeError('network error')));
     await expect(listDeepSeekModels('sk-test', mockFetch as unknown as AIFetchLike)).rejects.toThrow('无法连接');
