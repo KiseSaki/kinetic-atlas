@@ -1,7 +1,7 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { ArrowLeft, ChevronDown, Plus, Trash2, X } from 'lucide-react-native';
 import { useState } from 'react';
-import { Alert, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Alert as RNAlert, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Screen } from '@/components/Screen';
 import { StatePanel } from '@/components/StatePanel';
 import { exerciseById } from '@/data';
@@ -77,9 +77,14 @@ export default function PlanDetailScreen() {
   };
 
   const confirmDelete = () => {
-    Alert.alert('删除计划', '删除计划会保留已完成的训练历史，但不可撤销。确定继续吗？', [
+    const onConfirm = () => { deletePlan(plan.id); router.replace('/plans'); };
+    if (Platform.OS === 'web' && typeof window !== 'undefined') {
+      if (window.confirm('删除计划\n\n删除计划会保留已完成的训练历史，但不可撤销。确定继续吗？')) onConfirm();
+      return;
+    }
+    RNAlert.alert('删除计划', '删除计划会保留已完成的训练历史，但不可撤销。确定继续吗？', [
       { text: '取消', style: 'cancel' },
-      { text: '删除', style: 'destructive', onPress: () => { deletePlan(plan.id); router.replace('/plans'); } },
+      { text: '删除', style: 'destructive', onPress: onConfirm },
     ]);
   };
 

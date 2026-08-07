@@ -1,7 +1,7 @@
 import { useRouter } from 'expo-router';
 import { ArrowLeft, Check, Flag, Minus, Plus, Trash2 } from 'lucide-react-native';
 import { useState } from 'react';
-import { Alert as RNAlert, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Alert as RNAlert, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Screen } from '@/components/Screen';
 import { StatePanel } from '@/components/StatePanel';
 import { exerciseById } from '@/data';
@@ -9,6 +9,28 @@ import { completedCount } from '@/services/training-cycle-service';
 import { useUserStore } from '@/stores/user-store';
 import { colors, radii, spacing, typography } from '@/theme/tokens';
 import type { WorkoutExerciseResult } from '@/types/training';
+
+function confirmWeb(title: string, message: string, onConfirm: () => void): void {
+  if (Platform.OS === 'web' && typeof window !== 'undefined') {
+    if (window.confirm(`${title}\n\n${message}`)) onConfirm();
+    return;
+  }
+  RNAlert.alert(title, message, [
+    { text: '取消', style: 'cancel' },
+    { text: '确认', onPress: onConfirm },
+  ]);
+}
+
+function confirmWebDanger(title: string, message: string, onConfirm: () => void): void {
+  if (Platform.OS === 'web' && typeof window !== 'undefined') {
+    if (window.confirm(`${title}\n\n${message}`)) onConfirm();
+    return;
+  }
+  RNAlert.alert(title, message, [
+    { text: '取消', style: 'cancel' },
+    { text: '确认', style: 'destructive', onPress: onConfirm },
+  ]);
+}
 
 export default function ActiveWorkoutScreen() {
   const router = useRouter();
@@ -47,27 +69,21 @@ export default function ActiveWorkoutScreen() {
   };
 
   const confirmDiscard = () => {
-    RNAlert.alert('放弃本次训练', '草稿将被删除，周期不会推进。确定继续吗？', [
-      { text: '取消', style: 'cancel' },
-      { text: '放弃训练', style: 'destructive', onPress: () => { discardWorkout(); router.back(); } },
-    ]);
+    confirmWebDanger('放弃本次训练', '草稿将被删除，周期不会推进。确定继续吗？', () => { discardWorkout(); router.back(); });
   };
 
   const confirmComplete = () => {
     const uncompleted = total - done;
-    RNAlert.alert(
-      done >= 1 ? '完成打卡' : '还差一步',
-      done >= 1
-        ? uncompleted > 0
-          ? `还有 ${uncompleted} 个动作未勾选，将以“未完成”保存。确定完成打卡吗？`
-          : '所有动作已完成，将生成训练记录并推进周期。确定完成吗？'
-        : '至少需要完成一个动作才能打卡。',
-      done >= 1
-        ? [
-            { text: '取消', style: 'cancel' },
-            { text: '完成打卡', onPress: () => { completeWorkout(); router.replace('/(tabs)/profile'); } },
-          ]
-        : [{ text: '知道了' }],
+    if (done < 1) {
+      confirmWeb('还差一步', '至少需要完成一个动作才能打卡。', () => undefined);
+      return;
+    }
+    confirmWeb(
+      '完成打卡',
+      uncompleted > 0
+        ? `还有 ${uncompleted} 个动作未勾选，将以“未完成”保存。确定完成打卡吗？`
+        : '所有动作已完成，将生成训练记录并推进周期。确定完成吗？',
+      () => { completeWorkout(); router.replace('/(tabs)/profile'); },
     );
   };
 

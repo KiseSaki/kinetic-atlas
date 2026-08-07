@@ -19,6 +19,7 @@ export default function ProfileScreen() {
 
   const activePlan = plans.find((item) => item.id === activePlanId) ?? plans[0];
   const currentSession = activePlan ? activePlan.sessions[activePlan.currentSessionIndex] : undefined;
+  const startWorkout = useUserStore((state) => state.startWorkout);
 
   const now = new Date();
   const todayKey = toLocalDateKey(now);
@@ -26,8 +27,10 @@ export default function ProfileScreen() {
   const recentLogs = [...workoutLogs].sort((a, b) => b.completedAt.localeCompare(a.completedAt)).slice(0, 5);
   const cycleDone = activePlan ? activePlan.sessions.filter((_, index) => index < activePlan.currentSessionIndex).length : 0;
 
-  const startWorkout = () => {
-    if (activePlan) router.push('/workout/active');
+  const beginWorkout = () => {
+    if (!activePlan) return;
+    startWorkout(activePlan.id);
+    router.push('/workout/active');
   };
 
   return (
@@ -49,7 +52,7 @@ export default function ProfileScreen() {
           <Pressable accessibilityRole="button" onPress={() => router.push('/plans')} style={styles.primaryButton}><Text style={styles.primaryButtonText}>去创建计划</Text></Pressable>
         </View>
       ) : (
-        <Pressable accessibilityRole="button" onPress={startWorkout} style={styles.planCard}>
+        <Pressable accessibilityRole="button" onPress={beginWorkout} style={styles.planCard}>
           <View style={styles.planCardTop}>
             <View>
               <Text style={styles.planEyebrow}>当前计划 · 周期 {activePlan.cycleNumber}</Text>

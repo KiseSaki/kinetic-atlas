@@ -56,6 +56,13 @@ export default function HomeScreen() {
   const currentSession = activePlan ? activePlan.sessions[activePlan.currentSessionIndex] : undefined;
   const workoutCompleted = activeWorkout ? activeWorkout.exercises.filter((item) => item.completed).length : 0;
   const workoutTotal = activeWorkout?.exercises.length ?? 0;
+  const startWorkout = useUserStore((state) => state.startWorkout);
+
+  const beginWorkout = () => {
+    if (!activePlan) return;
+    startWorkout(activePlan.id);
+    router.push('/workout/active');
+  };
 
   const submitSearch = () => {
     if (!query.trim()) return;
@@ -117,7 +124,7 @@ export default function HomeScreen() {
           <View style={styles.heroBody}>
             <View style={styles.heroCopy}>
               <Text style={styles.heroTitle}>{activePlan.name}</Text>
-              <Text numberOfLines={1} style={styles.heroEnglish}>周期 {activeWorkout.cycleNumber} · 第 {currentSession?.order ?? 0 + 1} 练 · {currentSession?.name}</Text>
+              <Text numberOfLines={1} style={styles.heroEnglish}>周期 {activeWorkout.cycleNumber} · 第 {(currentSession?.order ?? 0) + 1} 练 · {currentSession?.name}</Text>
               <Text style={styles.heroReason}>已完成 {workoutCompleted} / {workoutTotal} 个动作。上次训练还没完成，继续今天的打卡吧。</Text>
             </View>
             <View style={styles.heroArrow}><Play color={colors.ink} size={23} /></View>
@@ -125,7 +132,7 @@ export default function HomeScreen() {
           <View style={styles.track}><View style={[styles.trackFill, { width: `${workoutTotal ? Math.round((workoutCompleted / workoutTotal) * 100) : 0}%` }]} /></View>
         </Pressable>
       ) : (
-        <Pressable onPress={() => router.push('/workout/active')} style={styles.hero}>
+        <Pressable onPress={beginWorkout} style={styles.hero}>
           <View style={styles.heroTop}>
             <View style={styles.heroBadge}><ClipboardCheck color={colors.ink} size={15} /><Text style={styles.heroBadgeText}>打卡</Text></View>
             <Text style={styles.heroScore}>开始训练</Text>
