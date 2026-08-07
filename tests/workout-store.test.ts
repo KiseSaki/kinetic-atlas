@@ -53,6 +53,8 @@ describe('训练打卡闭环', () => {
       activePlanId: null,
       activeWorkout: null,
       workoutLogs: [],
+      lastSyncedAt: null,
+      lastRemoteModified: null,
     });
   });
 

@@ -67,6 +67,8 @@ function makeState(): PersistedUserState {
       createdAt: '2026-08-04T09:00:00.000Z',
     }],
     workoutRestStartedAt: null,
+    lastSyncedAt: null,
+    lastRemoteModified: null,
   };
 }
 
@@ -151,6 +153,8 @@ describe('备份摘要与 store 导入闭环', () => {
       workoutLogs: [],
       workoutSkips: [],
       workoutRestStartedAt: null,
+      lastSyncedAt: null,
+      lastRemoteModified: null,
     });
   });
 

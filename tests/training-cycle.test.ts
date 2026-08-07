@@ -218,4 +218,25 @@ describe('旧持久化数据迁移', () => {
     expect(migrated.workoutLogs[0]!.exercises[0]!.actualSets).toBe(3);
     expect(migrated.workoutRestStartedAt).toBeNull();
   });
+
+  it('v4 旧状态迁移后初始化同步元数据字段（v5）', () => {
+    const legacyV4 = {
+      favorites: ['0025'],
+      recentViewed: [],
+      recentSearches: [],
+      compareIds: [],
+      profile: defaultProfile,
+      plans: [],
+      activePlanId: null,
+      activeWorkout: null,
+      workoutLogs: [],
+      workoutSkips: [],
+      workoutRestStartedAt: '2026-08-01T08:00:00.000Z',
+    };
+    const migrated = migratePersistedState(legacyV4);
+    expect(migrated.workoutRestStartedAt).toBe('2026-08-01T08:00:00.000Z');
+    // 新版本同步字段初始化为 null
+    expect(migrated.lastSyncedAt).toBeNull();
+    expect(migrated.lastRemoteModified).toBeNull();
+  });
 });

@@ -8,6 +8,7 @@ describe('收藏持久化与媒体地址', () => {
     const state: PersistedUserState & { toggleFavorite: () => void } = {
       favorites: ['0025'], recentViewed: ['0032'], recentSearches: ['胸肌'], compareIds: ['0025', '0662'], profile: defaultProfile,
       plans: [], activePlanId: null, activeWorkout: null, workoutLogs: [], workoutSkips: [], workoutRestStartedAt: null,
+      lastSyncedAt: null, lastRemoteModified: null,
       toggleFavorite: () => undefined,
     };
     const snapshot = partializeUserState(state);

@@ -25,6 +25,10 @@ export interface PersistedUserState {
   workoutSkips: WorkoutSkip[];
   /** 组间休息计时器状态：正在计时中的起始时间戳；仅在真机前台交互时记录，不强依赖后台精确性。 */
   workoutRestStartedAt: string | null;
+  /** 上次成功同步的时间（ISO）；无同步历史时为 null。 */
+  lastSyncedAt: string | null;
+  /** 远程备份文件最后修改时间；用于与 lastSyncedAt 对比检测冲突。 */
+  lastRemoteModified: string | null;
 }
 
 const EMPTY_TRAINING_STATE = {
@@ -48,10 +52,12 @@ export function partializeUserState(state: PersistedUserState): PersistedUserSta
     workoutLogs: state.workoutLogs,
     workoutSkips: state.workoutSkips,
     workoutRestStartedAt: state.workoutRestStartedAt,
+    lastSyncedAt: state.lastSyncedAt,
+    lastRemoteModified: state.lastRemoteModified,
   };
 }
 
-/** 将任意历史持久化数据迁移到当前版本，保留旧字段并初始化训练字段。 */
+/** 将任意历史持久化数据迁移到当前版本，保留旧字段并初始化训练与同步字段。 */
 export function migratePersistedState(persisted: unknown): PersistedUserState {
   const source = (persisted ?? {}) as Record<string, unknown>;
   return {
@@ -70,5 +76,7 @@ export function migratePersistedState(persisted: unknown): PersistedUserState {
     workoutRestStartedAt: typeof source.workoutRestStartedAt === 'string'
       ? (source.workoutRestStartedAt as string)
       : null,
+    lastSyncedAt: typeof source.lastSyncedAt === 'string' ? (source.lastSyncedAt as string) : null,
+    lastRemoteModified: typeof source.lastRemoteModified === 'string' ? (source.lastRemoteModified as string) : null,
   };
 }

@@ -14,7 +14,7 @@ import { toLocalDateKey } from '@/services/calendar-service';
 import type { PlanSession, SplitCount, TrainingPlan, WorkoutDraft, WorkoutExerciseResult, WorkoutSet, WorkoutSetPatch, WorkoutSetType } from '@/types/training';
 import type { UserProfile } from '@/types/profile';
 
-const CURRENT_VERSION = 4;
+const CURRENT_VERSION = 5;
 
 let setIdCounter = 0;
 function emptySet(type: WorkoutSetType): WorkoutSet {
@@ -66,6 +66,8 @@ export interface UserState extends PersistedUserState {
   stopRestTimer: () => void;
   discardWorkout: () => void;
   completeWorkout: () => void;
+  setSyncMeta: (lastSyncedAt: string | null, lastRemoteModified: string | null) => void;
+  clearSyncMeta: () => void;
 }
 
 export const useUserStore = create<UserState>()(
@@ -82,6 +84,8 @@ export const useUserStore = create<UserState>()(
       workoutLogs: [],
       workoutSkips: [],
       workoutRestStartedAt: null,
+      lastSyncedAt: null,
+      lastRemoteModified: null,
 
       toggleFavorite: (id) =>
         set((state) => ({
@@ -363,6 +367,10 @@ export const useUserStore = create<UserState>()(
       },
 
       discardWorkout: () => set({ activeWorkout: null, workoutRestStartedAt: null }),
+
+      setSyncMeta: (lastSyncedAt, lastRemoteModified) => set({ lastSyncedAt, lastRemoteModified }),
+
+      clearSyncMeta: () => set({ lastSyncedAt: null, lastRemoteModified: null }),
 
       completeWorkout: () => {
         const state = get();

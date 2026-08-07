@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { exportBackup } from '@/services/backup-service';
 import {
   applyLocalOverRemote,
@@ -7,17 +7,36 @@ import {
   detectConflict,
   downloadBackup,
   extractLastModified,
+  getActiveSyncConfig,
   isLocalNewer,
   mergeTopLevelFields,
   normalizeBaseUrl,
   probeRemoteFile,
   remoteFileUrl,
+  setActiveSyncConfig,
   testConnection,
   uploadBackup,
   type FetchLike,
   type SyncConfig,
 } from '@/services/sync-service';
 import { defaultProfile, type PersistedUserState } from '@/stores/user-persistence';
+import { useUserStore } from '@/stores/user-store';
+
+const storage = new Map<string, string>();
+
+vi.mock('@react-native-async-storage/async-storage', () => ({
+  default: {
+    getItem: (key: string) => Promise.resolve(storage.get(key) ?? null),
+    setItem: (key: string, value: string) => {
+      storage.set(key, value);
+      return Promise.resolve();
+    },
+    removeItem: (key: string) => {
+      storage.delete(key);
+      return Promise.resolve();
+    },
+  },
+}));
 
 const config: SyncConfig = { baseUrl: 'https://dav.example.com/dav/', username: 'user', password: 'pass' };
 
@@ -34,6 +53,8 @@ function makeState(overrides: Partial<PersistedUserState> = {}): PersistedUserSt
     workoutLogs: [],
     workoutSkips: [],
     workoutRestStartedAt: null,
+    lastSyncedAt: null,
+    lastRemoteModified: null,
     ...overrides,
   };
 }
@@ -269,5 +290,26 @@ describe('合并策略', () => {
     await applyLocalOverRemote(makeState({ plans: [makePlan('plan-1', '本地', '2026-01-01T00:00:00.000Z')] }), config, '2026-08-02T00:00:00.000Z', server.fetchImpl);
     const { backup } = await downloadBackup(config, server.fetchImpl);
     expect(backup.plans[0]!.name).toBe('本地');
+  });
+});
+
+describe('会话配置缓存', () => {
+  it('测试连接后可复用同一份凭据，避免通过路由传递密码', () => {
+    setActiveSyncConfig(null);
+    expect(getActiveSyncConfig()).toBeNull();
+    setActiveSyncConfig({ baseUrl: 'https://dav.example.com/dav/', username: 'user', password: 'secret' });
+    expect(getActiveSyncConfig()).toEqual({ baseUrl: 'https://dav.example.com/dav/', username: 'user', password: 'secret' });
+  });
+});
+
+describe('store 同步元数据闭环', () => {
+  it('setSyncMeta 记录同步时间，clearSyncMeta 重置为 null', () => {
+    useUserStore.setState({ lastSyncedAt: null, lastRemoteModified: null });
+    useUserStore.getState().setSyncMeta('2026-08-05T00:00:00.000Z', '2026-08-05T00:00:00.000Z');
+    expect(useUserStore.getState().lastSyncedAt).toBe('2026-08-05T00:00:00.000Z');
+    expect(useUserStore.getState().lastRemoteModified).toBe('2026-08-05T00:00:00.000Z');
+    useUserStore.getState().clearSyncMeta();
+    expect(useUserStore.getState().lastSyncedAt).toBeNull();
+    expect(useUserStore.getState().lastRemoteModified).toBeNull();
   });
 });

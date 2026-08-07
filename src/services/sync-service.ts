@@ -242,3 +242,17 @@ export async function applyMergeSync(state: PersistedUserState, config: SyncConf
 export function parseRemoteState(json: string): PersistedUserState {
   return migratePersistedState(parseBackup(json).data);
 }
+
+/**
+ * 会话内 WebDAV 配置缓存：不同页面（同步页、冲突页）共享同一份已填写的凭据，
+ * 避免把密码通过路由参数传递；仅存于内存，重启应用即清空，不参与持久化。
+ */
+let sessionConfig: SyncConfig | null = null;
+
+export function setActiveSyncConfig(config: SyncConfig | null): void {
+  sessionConfig = config;
+}
+
+export function getActiveSyncConfig(): SyncConfig | null {
+  return sessionConfig;
+}

@@ -38,6 +38,7 @@ export default function RootLayout() {
               <Stack.Screen name="settings/license" options={{ headerShown: false }} />
               <Stack.Screen name="settings/backup" options={{ headerShown: false }} />
               <Stack.Screen name="settings/sync" options={{ headerShown: false }} />
+              <Stack.Screen name="settings/sync-conflict" options={{ headerShown: false }} />
             </Stack>
           </View>
         </QueryClientProvider>
