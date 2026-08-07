@@ -33,6 +33,8 @@ export default function RootLayout() {
               <Stack.Screen name="plans/create" options={{ headerShown: false }} />
               <Stack.Screen name="plans/[id]" options={{ headerShown: false }} />
               <Stack.Screen name="workout/active" options={{ headerShown: false }} />
+              <Stack.Screen name="workout/log/[id]" options={{ headerShown: false }} />
+              <Stack.Screen name="calendar" options={{ headerShown: false }} />
               <Stack.Screen name="settings/license" options={{ headerShown: false }} />
             </Stack>
           </View>
