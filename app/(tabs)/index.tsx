@@ -10,6 +10,7 @@ import { exerciseById, exercises, muscleTaxonomy } from '@/data';
 import { rankExercises } from '@/services/recommendation-service';
 import { useUserStore } from '@/stores/user-store';
 import { colors, radii, spacing, typography } from '@/theme/tokens';
+import { formatSessionLabel } from '@/utils/training-labels';
 
 const quickEntries = [
   { label: '徒手训练', params: { equipment: 'body weight' }, icon: HomeIcon },
@@ -96,7 +97,7 @@ export default function HomeScreen() {
           <View style={styles.heroBody}>
             <View style={styles.heroCopy}>
               <Text style={styles.heroTitle}>{activePlan.name}</Text>
-              <Text numberOfLines={1} style={styles.heroEnglish}>周期 {activeWorkout.cycleNumber} · 第 {(currentSession?.order ?? 0) + 1} 练 · {currentSession?.name}</Text>
+              <Text numberOfLines={1} style={styles.heroEnglish}>周期 {activeWorkout.cycleNumber} · {formatSessionLabel(currentSession?.order ?? 0, currentSession?.name)}</Text>
               <Text style={styles.heroReason}>已完成 {workoutCompleted} / {workoutTotal} 个动作。上次训练还没完成，继续今天的打卡吧。</Text>
             </View>
             <View style={styles.heroArrow}><Play color={colors.ink} size={23} /></View>
