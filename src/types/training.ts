@@ -35,12 +35,28 @@ export interface TrainingPlan {
   updatedAt: string;
 }
 
+/** 组类型：热身、正式、递减、计时；计数组只记录时长，不记录次数与重量。 */
+export type WorkoutSetType = 'warmup' | 'working' | 'drop' | 'timed';
+
+export interface WorkoutSet {
+  id: string;
+  type: WorkoutSetType;
+  reps?: number;
+  weightKg?: number;
+  durationSeconds?: number;
+}
+
+/** 逐组编辑时允许修改的字段。 */
+export type WorkoutSetPatch = Partial<Pick<WorkoutSet, 'reps' | 'weightKg' | 'durationSeconds' | 'type'>>;
+
 export interface WorkoutExerciseResult {
   planExerciseId: string;
   exerciseId: string;
   chineseNameSnapshot: string;
   englishNameSnapshot: string;
   completed: boolean;
+  /** 逐组记录；v1 升级后为权威数据，下面三个聚合字段由纯函数回算供兼容展示。 */
+  sets?: WorkoutSet[];
   actualSets?: number;
   actualReps?: number;
   actualWeightKg?: number;
@@ -55,6 +71,8 @@ export interface WorkoutDraft {
   startedAt: string;
   updatedAt: string;
   exercises: WorkoutExerciseResult[];
+  /** 累计休息秒数；训练总时长由开始时间与当前时间推算，暂停休息不影响总时长。 */
+  restSeconds?: number;
 }
 
 export interface WorkoutLog {
@@ -72,4 +90,6 @@ export interface WorkoutLog {
   exercises: WorkoutExerciseResult[];
   note?: string;
   completedCycle: boolean;
+  /** 训练期间累计组间休息秒数。 */
+  restSeconds?: number;
 }

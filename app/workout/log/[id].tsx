@@ -3,9 +3,10 @@ import { ArrowLeft } from 'lucide-react-native';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Screen } from '@/components/Screen';
 import { StatePanel } from '@/components/StatePanel';
+import { computeExerciseSummary, formatDuration, WORKOUT_SET_TYPE_LABELS } from '@/services/training-cycle-service';
 import { useUserStore } from '@/stores/user-store';
 import { colors, radii, spacing, typography } from '@/theme/tokens';
-import type { WorkoutExerciseResult } from '@/types/training';
+import type { WorkoutExerciseResult, WorkoutSet } from '@/types/training';
 
 function formatClock(iso: string): string {
   const date = new Date(iso);
@@ -45,6 +46,7 @@ export default function WorkoutLogDetailScreen() {
       <View style={styles.summary}>
         <SummaryItem label="完成动作" value={`${doneCount} / ${log.exercises.length}`} />
         <SummaryItem label="记录日期" value={log.localDate} />
+        <SummaryItem label="组间休息" value={log.restSeconds != null && log.restSeconds > 0 ? formatDuration(log.restSeconds) : '未记录'} />
       </View>
 
       <View style={styles.list}>
@@ -59,11 +61,13 @@ function SummaryItem({ label, value }: { label: string; value: string }) {
 }
 
 function LogRow({ exercise }: { exercise: WorkoutExerciseResult }) {
+  const summary = computeExerciseSummary(exercise);
   const details = [
-    exercise.actualSets != null ? `${exercise.actualSets} 组` : null,
-    exercise.actualReps != null ? `${exercise.actualReps} 次` : null,
-    exercise.actualWeightKg != null ? `${exercise.actualWeightKg} kg` : null,
+    summary.actualSets != null ? `${summary.actualSets} 组` : null,
+    summary.actualReps != null ? `最高 ${summary.actualReps} 次` : null,
+    summary.actualWeightKg != null ? `最重 ${summary.actualWeightKg} kg` : null,
   ].filter((item) => item !== null);
+  const hasSets = Array.isArray(exercise.sets) && exercise.sets.length > 0;
   return (
     <View style={[styles.row, exercise.completed && styles.rowDone]}>
       <View style={[styles.check, exercise.completed && styles.checkOn]}><Text style={[styles.checkText, exercise.completed && styles.checkTextOn]}>{exercise.completed ? '✓' : '–'}</Text></View>
@@ -73,8 +77,34 @@ function LogRow({ exercise }: { exercise: WorkoutExerciseResult }) {
         <View style={styles.rowDetails}>
           {details.map((detail) => <Text key={detail} style={styles.detailChip}>{detail}</Text>)}
         </View>
+        {hasSets ? (
+          <View style={styles.setList}>
+            {exercise.sets!.map((set, index) => <SetChip key={set.id} set={set} index={index} />)}
+          </View>
+        ) : null}
         {exercise.note ? <Text style={styles.rowNote}>{exercise.note}</Text> : null}
       </View>
+    </View>
+  );
+}
+
+function SetChip({ set, index }: { set: WorkoutSet; index: number }) {
+  const label = set.type === 'working' ? `第 ${index + 1} 组` : WORKOUT_SET_TYPE_LABELS[set.type];
+  let detail = '';
+  if (set.type === 'timed') {
+    detail = set.durationSeconds != null ? `${set.durationSeconds} 秒` : '';
+  } else {
+    const parts = [
+      set.reps != null ? `${set.reps} 次` : null,
+      set.weightKg != null ? `${set.weightKg} kg` : null,
+    ].filter((item) => item !== null);
+    detail = parts.join(' · ');
+  }
+  if (!detail) detail = '未填写';
+  return (
+    <View style={[styles.setChip, set.type !== 'working' && styles.setChipSpecial]}>
+      <Text style={[styles.setChipLabel, set.type !== 'working' && styles.setChipLabelSpecial]}>{label}</Text>
+      <Text style={styles.setChipValue}>{detail}</Text>
     </View>
   );
 }
@@ -108,5 +138,11 @@ const styles = StyleSheet.create({
   rowMeta: { ...typography.body, color: colors.textDim, fontSize: 10, marginTop: 2 },
   rowDetails: { flexDirection: 'row', gap: spacing.sm, marginTop: spacing.sm, flexWrap: 'wrap' },
   detailChip: { paddingHorizontal: spacing.sm, paddingVertical: 4, borderRadius: radii.pill, backgroundColor: colors.signalSoft, ...typography.label, color: colors.signal, fontSize: 11 },
+  setList: { flexDirection: 'row', gap: spacing.sm, marginTop: spacing.sm, flexWrap: 'wrap' },
+  setChip: { paddingHorizontal: spacing.sm, paddingVertical: 5, borderRadius: radii.md, backgroundColor: colors.surfaceMuted, minWidth: 92 },
+  setChipSpecial: { backgroundColor: colors.signalSoft },
+  setChipLabel: { ...typography.label, color: colors.textMuted, fontSize: 10 },
+  setChipLabelSpecial: { color: colors.signal },
+  setChipValue: { ...typography.body, color: colors.text, fontSize: 12, marginTop: 2 },
   rowNote: { ...typography.body, color: colors.textMuted, fontSize: 12, marginTop: spacing.sm },
 });

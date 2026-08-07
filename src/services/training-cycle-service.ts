@@ -1,11 +1,14 @@
 import type {
   ExercisePrescription,
+  PlanExercise,
   PlanSession,
   SplitCount,
   TrainingPlan,
   WorkoutDraft,
   WorkoutExerciseResult,
   WorkoutLog,
+  WorkoutSet,
+  WorkoutSetType,
 } from '@/types/training';
 
 export const SPLIT_COUNTS: SplitCount[] = [3, 4, 5, 6, 7];
@@ -89,6 +92,7 @@ export function createDraftExercises(
         chineseNameSnapshot: name.chineseName,
         englishNameSnapshot: name.englishName,
         completed: false,
+        sets: createInitialSets(planExercise),
       };
     });
 }
@@ -97,13 +101,104 @@ export function completedCount(exercises: WorkoutExerciseResult[]): number {
   return exercises.filter((item) => item.completed).length;
 }
 
+/** 由目标组次生成初始逐组行：至少一行，第一行按计划组数，其余行留空待填充。 */
+export function createInitialSets(planExercise: Pick<PlanExercise, 'prescription'>): WorkoutSet[] {
+  const prescription = planExercise.prescription;
+  const planned = prescription.sets >= 1 ? prescription.sets : 1;
+  return Array.from({ length: planned }, (_, index) => createEmptySet(index, planned, prescription));
+}
+
+function createEmptySet(index: number, planned: number, prescription: ExercisePrescription): WorkoutSet {
+  const isTimed = typeof prescription.durationSeconds === 'number' && prescription.durationSeconds > 0;
+  if (isTimed) {
+    return {
+      id: `ws-${index}-${Date.now().toString(36)}`,
+      type: 'timed',
+      ...(typeof prescription.durationSeconds === 'number' ? { durationSeconds: prescription.durationSeconds } : {}),
+    };
+  }
+  // 仅第一行带出目标次数作为提示，其余行留空待实际填写
+  if (index === 0 && typeof prescription.repMin === 'number') {
+    return {
+      id: `ws-${index}-${Date.now().toString(36)}`,
+      type: 'working',
+      reps: prescription.repMin,
+    };
+  }
+  return { id: `ws-${index}-${Date.now().toString(36)}`, type: 'working' };
+}
+
+/** 从某动作最近一次完成的记录中，带出上一次的逐组数据作为参考；返回可供修改的副本。 */
+export function recallLastSets(
+  previous: Pick<WorkoutExerciseResult, 'sets'> | undefined,
+  targetCount: number,
+  fallback: WorkoutSet[],
+): WorkoutSet[] {
+  const source = previous?.sets ?? [];
+  if (!source.length) return fallback.map(cloneSet);
+  return Array.from({ length: targetCount }, (_, index) => {
+    const reference = source[index] ?? source[source.length - 1];
+    return reference ? cloneSet(reference) : cloneSet(fallback[index]!);
+  });
+}
+
+function cloneSet(set: WorkoutSet): WorkoutSet {
+  return { ...set, id: `${set.id}-ref-${Date.now().toString(36)}` };
+}
+
+/** 回算动作级聚合字段，供列表与旧版展示兼容：组数为正式+递减组数，重量取最大，次数取最重组对应的次数。 */
+export function computeExerciseSummary(exercise: WorkoutExerciseResult): { actualSets?: number; actualReps?: number; actualWeightKg?: number } {
+  const sets = exercise.sets ?? [];
+  const summary: { actualSets?: number; actualReps?: number; actualWeightKg?: number } = {};
+  const workedSets = sets.filter((set) => set.type === 'working' || set.type === 'drop');
+  if (workedSets.length) summary.actualSets = workedSets.length;
+  const withWeight = workedSets.filter((set): set is WorkoutSet & { weightKg: number } => typeof set.weightKg === 'number');
+  if (withWeight.length) {
+    const heaviest = withWeight.reduce((a, b) => (a.weightKg >= b.weightKg ? a : b));
+    summary.actualWeightKg = heaviest.weightKg;
+    if (typeof heaviest.reps === 'number') summary.actualReps = heaviest.reps;
+  } else {
+    const reps = workedSets.map((set) => set.reps).filter((value): value is number => typeof value === 'number');
+    if (reps.length) summary.actualReps = Math.max(...reps);
+  }
+  return summary;
+}
+
+/** 规范化逐组数据：无逐组记录的旧动作回填初始组行，有逐组记录时回算聚合字段。 */
+export function normalizeExerciseSets(exercise: WorkoutExerciseResult, planExercise?: Pick<PlanExercise, 'prescription'>): WorkoutExerciseResult {
+  const hasSets = Array.isArray(exercise.sets) && exercise.sets.length > 0;
+  const next = { ...exercise };
+  if (!hasSets) {
+    next.sets = createInitialSets(planExercise ?? { prescription: { sets: 1 } });
+    return next;
+  }
+  return { ...next, ...computeExerciseSummary(next) };
+}
+
+/** 累计训练期间组间休息秒数。 */
+export function totalRestSeconds(restSeconds: number | undefined, restStartedAt: string | null, nowIso: string): number {
+  const elapsed = restStartedAt ? Math.max(0, Math.floor((new Date(nowIso).getTime() - new Date(restStartedAt).getTime()) / 1000)) : 0;
+  return (restSeconds ?? 0) + elapsed;
+}
+
+/** 将累计秒数格式化为可读的 H 时 M 分 / M 分 S 秒，不改变原始数据。 */
+export function formatDuration(totalSeconds: number): string {
+  const total = Math.max(0, Math.floor(totalSeconds));
+  const hours = Math.floor(total / 3600);
+  const minutes = Math.floor((total % 3600) / 60);
+  const seconds = total % 60;
+  if (hours > 0) return `${hours} 时 ${minutes} 分`;
+  if (minutes > 0) return `${minutes} 分 ${seconds} 秒`;
+  return `${seconds} 秒`;
+}
+
 /** 完成打卡至少需要一个勾选完成的动作。 */
 export function hasAtLeastOneCompleted(exercises: WorkoutExerciseResult[]): boolean {
   return completedCount(exercises) >= 1;
 }
 
 export function createWorkoutLog(draft: WorkoutDraft, plan: TrainingPlan, session: PlanSession, nowIso: string, localDate: string, completedCycle: boolean): WorkoutLog {
-  return {
+  const log: WorkoutLog = {
     id: `log-${draft.id}`,
     sourceDraftId: draft.id,
     planId: plan.id,
@@ -118,4 +213,15 @@ export function createWorkoutLog(draft: WorkoutDraft, plan: TrainingPlan, sessio
     exercises: draft.exercises,
     completedCycle,
   };
+  if (typeof draft.restSeconds === 'number' && draft.restSeconds > 0) {
+    log.restSeconds = draft.restSeconds;
+  }
+  return log;
 }
+
+export const WORKOUT_SET_TYPE_LABELS: Record<WorkoutSetType, string> = {
+  warmup: '热身',
+  working: '正式',
+  drop: '递减',
+  timed: '计时',
+};

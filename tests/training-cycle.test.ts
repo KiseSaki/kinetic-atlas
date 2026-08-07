@@ -164,5 +164,58 @@ describe('旧持久化数据迁移', () => {
     expect(migrated.profile).toEqual(defaultProfile);
     expect(migrated.plans).toEqual([]);
     expect(migrated.activeWorkout).toBeNull();
+    expect(migrated.workoutRestStartedAt).toBeNull();
+  });
+
+  it('v2 旧状态迁移后保留训练数据并初始化计时器字段', () => {
+    const legacyV2 = {
+      favorites: ['0025'],
+      recentViewed: [],
+      recentSearches: [],
+      compareIds: [],
+      profile: defaultProfile,
+      plans: [{
+        id: 'plan-1',
+        name: '四分化',
+        splitCount: 4,
+        sessions: [{ id: 's1', name: '第 1 练', order: 0, exercises: [{ id: 'pe1', exerciseId: '0025', order: 0, prescription: { sets: 3, repMin: 8, repMax: 12 } }] }],
+        currentSessionIndex: 0,
+        cycleNumber: 1,
+        createdAt: '2026-01-01T00:00:00.000Z',
+        updatedAt: '2026-01-01T00:00:00.000Z',
+      }],
+      activePlanId: 'plan-1',
+      activeWorkout: null,
+      workoutLogs: [{
+        id: 'log-1',
+        sourceDraftId: 'wd-1',
+        planId: 'plan-1',
+        planNameSnapshot: '四分化',
+        planSessionId: 's1',
+        sessionNameSnapshot: '第 1 练',
+        sessionOrderSnapshot: 0,
+        cycleNumber: 1,
+        localDate: '2026-08-03',
+        startedAt: '2026-08-03T10:00:00.000Z',
+        completedAt: '2026-08-03T11:00:00.000Z',
+        exercises: [{
+          planExerciseId: 'pe1',
+          exerciseId: '0025',
+          chineseNameSnapshot: '卧推',
+          englishNameSnapshot: 'Bench Press',
+          completed: true,
+          actualSets: 3,
+          actualReps: 10,
+          actualWeightKg: 40,
+        }],
+        completedCycle: false,
+      }],
+    };
+    const migrated = migratePersistedState(legacyV2);
+    expect(migrated.plans).toHaveLength(1);
+    expect(migrated.workoutLogs).toHaveLength(1);
+    // 旧日志保留动作级聚合字段（无逐组数据），计时器字段初始化为 null
+    expect(migrated.workoutLogs[0]!.exercises[0]!.actualSets).toBe(3);
+    expect(migrated.workoutRestStartedAt).toBeNull();
   });
 });
