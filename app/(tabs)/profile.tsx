@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { BarChart3, ChevronRight, CircleHelp, ClipboardCheck, Database, Flame, MapPin, Scale, Settings2, ShieldCheck, Sparkles } from 'lucide-react-native';
+import { BarChart3, ChevronRight, CircleHelp, ClipboardCheck, Cloud, Database, Flame, MapPin, Scale, Settings2, ShieldCheck, Sparkles } from 'lucide-react-native';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Screen } from '@/components/Screen';
 import { MonthCalendar } from '@/components/training/MonthCalendar';
@@ -177,6 +177,7 @@ export default function ProfileScreen() {
         <View style={styles.links}>
           <MenuRow icon={Settings2} label="个性化" meta="目标 · 器械 · 偏好部位" onPress={() => router.push('/personalization')} />
           <MenuRow icon={Database} label="数据来源与版权" meta="MIT 数据 · 媒体单独授权" onPress={() => router.push('/settings/license')} />
+          <MenuRow icon={Cloud} label="远程同步" meta="WebDAV · 手动上传/下载" onPress={() => router.push('/settings/sync')} />
           <MenuRow icon={ShieldCheck} label="数据备份" meta="导入导出 · 本地 JSON" onPress={() => router.push('/settings/backup')} />
           <MenuRow icon={MapPin} label="媒体服务" meta="默认 localhost:4173" />
           <MenuRow icon={CircleHelp} label="健康与安全说明" meta="不替代医疗诊断" />
