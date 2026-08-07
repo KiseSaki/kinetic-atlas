@@ -1,0 +1,26 @@
+{
+  "expo": {
+    "name": "动作图谱",
+    "slug": "kinetic-atlas",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "scheme": "kineticatlas",
+    "newArchEnabled": true,
+    "plugins": ["expo-router"],
+    "experiments": {
+      "typedRoutes": true
+    },
+    "web": {
+      "bundler": "metro",
+      "output": "static"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.local.kineticatlas"
+    },
+    "android": {
+      "package": "com.local.kineticatlas"
+    }
+  }
+}
