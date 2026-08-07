@@ -1,8 +1,9 @@
 import { FlashList } from '@shopify/flash-list';
 import { useRouter } from 'expo-router';
-import { Clock3, Scale } from 'lucide-react-native';
+import { ArrowLeft, Clock3, Scale } from 'lucide-react-native';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { ExerciseCard } from '@/components/ExerciseCard';
+import { Screen } from '@/components/Screen';
 import { StatePanel } from '@/components/StatePanel';
 import { exerciseById } from '@/data';
 import { useUserStore } from '@/stores/user-store';
@@ -17,18 +18,22 @@ export default function FavoritesScreen() {
   const recentExercises = recentViewed.map((id) => exerciseById.get(id)).filter((item) => item !== undefined).slice(0, 8);
 
   return (
-    <View style={styles.screen}>
+    <Screen>
       <View style={styles.header}>
-        <Text style={styles.eyebrow}>YOUR LIBRARY</Text>
-        <Text style={styles.title}>收藏</Text>
-        <View style={styles.summary}>
-          <Text style={styles.summaryText}>{favoriteExercises.length} 个已收藏动作</Text>
-          {compareIds.length ? (
-            <Pressable onPress={() => router.push('/compare')} style={styles.compare}>
-              <Scale color={colors.ink} size={16} /><Text style={styles.compareText}>比较 {compareIds.length}</Text>
-            </Pressable>
-          ) : null}
+        <Pressable accessibilityLabel="返回" onPress={() => router.back()} style={styles.back}><ArrowLeft color={colors.text} size={21} /></Pressable>
+        <View>
+          <Text style={styles.eyebrow}>YOUR LIBRARY</Text>
+          <Text style={styles.title}>收藏</Text>
         </View>
+        <View style={styles.navSpace} />
+      </View>
+      <View style={styles.summary}>
+        <Text style={styles.summaryText}>{favoriteExercises.length} 个已收藏动作</Text>
+        {compareIds.length ? (
+          <Pressable onPress={() => router.push('/compare')} style={styles.compare}>
+            <Scale color={colors.ink} size={16} /><Text style={styles.compareText}>比较 {compareIds.length}</Text>
+          </Pressable>
+        ) : null}
       </View>
       <FlashList
         contentContainerStyle={styles.list}
@@ -44,16 +49,17 @@ export default function FavoritesScreen() {
         renderItem={({ item }) => <View style={styles.item}><ExerciseCard exercise={item} /></View>}
         showsVerticalScrollIndicator={false}
       />
-    </View>
+    </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.ink },
-  header: { paddingTop: 58, paddingHorizontal: spacing.lg, paddingBottom: spacing.lg },
+  header: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingHorizontal: spacing.lg, paddingBottom: spacing.sm },
+  back: { width: 42, height: 42, borderRadius: 14, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
+  navSpace: { width: 42 },
   eyebrow: { ...typography.data, color: colors.signal, fontSize: 10 },
-  title: { ...typography.display, color: colors.text, fontSize: 32, marginTop: 4 },
-  summary: { marginTop: spacing.md, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  title: { ...typography.display, color: colors.text, fontSize: 28 },
+  summary: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: spacing.lg, paddingBottom: spacing.md },
   summaryText: { ...typography.body, color: colors.textMuted, fontSize: 13 },
   compare: { flexDirection: 'row', gap: 6, alignItems: 'center', height: 36, paddingHorizontal: spacing.md, backgroundColor: colors.signal, borderRadius: radii.pill },
   compareText: { ...typography.label, color: colors.ink, fontSize: 12 },

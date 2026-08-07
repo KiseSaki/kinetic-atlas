@@ -108,7 +108,7 @@ export default function ActiveWorkoutScreen() {
       uncompleted > 0
         ? `还有 ${uncompleted} 个动作未勾选，将以"未完成"保存。确定完成打卡吗？`
         : '所有动作已完成，将生成训练记录并推进周期。确定完成吗？',
-      () => { completeWorkout(bodyWeightKg ? { bodyWeightKg } : undefined); router.replace('/(tabs)/profile'); },
+      () => { completeWorkout(bodyWeightKg ? { bodyWeightKg } : undefined); router.replace('/(tabs)/training'); },
     );
   };
 
