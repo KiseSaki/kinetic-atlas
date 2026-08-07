@@ -6,8 +6,11 @@
     "orientation": "portrait",
     "userInterfaceStyle": "dark",
     "scheme": "kineticatlas",
-    "newArchEnabled": true,
-    "plugins": ["expo-router"],
+    "plugins": [
+      "expo-router",
+      "expo-image",
+      "expo-notifications"
+    ],
     "experiments": {
       "typedRoutes": true
     },
@@ -21,6 +24,12 @@
     },
     "android": {
       "package": "com.local.kineticatlas"
+    },
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "89698f9a-257f-41e8-ae62-e5004b7dad4a"
+      }
     }
   }
 }
