@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { BarChart3, ChevronRight, CircleHelp, ClipboardCheck, Database, Flame, MapPin, Scale, Settings2, ShieldCheck } from 'lucide-react-native';
+import { BarChart3, ChevronRight, CircleHelp, ClipboardCheck, Database, Flame, MapPin, Scale, Settings2, ShieldCheck, Sparkles } from 'lucide-react-native';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Screen } from '@/components/Screen';
 import { MonthCalendar } from '@/components/training/MonthCalendar';
@@ -168,6 +168,7 @@ export default function ProfileScreen() {
         <Text style={styles.sectionTitle}>更多</Text>
         <View style={styles.links}>
           <MenuRow icon={Scale} label="动作比较" meta={compareIds.length ? `${compareIds.length} 个已选择` : '可比较 2–3 个动作'} onPress={() => router.push('/compare')} />
+          <MenuRow icon={Sparkles} label="计划模板" meta="推拉腿 · 上下肢 · 按偏好推荐" onPress={() => router.push('/templates')} />
         </View>
       </View>
 
