@@ -1,9 +1,10 @@
 import { useRouter } from 'expo-router';
-import { ChevronRight, CircleHelp, ClipboardCheck, Database, MapPin, Scale, Settings2, ShieldCheck } from 'lucide-react-native';
+import { BarChart3, ChevronRight, CircleHelp, ClipboardCheck, Database, Flame, MapPin, Scale, Settings2, ShieldCheck } from 'lucide-react-native';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Screen } from '@/components/Screen';
 import { MonthCalendar } from '@/components/training/MonthCalendar';
 import { toLocalDateKey } from '@/services/calendar-service';
+import { computeCurrentStreak, computeCycleStats, computeExerciseFrequency, computeTrainingVolume, computeVolumeTrend, countWorkoutFrequency, formatWeekLabel } from '@/services/statistics-service';
 import { useUserStore } from '@/stores/user-store';
 import { colors, radii, spacing, typography } from '@/theme/tokens';
 import { goalLabels } from '@/utils/labels';
@@ -26,6 +27,15 @@ export default function ProfileScreen() {
   const monthLogs = workoutLogs.filter((log) => log.localDate.startsWith(todayKey.slice(0, 7)));
   const recentLogs = [...workoutLogs].sort((a, b) => b.completedAt.localeCompare(a.completedAt)).slice(0, 5);
   const cycleDone = activePlan ? activePlan.sessions.filter((_, index) => index < activePlan.currentSessionIndex).length : 0;
+
+  // 统计全部由历史日志重算，不持久化派生数据
+  const frequency = countWorkoutFrequency(workoutLogs, now);
+  const cycleStats = computeCycleStats(workoutLogs);
+  const volume = computeTrainingVolume(workoutLogs);
+  const streak = computeCurrentStreak(workoutLogs, todayKey);
+  const frequentExercises = computeExerciseFrequency(workoutLogs).slice(0, 3);
+  const volumeTrend = computeVolumeTrend(workoutLogs, now, 8);
+  const maxTrendSets = Math.max(...volumeTrend.map((point) => point.totalSets), 1);
 
   const beginWorkout = () => {
     if (!activePlan) return;
@@ -71,6 +81,54 @@ export default function ProfileScreen() {
           <Text style={styles.cycleMeta}>第 {activePlan.currentSessionIndex + 1} / {activePlan.splitCount} 练 · 已完成 {cycleDone} 练</Text>
         </Pressable>
       )}
+
+      <View style={styles.section}>
+        <View style={styles.sectionHeader}>
+          <Text style={styles.sectionTitle}>训练统计</Text>
+          <View style={styles.streakBadge}>
+            <Flame color={streak > 0 ? colors.signal : colors.textDim} size={13} />
+            <Text style={[styles.streakText, streak > 0 && styles.streakTextOn]}>连续训练 {streak} 天</Text>
+          </View>
+        </View>
+        <View style={styles.summaryRow}>
+          <SummaryStat label="本周打卡" value={String(frequency.week)} />
+          <SummaryStat label="本月打卡" value={String(frequency.month)} />
+          <SummaryStat label="本季打卡" value={String(frequency.quarter)} />
+        </View>
+        <View style={styles.summaryRow}>
+          <SummaryStat label="累计训练" value={String(frequency.total)} />
+          <SummaryStat label="完成周期" value={String(cycleStats.completedCycles)} />
+          <SummaryStat label="平均周期耗时" value={cycleStats.averageDaysPerCycle != null ? `${cycleStats.averageDaysPerCycle} 天` : '—'} />
+        </View>
+        <View style={styles.summaryRow}>
+          <SummaryStat label="总组数" value={String(volume.totalSets)} />
+          <SummaryStat label="训练容量" value={formatVolume(volume.totalVolumeKg)} />
+        </View>
+        <Text style={styles.statsHint}>统计由训练历史实时重算，仅供参考；连续天数只作轻量反馈，不构成任何打卡要求。</Text>
+      </View>
+
+      <View style={styles.section}>
+        <View style={styles.sectionHeader}>
+          <Text style={styles.sectionTitle}>训练容量趋势</Text>
+          <BarChart3 color={colors.textDim} size={16} />
+        </View>
+        <VolumeTrendChart max={maxTrendSets} points={volumeTrend} />
+        <Text style={styles.statsHint}>近 8 周每周总组数，组数统计正式组与递减组。</Text>
+      </View>
+
+      {frequentExercises.length ? (
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>常练动作</Text>
+          <View style={styles.links}>
+            {frequentExercises.map((item) => (
+              <View key={item.exerciseId} style={styles.menuRow}>
+                <View style={styles.menuIcon}><Flame color={colors.signal} size={16} /></View>
+                <View style={styles.menuCopy}><Text style={styles.menuLabel}>{item.name}</Text><Text style={styles.menuMeta}>共完成 {item.workouts} 次训练</Text></View>
+              </View>
+            ))}
+          </View>
+        </View>
+      ) : null}
 
       <View style={styles.section}>
         <View style={styles.sectionHeader}>
@@ -130,6 +188,32 @@ function SummaryStat({ label, value }: { label: string; value: string }) {
   return <View style={styles.summaryStat}><Text style={styles.summaryValue}>{value}</Text><Text style={styles.summaryLabel}>{label}</Text></View>;
 }
 
+function formatVolume(kg: number): string {
+  if (kg >= 1000) return `${Math.round(kg / 100) / 10}k`;
+  return String(kg);
+}
+
+/** 近 8 周容量柱状图：柱高按组数归一化，形状为主、颜色为辅。 */
+function VolumeTrendChart({ points, max }: { points: { weekKey: string; totalSets: number }[]; max: number }) {
+  return (
+    <View style={styles.chart}>
+      {points.map((point) => {
+        const height = point.totalSets ? Math.max(10, Math.round((point.totalSets / max) * 100)) : 4;
+        const hasValue = point.totalSets > 0;
+        return (
+          <View key={point.weekKey} style={styles.chartCol}>
+            <View style={styles.chartBarArea}>
+              <View style={[styles.chartBar, { height: `${height}%` }, hasValue && styles.chartBarOn]} />
+            </View>
+            <Text style={styles.chartLabel}>{formatWeekLabel(point.weekKey)}</Text>
+            <Text style={[styles.chartValue, hasValue && styles.chartValueOn]}>{point.totalSets}</Text>
+          </View>
+        );
+      })}
+    </View>
+  );
+}
+
 function MenuRow({ icon: Icon, label, meta, onPress }: { icon: typeof Scale; label: string; meta: string; onPress?: () => void }) {
   return <Pressable disabled={!onPress} onPress={onPress} style={styles.menuRow}><View style={styles.menuIcon}><Icon color={colors.signal} size={18} /></View><View style={styles.menuCopy}><Text style={styles.menuLabel}>{label}</Text><Text style={styles.menuMeta}>{meta}</Text></View>{onPress ? <ChevronRight color={colors.textDim} size={18} /> : null}</Pressable>;
 }
@@ -172,6 +256,18 @@ const styles = StyleSheet.create({
   summaryStat: { flex: 1, padding: spacing.lg, borderRadius: radii.md, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, alignItems: 'center' },
   summaryValue: { ...typography.data, color: colors.signal, fontSize: 24 },
   summaryLabel: { ...typography.body, color: colors.textDim, fontSize: 10, marginTop: 3 },
+  statsHint: { ...typography.body, color: colors.textDim, fontSize: 10, marginTop: spacing.md, lineHeight: 15 },
+  streakBadge: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
+  streakText: { ...typography.label, color: colors.textDim, fontSize: 11 },
+  streakTextOn: { color: colors.signal },
+  chart: { flexDirection: 'row', gap: spacing.sm, alignItems: 'flex-end', padding: spacing.md, borderRadius: radii.lg, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface },
+  chartCol: { flex: 1, alignItems: 'center', minWidth: 0 },
+  chartBarArea: { height: 84, width: '100%', justifyContent: 'flex-end', alignItems: 'center' },
+  chartBar: { width: '62%', minWidth: 6, borderRadius: radii.sm, backgroundColor: colors.surfaceMuted },
+  chartBarOn: { backgroundColor: colors.cyan },
+  chartLabel: { ...typography.body, color: colors.textDim, fontSize: 9, marginTop: spacing.xs },
+  chartValue: { ...typography.data, color: colors.textDim, fontSize: 9, marginTop: 2 },
+  chartValueOn: { color: colors.signal },
   links: { borderRadius: radii.lg, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, paddingHorizontal: spacing.md, overflow: 'hidden' },
   menuRow: { minHeight: 64, flexDirection: 'row', alignItems: 'center', gap: spacing.md, borderBottomWidth: 1, borderBottomColor: colors.border },
   menuIcon: { width: 36, height: 36, borderRadius: 12, backgroundColor: colors.signalSoft, alignItems: 'center', justifyContent: 'center' },
