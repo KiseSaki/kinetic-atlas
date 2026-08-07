@@ -1,5 +1,5 @@
 import type { UserProfile } from '@/types/profile';
-import type { TrainingPlan, WorkoutDraft, WorkoutLog } from '@/types/training';
+import type { TrainingPlan, WorkoutDraft, WorkoutLog, WorkoutSkip } from '@/types/training';
 
 export const defaultProfile: UserProfile = {
   goal: 'hypertrophy',
@@ -22,6 +22,7 @@ export interface PersistedUserState {
   activePlanId: string | null;
   activeWorkout: WorkoutDraft | null;
   workoutLogs: WorkoutLog[];
+  workoutSkips: WorkoutSkip[];
   /** 组间休息计时器状态：正在计时中的起始时间戳；仅在真机前台交互时记录，不强依赖后台精确性。 */
   workoutRestStartedAt: string | null;
 }
@@ -31,6 +32,7 @@ const EMPTY_TRAINING_STATE = {
   activePlanId: null,
   activeWorkout: null,
   workoutLogs: [],
+  workoutSkips: [],
 } as const;
 
 export function partializeUserState(state: PersistedUserState): PersistedUserState {
@@ -44,6 +46,7 @@ export function partializeUserState(state: PersistedUserState): PersistedUserSta
     activePlanId: state.activePlanId,
     activeWorkout: state.activeWorkout,
     workoutLogs: state.workoutLogs,
+    workoutSkips: state.workoutSkips,
     workoutRestStartedAt: state.workoutRestStartedAt,
   };
 }
@@ -63,6 +66,7 @@ export function migratePersistedState(persisted: unknown): PersistedUserState {
       ? (source.activeWorkout as WorkoutDraft)
       : EMPTY_TRAINING_STATE.activeWorkout,
     workoutLogs: Array.isArray(source.workoutLogs) ? (source.workoutLogs as WorkoutLog[]) : [...EMPTY_TRAINING_STATE.workoutLogs],
+    workoutSkips: Array.isArray(source.workoutSkips) ? (source.workoutSkips as WorkoutSkip[]) : [...EMPTY_TRAINING_STATE.workoutSkips],
     workoutRestStartedAt: typeof source.workoutRestStartedAt === 'string'
       ? (source.workoutRestStartedAt as string)
       : null,

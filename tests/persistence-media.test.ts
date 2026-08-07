@@ -7,7 +7,7 @@ describe('收藏持久化与媒体地址', () => {
   it('持久化快照保留收藏数据但不包含操作函数', () => {
     const state: PersistedUserState & { toggleFavorite: () => void } = {
       favorites: ['0025'], recentViewed: ['0032'], recentSearches: ['胸肌'], compareIds: ['0025', '0662'], profile: defaultProfile,
-      plans: [], activePlanId: null, activeWorkout: null, workoutLogs: [], workoutRestStartedAt: null,
+      plans: [], activePlanId: null, activeWorkout: null, workoutLogs: [], workoutSkips: [], workoutRestStartedAt: null,
       toggleFavorite: () => undefined,
     };
     const snapshot = partializeUserState(state);

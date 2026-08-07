@@ -8,12 +8,12 @@ import {
   type PersistedUserState,
 } from './user-persistence';
 import { exerciseById } from '@/data';
-import { advanceCycleIndex, computeExerciseSummary, createInitialSets, createWorkoutLog, hasAtLeastOneCompleted, normalizeExerciseSets, recallLastSets, totalRestSeconds } from '@/services/training-cycle-service';
+import { advanceCycleIndex, adjustCurrentSession, clonePlan, computeExerciseSummary, createInitialSets, createSkipRecord, createWorkoutLog, hasAtLeastOneCompleted, normalizeExerciseSets, recallLastSets, totalRestSeconds } from '@/services/training-cycle-service';
 import { toLocalDateKey } from '@/services/calendar-service';
 import type { PlanSession, SplitCount, TrainingPlan, WorkoutDraft, WorkoutExerciseResult, WorkoutSet, WorkoutSetPatch, WorkoutSetType } from '@/types/training';
 import type { UserProfile } from '@/types/profile';
 
-const CURRENT_VERSION = 3;
+const CURRENT_VERSION = 4;
 
 let setIdCounter = 0;
 function emptySet(type: WorkoutSetType): WorkoutSet {
@@ -43,9 +43,16 @@ export interface UserState extends PersistedUserState {
   clearCompare: () => void;
   updateProfile: (patch: Partial<UserProfile>) => void;
   createPlan: (input: { name: string; splitCount: SplitCount; sessions: Omit<PlanSession, 'id' | 'order'>[] }) => TrainingPlan;
-  updatePlan: (planId: string, patch: Partial<Pick<TrainingPlan, 'name' | 'sessions' | 'currentSessionIndex' | 'cycleNumber'>>) => void;
+  updatePlan: (planId: string, patch: Partial<Pick<TrainingPlan, 'name' | 'sessions' | 'currentSessionIndex' | 'cycleNumber' | 'reminderEnabled'>>) => void;
   deletePlan: (planId: string) => void;
   activatePlan: (planId: string | null) => void;
+  duplicatePlan: (planId: string) => TrainingPlan | null;
+  archivePlan: (planId: string) => void;
+  restorePlan: (planId: string) => void;
+  setNextSession: (planId: string, nextIndex: number) => void;
+  toggleDeloadSession: (planId: string, sessionId: string) => void;
+  skipWorkout: (planId: string, reason: string) => void;
+  toggleReminder: (planId: string) => void;
   startWorkout: (planId: string) => void;
   updateWorkoutExercise: (planExerciseId: string, patch: Partial<Pick<WorkoutExerciseResult, 'completed' | 'actualSets' | 'actualReps' | 'actualWeightKg' | 'note'>>) => void;
   updateWorkoutSet: (planExerciseId: string, setId: string, patch: WorkoutSetPatch) => void;
@@ -70,6 +77,7 @@ export const useUserStore = create<UserState>()(
       activePlanId: null,
       activeWorkout: null,
       workoutLogs: [],
+      workoutSkips: [],
       workoutRestStartedAt: null,
 
       toggleFavorite: (id) =>
@@ -135,6 +143,74 @@ export const useUserStore = create<UserState>()(
         })),
 
       activatePlan: (planId) => set({ activePlanId: planId }),
+
+      duplicatePlan: (planId) => {
+        const plan = get().plans.find((item) => item.id === planId);
+        if (!plan) return null;
+        const now = new Date().toISOString();
+        const copy = clonePlan(plan, now);
+        set((state) => ({ plans: [...state.plans, copy] }));
+        return copy;
+      },
+
+      archivePlan: (planId) =>
+        set((state) => ({
+          plans: state.plans.map((plan) =>
+            plan.id === planId ? { ...plan, archivedAt: new Date().toISOString(), updatedAt: new Date().toISOString() } : plan,
+          ),
+          activePlanId: state.activePlanId === planId ? null : state.activePlanId,
+          activeWorkout: state.activeWorkout?.planId === planId ? null : state.activeWorkout,
+          workoutRestStartedAt: state.activeWorkout?.planId === planId ? null : state.workoutRestStartedAt,
+        })),
+
+      restorePlan: (planId) =>
+        set((state) => ({
+          plans: state.plans.map((plan) => {
+            if (plan.id !== planId) return plan;
+            const restored = { ...plan, updatedAt: new Date().toISOString() };
+            delete restored.archivedAt;
+            return restored;
+          }),
+        })),
+
+      setNextSession: (planId, nextIndex) =>
+        set((state) => ({
+          plans: state.plans.map((plan) =>
+            plan.id === planId ? { ...adjustCurrentSession(plan, nextIndex), updatedAt: new Date().toISOString() } : plan,
+          ),
+        })),
+
+      toggleDeloadSession: (planId, sessionId) =>
+        set((state) => ({
+          plans: state.plans.map((plan) =>
+            plan.id === planId
+              ? {
+                  ...plan,
+                  updatedAt: new Date().toISOString(),
+                  sessions: plan.sessions.map((session) => (session.id === sessionId ? { ...session, isDeload: !session.isDeload } : session)),
+                }
+              : plan,
+          ),
+        })),
+
+      skipWorkout: (planId, reason) => {
+        const state = get();
+        const plan = state.plans.find((item) => item.id === planId);
+        if (!plan) return;
+        const session = plan.sessions[plan.currentSessionIndex];
+        if (!session) return;
+        const now = new Date().toISOString();
+        const skip = createSkipRecord(plan, session, reason, now, toLocalDateKey(new Date()));
+        // 跳过只记录原因，不推进周期、不生成训练日志
+        set((current) => ({ workoutSkips: [...current.workoutSkips, skip] }));
+      },
+
+      toggleReminder: (planId) =>
+        set((state) => ({
+          plans: state.plans.map((plan) =>
+            plan.id === planId ? { ...plan, reminderEnabled: !plan.reminderEnabled, updatedAt: new Date().toISOString() } : plan,
+          ),
+        })),
 
       startWorkout: (planId) => {
         const state = get();

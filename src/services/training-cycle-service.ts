@@ -9,6 +9,7 @@ import type {
   WorkoutLog,
   WorkoutSet,
   WorkoutSetType,
+  WorkoutSkip,
 } from '@/types/training';
 
 export const SPLIT_COUNTS: SplitCount[] = [3, 4, 5, 6, 7];
@@ -225,3 +226,77 @@ export const WORKOUT_SET_TYPE_LABELS: Record<WorkoutSetType, string> = {
   drop: '递减',
   timed: '计时',
 };
+
+/** 深拷贝一份计划（复制训练单元与动作），重置进度与生命周期字段，保持同一动作不重复复制。 */
+export function clonePlan(plan: TrainingPlan, nowIso: string): TrainingPlan {
+  const sessions: PlanSession[] = plan.sessions.map((session, sessionIndex) => {
+    const clone: PlanSession = {
+      id: `${session.id}-copy-${sessionIndex}-${Date.now().toString(36)}`,
+      name: session.name,
+      order: session.order,
+      exercises: session.exercises.map((exercise, index) => ({
+        id: `${exercise.id}-copy-${index}-${Date.now().toString(36)}`,
+        exerciseId: exercise.exerciseId,
+        order: exercise.order,
+        prescription: { ...exercise.prescription },
+      })),
+    };
+    if (session.isDeload) clone.isDeload = true;
+    return clone;
+  });
+  return {
+    id: `plan-${nowIso}-${Math.random().toString(36).slice(2, 8)}`,
+    name: `${plan.name}（副本）`,
+    splitCount: plan.splitCount,
+    sessions,
+    currentSessionIndex: 0,
+    cycleNumber: 1,
+    createdAt: nowIso,
+    updatedAt: nowIso,
+  };
+}
+
+/** 手动调整下一练：必须落在合法下标（0 到 sessions.length-1），返回调整后的计划。 */
+export function adjustCurrentSession(plan: TrainingPlan, nextIndex: number): TrainingPlan {
+  if (!Number.isInteger(nextIndex) || nextIndex < 0 || nextIndex >= plan.sessions.length) {
+    return plan;
+  }
+  return { ...plan, currentSessionIndex: nextIndex };
+}
+
+/** 生成带原因的跳过记录；跳过不推进周期、不生成训练日志。 */
+export function createSkipRecord(
+  plan: TrainingPlan,
+  session: PlanSession,
+  reason: string,
+  nowIso: string,
+  localDate: string,
+): WorkoutSkip {
+  return {
+    id: `skip-${nowIso}-${Math.random().toString(36).slice(2, 8)}`,
+    planId: plan.id,
+    planNameSnapshot: plan.name,
+    planSessionId: session.id,
+    sessionNameSnapshot: session.name,
+    sessionOrderSnapshot: session.order,
+    cycleNumber: plan.cycleNumber,
+    localDate,
+    reason: reason.trim() || '未填写原因',
+    createdAt: nowIso,
+  };
+}
+
+/** 当前训练单元标记为减量/主动恢复后，保持进度不变，仅提示训练强度降低。 */
+export function toggleSessionDeload(session: PlanSession): PlanSession {
+  return { ...session, isDeload: !session.isDeload };
+}
+
+export const SKIP_REASON_OPTIONS = [
+  '身体疲劳',
+  '时间不足',
+  '肌肉酸痛',
+  '临时受伤',
+  '其他',
+] as const;
+
+export type SkipReason = (typeof SKIP_REASON_OPTIONS)[number];

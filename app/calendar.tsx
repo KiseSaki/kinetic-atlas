@@ -15,6 +15,7 @@ const MONTH_LABELS = ['1月', '2月', '3月', '4月', '5月', '6月', '7月', '8
 export default function CalendarScreen() {
   const router = useRouter();
   const workoutLogs = useUserStore((state) => state.workoutLogs);
+  const workoutSkips = useUserStore((state) => state.workoutSkips);
   const [cursor, setCursor] = useState(() => {
     const now = new Date();
     return { year: now.getFullYear(), month: now.getMonth() + 1 };
@@ -23,6 +24,7 @@ export default function CalendarScreen() {
   const [selected, setSelected] = useState<LocalDateKey | null>(todayKey);
 
   const dayLogs = selected ? workoutLogs.filter((log) => log.localDate === selected) : [];
+  const daySkips = selected ? workoutSkips.filter((skip) => skip.localDate === selected) : [];
 
   const shiftMonth = (delta: number) => {
     setCursor((current) => {
@@ -79,9 +81,23 @@ export default function CalendarScreen() {
               </Pressable>
             ))}
           </View>
-        ) : (
-          <StatePanel message={selected ? '这一天还没有训练记录。' : '点击上方日期查看当天打卡。'} title="暂无记录" />
-        )}
+        ) : null}
+        {daySkips.length ? (
+          <View style={[styles.dayList, styles.skipList]}>
+            {daySkips.map((skip) => (
+              <View key={skip.id} style={styles.dayLogRow}>
+                <View style={styles.dayLogCopy}>
+                  <Text style={styles.dayLogName}>跳过 · {skip.sessionNameSnapshot}</Text>
+                  <Text style={styles.dayLogMeta}>{skip.planNameSnapshot} · 周期 {skip.cycleNumber} · 原因：{skip.reason}</Text>
+                </View>
+                <Text style={styles.skipTag}>未打卡</Text>
+              </View>
+            ))}
+          </View>
+        ) : null}
+        {!dayLogs.length && !daySkips.length ? (
+          <StatePanel message={selected ? '这一天没有训练记录。' : '点击上方日期查看当天打卡。'} title="暂无记录" />
+        ) : null}
       </View>
       <Text style={styles.footnote}>本月最多 {daysInMonth(cursor.year, cursor.month)} 天，训练记录按本地日期聚合。</Text>
     </Screen>
@@ -109,5 +125,7 @@ const styles = StyleSheet.create({
   dayLogCopy: { flex: 1 },
   dayLogName: { ...typography.label, color: colors.text, fontSize: 14 },
   dayLogMeta: { ...typography.body, color: colors.textDim, fontSize: 10, marginTop: 3 },
+  skipList: { marginTop: spacing.md },
+  skipTag: { ...typography.label, color: colors.textDim, fontSize: 10, paddingHorizontal: spacing.sm, paddingVertical: 3, borderRadius: radii.pill, backgroundColor: colors.surfaceMuted },
   footnote: { ...typography.body, color: colors.textDim, fontSize: 10, textAlign: 'center', marginTop: spacing.xl, paddingHorizontal: spacing.lg },
 });

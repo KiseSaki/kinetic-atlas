@@ -171,6 +171,7 @@ describe('逐组打卡闭环', () => {
       activePlanId: null,
       activeWorkout: null,
       workoutLogs: [],
+      workoutSkips: [],
       workoutRestStartedAt: null,
     });
   });

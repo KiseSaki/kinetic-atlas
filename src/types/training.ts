@@ -22,6 +22,8 @@ export interface PlanSession {
   name: string;
   order: number;
   exercises: PlanExercise[];
+  /** 减量/主动恢复训练单元标记，不影响周期推进规则。 */
+  isDeload?: boolean;
 }
 
 export interface TrainingPlan {
@@ -33,6 +35,24 @@ export interface TrainingPlan {
   cycleNumber: number;
   createdAt: string;
   updatedAt: string;
+  /** 归档时间；归档计划不进入默认列表与首页，可随时恢复。 */
+  archivedAt?: string;
+  /** 可选训练提醒开关，与周期推进完全解耦，仅作轻量提示。 */
+  reminderEnabled?: boolean;
+}
+
+/** 手动跳过一次训练单元的记录，携带原因；与完成打卡不同，不生成训练日志。 */
+export interface WorkoutSkip {
+  id: string;
+  planId: string;
+  planNameSnapshot: string;
+  planSessionId: string;
+  sessionNameSnapshot: string;
+  sessionOrderSnapshot: number;
+  cycleNumber: number;
+  localDate: LocalDateKey;
+  reason: string;
+  createdAt: string;
 }
 
 /** 组类型：热身、正式、递减、计时；计数组只记录时长，不记录次数与重量。 */
