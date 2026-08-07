@@ -1,8 +1,9 @@
 import { useRouter } from 'expo-router';
-import { Minus, Plus, Sparkles } from 'lucide-react-native';
+import { Sparkles } from 'lucide-react-native';
 import { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Chip } from '@/components/Chip';
+import { NumericWheelPicker } from '@/components/NumericWheelPicker';
 import { Screen } from '@/components/Screen';
 import { StepIndicator } from '@/components/onboarding/StepIndicator';
 import {
@@ -41,9 +42,6 @@ export default function OnboardingScreen() {
 
   const [step, setStep] = useState(0);
   const [data, setData] = useState<OnboardingState>(() => getOnboardingDefaults());
-  const [ageText, setAgeText] = useState('');
-  const [heightText, setHeightText] = useState('');
-  const [weightText, setWeightText] = useState('');
 
   const totalSteps = ONBOARDING_STEPS.length;
   const currentStepId = ONBOARDING_STEPS[step]!;
@@ -64,18 +62,8 @@ export default function OnboardingScreen() {
     router.replace('/(tabs)');
   };
 
-  /** 进入下一步；身体数据步骤需要先解析文本输入 */
+  /** 进入下一步 */
   const handleNext = () => {
-    if (currentStepId === 'body') {
-      const next: OnboardingState = { ...data };
-      const age = parseInt(ageText, 10);
-      if (!Number.isNaN(age) && age >= 10 && age <= 100) next.age = age;
-      const height = parseFloat(heightText);
-      if (!Number.isNaN(height) && height >= 100 && height <= 250) next.heightCm = height;
-      const weight = parseFloat(weightText);
-      if (!Number.isNaN(weight) && weight >= 20 && weight <= 300) next.weightKg = weight;
-      setData(next);
-    }
     if (step < totalSteps - 1) {
       setStep(step + 1);
     } else {
@@ -115,12 +103,12 @@ export default function OnboardingScreen() {
           <BodyStep
             gender={data.gender}
             onGenderSelect={(gender) => setData({ ...data, gender })}
-            ageText={ageText}
-            heightText={heightText}
-            weightText={weightText}
-            onAgeChange={setAgeText}
-            onHeightChange={setHeightText}
-            onWeightChange={setWeightText}
+            age={data.age}
+            heightCm={data.heightCm}
+            weightKg={data.weightKg}
+            onAgeChange={(v) => setData({ ...data, age: v })}
+            onHeightChange={(v) => setData({ ...data, heightCm: v })}
+            onWeightChange={(v) => setData({ ...data, weightKg: v })}
           />
         )}
         {currentStepId === 'frequency' && (
@@ -252,21 +240,21 @@ function LocationStep({ selected, onSelect }: { selected: 'home' | 'gym' | 'outd
 function BodyStep({
   gender,
   onGenderSelect,
-  ageText,
-  heightText,
-  weightText,
+  age,
+  heightCm,
+  weightKg,
   onAgeChange,
   onHeightChange,
   onWeightChange,
 }: {
   gender: 'male' | 'female' | undefined;
   onGenderSelect: (v: 'male' | 'female') => void;
-  ageText: string;
-  heightText: string;
-  weightText: string;
-  onAgeChange: (v: string) => void;
-  onHeightChange: (v: string) => void;
-  onWeightChange: (v: string) => void;
+  age: number | undefined;
+  heightCm: number | undefined;
+  weightKg: number | undefined;
+  onAgeChange: (v: number) => void;
+  onHeightChange: (v: number) => void;
+  onWeightChange: (v: number) => void;
 }) {
   return (
     <View>
@@ -276,39 +264,13 @@ function BodyStep({
         <Chip label="男" selected={gender === 'male'} onPress={() => onGenderSelect('male')} />
         <Chip label="女" selected={gender === 'female'} onPress={() => onGenderSelect('female')} tone="cyan" />
       </View>
-      <Text style={styles.fieldLabel}>年龄</Text>
-      <TextInput
-        accessibilityLabel="年龄"
-        keyboardType="numeric"
-        maxLength={3}
-        onChangeText={onAgeChange}
-        placeholder="例如 25"
-        placeholderTextColor={colors.textDim}
-        style={styles.input}
-        value={ageText}
-      />
-      <Text style={styles.fieldLabel}>身高（cm）</Text>
-      <TextInput
-        accessibilityLabel="身高"
-        keyboardType="numeric"
-        maxLength={6}
-        onChangeText={onHeightChange}
-        placeholder="例如 175"
-        placeholderTextColor={colors.textDim}
-        style={styles.input}
-        value={heightText}
-      />
-      <Text style={styles.fieldLabel}>体重（kg）</Text>
-      <TextInput
-        accessibilityLabel="体重"
-        keyboardType="numeric"
-        maxLength={6}
-        onChangeText={onWeightChange}
-        placeholder="例如 70"
-        placeholderTextColor={colors.textDim}
-        style={styles.input}
-        value={weightText}
-      />
+      <View style={styles.bodyDataRow}>
+        <NumericWheelPicker label="年龄" unit="岁" value={age} min={10} max={100} initialValue={25} onChange={onAgeChange} />
+        <NumericWheelPicker label="身高" unit="cm" value={heightCm} min={100} max={250} initialValue={170} onChange={onHeightChange} />
+      </View>
+      <View style={styles.bodyDataRow}>
+        <NumericWheelPicker label="体重" unit="kg" value={weightKg} min={20} max={300} step={0.1} initialValue={70} onChange={onWeightChange} />
+      </View>
     </View>
   );
 }
@@ -327,23 +289,10 @@ function FrequencyStep({
   return (
     <View>
       <StepHeader eyebrow="STEP 07" title="训练轮次偏好" description="一轮包含多少练，以及每次大约训练多久" />
-      <Stepper
-        label="每轮训练次数"
-        unit="练"
-        value={splitCount ?? 3}
-        min={3}
-        max={7}
-        onChange={onSplitCountChange}
-      />
-      <Stepper
-        label="每次训练时长"
-        unit="分钟"
-        value={duration ?? 60}
-        min={15}
-        max={120}
-        step={5}
-        onChange={onDurationChange}
-      />
+      <View style={styles.bodyDataRow}>
+        <NumericWheelPicker label="每轮训练次数" unit="练" value={splitCount} min={3} max={7} initialValue={3} onChange={onSplitCountChange} />
+        <NumericWheelPicker label="每次训练时长" unit="分钟" value={duration} min={15} max={120} step={5} initialValue={60} onChange={onDurationChange} />
+      </View>
     </View>
   );
 }
@@ -378,46 +327,6 @@ function CreatePlanStep({
   );
 }
 
-function Stepper({
-  label,
-  unit,
-  value,
-  min,
-  max,
-  step = 1,
-  onChange,
-}: {
-  label: string;
-  unit: string;
-  value: number;
-  min: number;
-  max: number;
-  step?: number;
-  onChange: (v: number) => void;
-}) {
-  const adjust = (delta: number) => {
-    const next = Math.min(max, Math.max(min, value + delta * step));
-    onChange(next);
-  };
-  return (
-    <View style={styles.stepperField}>
-      <Text style={styles.stepperLabel}>{label}</Text>
-      <View style={styles.stepperRow}>
-        <Pressable accessibilityLabel={`减少${label}`} onPress={() => adjust(-1)} style={styles.stepperButton}>
-          <Minus color={colors.text} size={15} />
-        </Pressable>
-        <View style={styles.stepperValue}>
-          <Text style={styles.stepperNumber}>{value}</Text>
-          <Text style={styles.stepperUnit}>{unit}</Text>
-        </View>
-        <Pressable accessibilityLabel={`增加${label}`} onPress={() => adjust(1)} style={styles.stepperButton}>
-          <Plus color={colors.text} size={15} />
-        </Pressable>
-      </View>
-    </View>
-  );
-}
-
 const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingHorizontal: spacing.lg, paddingTop: spacing.sm, paddingBottom: spacing.md },
   stepCount: { ...typography.label, color: colors.textMuted, fontSize: 11 },
@@ -433,14 +342,7 @@ const styles = StyleSheet.create({
   description: { ...typography.body, color: colors.textMuted, fontSize: 13, lineHeight: 20, marginTop: spacing.sm },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   fieldLabel: { ...typography.label, color: colors.textMuted, fontSize: 12, marginTop: spacing.lg, marginBottom: spacing.xs },
-  input: { height: 50, borderRadius: radii.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface, color: colors.text, paddingHorizontal: spacing.lg, fontSize: 15 },
-  stepperField: { marginTop: spacing.lg },
-  stepperLabel: { ...typography.body, color: colors.textDim, fontSize: 12, marginBottom: spacing.xs },
-  stepperRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  stepperButton: { width: 44, height: 44, borderRadius: 14, backgroundColor: colors.surfaceMuted, alignItems: 'center', justifyContent: 'center' },
-  stepperValue: { flex: 1, alignItems: 'center' },
-  stepperNumber: { ...typography.data, color: colors.signal, fontSize: 22 },
-  stepperUnit: { ...typography.label, color: colors.textMuted, fontSize: 10, marginTop: 2 },
+  bodyDataRow: { flexDirection: 'row', gap: spacing.lg, marginTop: spacing.lg },
   welcome: { flex: 1, justifyContent: 'center', paddingVertical: spacing.huge },
   welcomeEyebrow: { ...typography.data, color: colors.signal, fontSize: 11, letterSpacing: 2 },
   welcomeTitle: { ...typography.display, color: colors.text, fontSize: 34, marginTop: spacing.sm },

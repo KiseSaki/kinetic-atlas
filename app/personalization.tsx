@@ -1,8 +1,9 @@
 import { useRouter } from 'expo-router';
-import { ArrowLeft, Minus, Plus } from 'lucide-react-native';
+import { ArrowLeft } from 'lucide-react-native';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import type { ReactNode } from 'react';
 import { Chip } from '@/components/Chip';
+import { NumericWheelPicker } from '@/components/NumericWheelPicker';
 import { Screen } from '@/components/Screen';
 import { calculateBMI, formatBMI, latestWeight } from '@/services/body-weight-service';
 import { useUserStore } from '@/stores/user-store';
@@ -100,8 +101,8 @@ export default function PersonalizationScreen() {
           <Chip label="女" onPress={() => updateProfile({ gender: 'female' })} selected={profile.gender === 'female'} tone="cyan" />
         </View>
         <View style={styles.bodyDataRow}>
-          <NumberStepper label="年龄" unit="岁" value={profile.age} min={10} max={100} onChange={(value) => updateProfile({ age: value })} />
-          <NumberStepper label="身高" unit="cm" value={profile.heightCm} min={100} max={250} onChange={(value) => updateProfile({ heightCm: value })} />
+          <NumericWheelPicker label="年龄" unit="岁" value={profile.age} min={10} max={100} initialValue={25} onChange={(value) => updateProfile({ age: value })} />
+          <NumericWheelPicker label="身高" unit="cm" value={profile.heightCm} min={100} max={250} initialValue={170} onChange={(value) => updateProfile({ heightCm: value })} />
         </View>
         {latest ? (
           <View style={styles.bmiRow}>
@@ -115,8 +116,8 @@ export default function PersonalizationScreen() {
 
       <SettingSection title="训练轮次偏好" description="每轮训练次数和每次训练时长，用于 AI 计划生成时控制计划规模">
         <View style={styles.bodyDataRow}>
-          <NumberStepper label="每轮训练次数" unit="练" value={profile.preferredSplitCount} min={3} max={7} onChange={(value) => updateProfile({ preferredSplitCount: value as 3 | 4 | 5 | 6 | 7 })} />
-          <NumberStepper label="训练时长" unit="分钟" value={profile.preferredSessionDurationMin} min={15} max={120} step={5} onChange={(value) => updateProfile({ preferredSessionDurationMin: value })} />
+          <NumericWheelPicker label="每轮训练次数" unit="练" value={profile.preferredSplitCount} min={3} max={7} onChange={(value) => updateProfile({ preferredSplitCount: value as 3 | 4 | 5 | 6 | 7 })} />
+          <NumericWheelPicker label="训练时长" unit="分钟" value={profile.preferredSessionDurationMin} min={15} max={120} step={5} initialValue={60} onChange={(value) => updateProfile({ preferredSessionDurationMin: value })} />
         </View>
       </SettingSection>
     </Screen>
@@ -125,24 +126,6 @@ export default function PersonalizationScreen() {
 
 function SettingSection({ title, description, children }: { title: string; description: string; children: ReactNode }) {
   return <View style={styles.section}><Text style={styles.sectionTitle}>{title}</Text><Text style={styles.sectionDescription}>{description}</Text><View style={styles.sectionBody}>{children}</View></View>;
-}
-
-function NumberStepper({ label, unit, value, min, max, step = 1, onChange }: { label: string; unit: string; value: number | undefined; min: number; max: number; step?: number; onChange: (value: number) => void }) {
-  const stepValue = (delta: number) => {
-    const current = value ?? min;
-    const next = Math.min(max, Math.max(min, current + delta * step));
-    onChange(next);
-  };
-  return (
-    <View style={styles.stepperField}>
-      <Text style={styles.stepperLabel}>{label}</Text>
-      <View style={styles.stepperRow}>
-        <Pressable accessibilityLabel={`减少${label}`} onPress={() => stepValue(-1)} style={styles.stepperButton}><Minus color={colors.text} size={15} /></Pressable>
-        <View style={styles.stepperValue}><Text style={styles.stepperNumber}>{value ?? '–'}</Text><Text style={styles.stepperUnit}>{unit}</Text></View>
-        <Pressable accessibilityLabel={`增加${label}`} onPress={() => stepValue(1)} style={styles.stepperButton}><Plus color={colors.text} size={15} /></Pressable>
-      </View>
-    </View>
-  );
 }
 
 const styles = StyleSheet.create({
@@ -160,13 +143,6 @@ const styles = StyleSheet.create({
   sectionBody: { marginTop: spacing.md },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   bodyDataRow: { flexDirection: 'row', gap: spacing.lg, marginTop: spacing.md },
-  stepperField: { flex: 1, gap: spacing.xs },
-  stepperLabel: { ...typography.body, color: colors.textDim, fontSize: 10 },
-  stepperRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  stepperButton: { width: 36, height: 36, borderRadius: 10, backgroundColor: colors.surfaceMuted, alignItems: 'center', justifyContent: 'center' },
-  stepperValue: { flex: 1, alignItems: 'center' },
-  stepperNumber: { ...typography.data, color: colors.signal, fontSize: 20 },
-  stepperUnit: { ...typography.label, color: colors.textMuted, fontSize: 9, marginTop: 2 },
   bmiRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginTop: spacing.md, padding: spacing.md, borderRadius: 10, backgroundColor: colors.surfaceMuted },
   bmiLabel: { ...typography.body, color: colors.textDim, fontSize: 10 },
   bmiValue: { ...typography.data, color: colors.signal, fontSize: 14 },

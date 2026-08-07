@@ -1,8 +1,9 @@
 import { useRouter } from 'expo-router';
 import { BarChart3, Bell, Bot, ChevronRight, CircleHelp, ClipboardCheck, Cloud, Database, Flame, MapPin, Plus, Scale, Settings2, ShieldCheck, Sparkles, Trophy } from 'lucide-react-native';
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Polyline } from 'react-native-svg';
+import { NumericWheelPicker } from '@/components/NumericWheelPicker';
 import { Screen } from '@/components/Screen';
 import { MonthCalendar } from '@/components/training/MonthCalendar';
 import { toLocalDateKey } from '@/services/calendar-service';
@@ -22,7 +23,7 @@ export default function ProfileScreen() {
   const workoutLogs = useUserStore((state) => state.workoutLogs);
   const bodyWeightRecords = useUserStore((state) => state.bodyWeightRecords);
   const addBodyWeight = useUserStore((state) => state.addBodyWeight);
-  const [weightInput, setWeightInput] = useState('');
+  const [weightValue, setWeightValue] = useState<number | undefined>(undefined);
 
   const activePlan = plans.find((item) => item.id === activePlanId) ?? plans[0];
   const currentSession = activePlan ? activePlan.sessions[activePlan.currentSessionIndex] : undefined;
@@ -150,31 +151,26 @@ export default function ProfileScreen() {
           <WeightLineChart points={weightTrend90} />
         ) : null}
         <Text style={styles.statsHint}>近 90 天体重趋势，BMI 仅作参考，不构成医学诊断。</Text>
-        <View style={styles.weightInputRow}>
-          <TextInput
-            accessibilityLabel="输入体重"
-            keyboardType="decimal-pad"
-            onChangeText={setWeightInput}
-            placeholder="输入体重（kg）"
-            placeholderTextColor={colors.textDim}
-            style={styles.weightInput}
-            value={weightInput}
-          />
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => {
-              const value = parseFloat(weightInput);
-              if (value > 0 && value <= 300) {
-                addBodyWeight(value, 'manual');
-                setWeightInput('');
-              }
-            }}
-            style={styles.weightAddButton}
-          >
-            <Plus color={colors.ink} size={16} />
-            <Text style={styles.weightAddText}>记录</Text>
-          </Pressable>
-        </View>
+        <NumericWheelPicker
+          label="记录体重"
+          unit="kg"
+          value={weightValue}
+          min={20}
+          max={300}
+          step={0.1}
+          initialValue={weightLatest?.weightKg ?? 70}
+          onChange={setWeightValue}
+        />
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => {
+            addBodyWeight(weightValue ?? weightLatest?.weightKg ?? 70, 'manual');
+          }}
+          style={styles.weightAddButton}
+        >
+          <Plus color={colors.ink} size={16} />
+          <Text style={styles.weightAddText}>记录体重</Text>
+        </Pressable>
       </View>
 
       {frequentExercises.length ? (
@@ -433,8 +429,6 @@ const styles = StyleSheet.create({
   lineChartWrap: { marginTop: spacing.md, alignItems: 'center', borderRadius: radii.md, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, padding: spacing.md },
   lineChartLabels: { flexDirection: 'row', justifyContent: 'space-between', width: '100%', marginTop: spacing.xs },
   lineChartLabel: { ...typography.body, color: colors.textDim, fontSize: 9 },
-  weightInputRow: { flexDirection: 'row', gap: spacing.sm, marginTop: spacing.md },
-  weightInput: { flex: 1, height: 40, borderRadius: radii.sm, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.ink, color: colors.text, paddingHorizontal: spacing.md, fontSize: 13 },
-  weightAddButton: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, height: 40, paddingHorizontal: spacing.lg, borderRadius: radii.sm, backgroundColor: colors.signal },
+  weightAddButton: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.xs, height: 40, marginTop: spacing.md, borderRadius: radii.sm, backgroundColor: colors.signal },
   weightAddText: { ...typography.label, color: colors.ink, fontSize: 12 },
 });
