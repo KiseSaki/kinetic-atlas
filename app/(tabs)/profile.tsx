@@ -174,14 +174,18 @@ export default function ProfileScreen() {
       </View>
 
       <View style={styles.section}>
-        <Text style={styles.sectionTitle}>设置</Text>
+        <Text style={[styles.sectionTitle, { marginBottom: spacing.md }]}>设置</Text>
         <View style={styles.links}>
           <MenuRow icon={Settings2} label="个性化" meta="目标 · 器械 · 偏好部位" onPress={() => router.push('/personalization')} />
-          <MenuRow icon={Database} label="数据来源与版权" meta="MIT 数据 · 媒体单独授权" onPress={() => router.push('/settings/license')} />
-          <MenuRow icon={Cloud} label="远程同步" meta="WebDAV · 手动上传/下载" onPress={() => router.push('/settings/sync')} />
           <MenuRow icon={Bell} label="训练提醒" meta="Android · 每日定时提醒" onPress={() => router.push('/settings/reminders')} />
-          <MenuRow icon={ShieldCheck} label="数据备份" meta="导入导出 · 本地 JSON" onPress={() => router.push('/settings/backup')} />
           <MenuRow icon={MapPin} label="媒体服务" meta="默认 localhost:4173" />
+        </View>
+        <View style={[styles.links, { marginTop: spacing.md }]}>
+          <MenuRow icon={Cloud} label="远程同步" meta="WebDAV · 手动上传/下载" onPress={() => router.push('/settings/sync')} />
+          <MenuRow icon={ShieldCheck} label="数据备份" meta="导入导出 · 本地 JSON" onPress={() => router.push('/settings/backup')} />
+        </View>
+        <View style={[styles.links, { marginTop: spacing.md }]}>
+          <MenuRow icon={Database} label="数据来源与版权" meta="MIT 数据 · 媒体单独授权" onPress={() => router.push('/settings/license')} />
           <MenuRow icon={CircleHelp} label="健康与安全说明" meta="不替代医疗诊断" />
         </View>
       </View>
