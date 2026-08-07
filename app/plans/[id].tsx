@@ -6,7 +6,7 @@ import { ExercisePickerModal } from '@/components/ExercisePickerModal';
 import { Screen } from '@/components/Screen';
 import { StatePanel } from '@/components/StatePanel';
 import { exerciseById } from '@/data';
-import { isDuplicateExercise, SKIP_REASON_OPTIONS } from '@/services/training-cycle-service';
+import { SKIP_REASON_OPTIONS } from '@/services/training-cycle-service';
 import { useUserStore } from '@/stores/user-store';
 import { colors, radii, spacing, typography } from '@/theme/tokens';
 import type { ExercisePrescription, PlanExercise, PlanSession } from '@/types/training';
@@ -61,14 +61,26 @@ export default function PlanDetailScreen() {
     });
   };
 
-  const addExercise = (sessionId: string, exerciseId: string) => {
+  const toggleExercise = (sessionId: string, exerciseId: string) => {
     const session = plan.sessions.find((item) => item.id === sessionId);
-    if (!session || isDuplicateExercise(session, exerciseId)) return;
+    if (!session) return;
+    const existing = session.exercises.find((exercise) => exercise.exerciseId === exerciseId);
+    if (existing) {
+      removeExercise(sessionId, existing.id);
+      return;
+    }
     const allCount = plan.sessions.reduce((count, item) => count + item.exercises.length, 0);
+    const existingIds = new Set(session.exercises.map((exercise) => exercise.id));
+    let nextIndex = allCount;
+    let nextId = `px-${sessionId}-${nextIndex}`;
+    while (existingIds.has(nextId)) {
+      nextIndex += 1;
+      nextId = `px-${sessionId}-${nextIndex}`;
+    }
     updatePlan(plan.id, {
       sessions: plan.sessions.map((item) =>
         item.id === sessionId
-          ? { ...item, exercises: [...item.exercises, { id: `px-${sessionId}-${allCount}`, exerciseId, order: item.exercises.length, prescription: { sets: 3, repMin: 8, repMax: 12 } }] }
+          ? { ...item, exercises: [...item.exercises, { id: nextId, exerciseId, order: item.exercises.length, prescription: { sets: 3, repMin: 8, repMax: 12 } }] }
           : item,
       ),
     });
@@ -123,7 +135,7 @@ export default function PlanDetailScreen() {
       <ExercisePickerModal
         onClose={() => setPickingSessionId(null)}
         onPick={(exerciseId) => {
-          if (pickingSessionId) addExercise(pickingSessionId, exerciseId);
+          if (pickingSessionId) toggleExercise(pickingSessionId, exerciseId);
         }}
         selectedIds={pickingSession?.exercises.map((exercise) => exercise.exerciseId) ?? []}
         title={`为“${pickingSession?.name ?? '训练单元'}”选择动作`}

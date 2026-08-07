@@ -5,7 +5,7 @@ import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { ExercisePickerModal } from '@/components/ExercisePickerModal';
 import { Screen } from '@/components/Screen';
 import { exerciseById } from '@/data';
-import { SPLIT_COUNTS, isDuplicateExercise, isSplitCount, validatePrescription } from '@/services/training-cycle-service';
+import { SPLIT_COUNTS, isSplitCount, validatePrescription } from '@/services/training-cycle-service';
 import { useUserStore } from '@/stores/user-store';
 import { colors, radii, spacing, typography } from '@/theme/tokens';
 import type { ExercisePrescription } from '@/types/training';
@@ -58,8 +58,19 @@ export default function CreatePlanScreen() {
   const pickExercise = (exerciseId: string) => {
     const current = sessions[activeSession];
     if (!current) return;
-    if (isDuplicateExercise({ id: current.id, name: current.name, order: activeSession, exercises: current.exercises.map((exercise) => ({ id: exercise.id, exerciseId: exercise.exerciseId, order: 0, prescription: exercise.prescription })) }, exerciseId)) return;
-    updateSession(current.id, { exercises: [...current.exercises, { id: `dx-${activeSession}-${current.exercises.length}`, exerciseId, prescription: { sets: 3, repMin: 8, repMax: 12 } }] });
+    const existing = current.exercises.find((exercise) => exercise.exerciseId === exerciseId);
+    if (existing) {
+      removeExercise(current.id, existing.id);
+      return;
+    }
+    const existingIds = new Set(current.exercises.map((exercise) => exercise.id));
+    let nextIndex = current.exercises.length;
+    let nextId = `dx-${activeSession}-${nextIndex}`;
+    while (existingIds.has(nextId)) {
+      nextIndex += 1;
+      nextId = `dx-${activeSession}-${nextIndex}`;
+    }
+    updateSession(current.id, { exercises: [...current.exercises, { id: nextId, exerciseId, prescription: { sets: 3, repMin: 8, repMax: 12 } }] });
   };
 
   const save = () => {

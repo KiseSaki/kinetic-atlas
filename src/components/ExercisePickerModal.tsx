@@ -78,14 +78,13 @@ export function ExercisePickerModal({
             const picked = selected.has(item.id);
             return (
               <Pressable
-                accessibilityLabel={picked ? `${item.chineseName}已添加` : `添加${item.chineseName}`}
+                accessibilityLabel={picked ? `取消选择${item.chineseName}` : `添加${item.chineseName}`}
                 accessibilityRole="button"
-                disabled={picked}
                 onPress={() => {
                   onPick(item.id);
                   if (closeOnPick) close();
                 }}
-                style={[styles.row, picked && styles.rowDisabled]}
+                style={[styles.row, picked && styles.rowSelected]}
               >
                 <View style={styles.copy}>
                   <Text style={styles.name}>{item.chineseName}</Text>
@@ -117,7 +116,7 @@ const styles = StyleSheet.create({
   resultCount: { ...typography.data, color: colors.textDim, fontSize: 10, marginTop: spacing.sm, textAlign: 'right' },
   list: { paddingHorizontal: spacing.lg, paddingTop: spacing.sm, paddingBottom: spacing.xxl },
   row: { minHeight: 66, flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: spacing.md, paddingHorizontal: spacing.sm, borderBottomWidth: 1, borderBottomColor: colors.border },
-  rowDisabled: { opacity: 0.45 },
+  rowSelected: { backgroundColor: colors.surfaceMuted },
   copy: { flex: 1, minWidth: 0 },
   name: { ...typography.label, color: colors.text, fontSize: 14 },
   meta: { ...typography.body, color: colors.textDim, fontSize: 10, marginTop: 3 },
