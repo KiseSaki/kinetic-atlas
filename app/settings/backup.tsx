@@ -1,8 +1,12 @@
+import * as DocumentPicker from 'expo-document-picker';
+import * as FileSystem from 'expo-file-system/legacy';
 import { useRouter } from 'expo-router';
+import * as Sharing from 'expo-sharing';
 import { ArrowLeft, Check, Download, Upload } from 'lucide-react-native';
 import { useState } from 'react';
-import { Alert as RNAlert, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Alert as RNAlert, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Screen } from '@/components/Screen';
+import { toLocalDateKey } from '@/services/calendar-service';
 import { useUserStore } from '@/stores/user-store';
 import { colors, radii, spacing, typography } from '@/theme/tokens';
 
@@ -21,7 +25,7 @@ export default function BackupScreen() {
   const router = useRouter();
   const createBackup = useUserStore((state) => state.createBackup);
   const importBackup = useUserStore((state) => state.importBackup);
-  const [pasteValue, setPasteValue] = useState('');
+  const [busy, setBusy] = useState<'export' | 'import' | null>(null);
   const [message, setMessage] = useState<{ kind: 'ok' | 'error'; text: string } | null>(null);
 
   const downloadText = (filename: string, content: string) => {
@@ -33,33 +37,82 @@ export default function BackupScreen() {
       anchor.download = filename;
       anchor.click();
       URL.revokeObjectURL(url);
-      return;
     }
-    setMessage({ kind: 'ok', text: '已生成备份内容，请复制并保存到安全位置。' });
   };
 
-  const handleExport = () => {
+  const handleExport = async () => {
+    setBusy('export');
+    setMessage(null);
+    const now = new Date();
+    const time = [now.getHours(), now.getMinutes(), now.getSeconds()].map((part) => String(part).padStart(2, '0')).join('');
+    const filename = `kinetic-atlas-backup-${toLocalDateKey(now)}-${time}.json`;
     const json = createBackup();
-    const date = new Date().toISOString().slice(0, 10);
-    downloadText(`kinetic-atlas-backup-${date}.json`, json);
-    setMessage({ kind: 'ok', text: '备份已生成，包含全部计划、打卡记录与个性化设置。' });
+    try {
+      if (Platform.OS === 'web') {
+        downloadText(filename, json);
+        setMessage({ kind: 'ok', text: `备份已下载到浏览器的默认下载位置，文件名：${filename}` });
+        return;
+      }
+
+      if (Platform.OS === 'android') {
+        const permission = await FileSystem.StorageAccessFramework.requestDirectoryPermissionsAsync();
+        if (!permission.granted) {
+          setMessage({ kind: 'error', text: '未选择保存文件夹，备份没有导出。' });
+          return;
+        }
+        const fileUri = await FileSystem.StorageAccessFramework.createFileAsync(permission.directoryUri, filename, 'application/json');
+        await FileSystem.writeAsStringAsync(fileUri, json);
+        const decodedDirectory = decodeURIComponent(permission.directoryUri);
+        const androidPath = decodedDirectory.split('/tree/')[1]?.replace(/^primary:/, '内部存储/').replace(/:/g, '/') ?? '所选文件夹';
+        setMessage({ kind: 'ok', text: `备份已保存到 ${androidPath}/${filename}` });
+        return;
+      }
+
+      if (!FileSystem.documentDirectory || !(await Sharing.isAvailableAsync())) {
+        throw new Error('当前设备无法打开系统保存面板');
+      }
+      const fileUri = `${FileSystem.documentDirectory}${filename}`;
+      await FileSystem.writeAsStringAsync(fileUri, json);
+      await Sharing.shareAsync(fileUri, { mimeType: 'application/json', UTI: 'public.json', dialogTitle: '保存训练备份' });
+      setMessage({ kind: 'ok', text: `系统保存面板已关闭。文件名：${filename}；保存位置以你在系统面板中的选择为准。` });
+    } catch (error) {
+      setMessage({ kind: 'error', text: error instanceof Error ? `导出失败：${error.message}` : '导出失败，请重试。' });
+    } finally {
+      setBusy(null);
+    }
   };
 
-  const handleImport = () => {
-    if (!pasteValue.trim()) {
-      setMessage({ kind: 'error', text: '请先粘贴备份 JSON 内容。' });
-      return;
-    }
-    const onConfirm = () => {
+  const handleImport = async () => {
+    setBusy('import');
+    setMessage(null);
+    try {
+      const result = await DocumentPicker.getDocumentAsync({
+        type: 'application/json',
+        copyToCacheDirectory: true,
+        multiple: false,
+        base64: false,
+      });
+      if (result.canceled) return;
+      const asset = result.assets[0];
+      if (!asset) throw new Error('没有读取到所选文件');
+      const content = Platform.OS === 'web' && asset.file
+        ? await asset.file.text()
+        : await FileSystem.readAsStringAsync(asset.uri);
+
+      const onConfirm = () => {
       try {
-        const summary = importBackup(pasteValue.trim());
-        setMessage({ kind: 'ok', text: `导入成功：${summary.plans} 个计划、${summary.logs} 条记录、${summary.skips} 条跳过记录、${summary.favorites} 个收藏、${summary.bodyWeightRecords} 条体重记录。` });
-        setPasteValue('');
+          const summary = importBackup(content.trim());
+          setMessage({ kind: 'ok', text: `已从 ${asset.name} 导入：${summary.plans} 个计划、${summary.logs} 条记录、${summary.skips} 条跳过记录、${summary.favorites} 个收藏、${summary.bodyWeightRecords} 条体重记录。` });
       } catch (error) {
         setMessage({ kind: 'error', text: error instanceof Error ? error.message : '导入失败，备份内容无效。' });
       }
-    };
-    confirmWeb('导入备份', '导入会用备份覆盖当前训练数据，且不可撤销。建议先导出当前数据。确定继续吗？', onConfirm);
+      };
+      confirmWeb('导入备份', `将从“${asset.name}”覆盖当前训练数据，且不可撤销。建议先导出当前数据。确定继续吗？`, onConfirm);
+    } catch (error) {
+      setMessage({ kind: 'error', text: error instanceof Error ? `无法读取备份：${error.message}` : '无法读取所选备份。' });
+    } finally {
+      setBusy(null);
+    }
   };
 
   return (
@@ -80,8 +133,8 @@ export default function BackupScreen() {
           <Text style={styles.cardTitle}>导出备份</Text>
           <Text style={styles.cardDesc}>生成包含计划、打卡记录、跳过记录、收藏与个性化设置的 JSON 文件。</Text>
         </View>
-        <Pressable accessibilityRole="button" onPress={handleExport} style={styles.primaryButton}>
-          <Text style={styles.primaryButtonText}>导出</Text>
+        <Pressable accessibilityRole="button" disabled={busy !== null} onPress={() => void handleExport()} style={[styles.primaryButton, busy !== null && styles.buttonDisabled]}>
+          <Text style={styles.primaryButtonText}>{busy === 'export' ? '处理中' : '选择位置'}</Text>
         </Pressable>
       </View>
 
@@ -89,21 +142,12 @@ export default function BackupScreen() {
         <Upload color={colors.cyan} size={20} />
         <View style={styles.cardCopy}>
           <Text style={styles.cardTitle}>导入备份</Text>
-          <Text style={styles.cardDesc}>粘贴之前导出的 JSON 内容，将覆盖当前训练数据。</Text>
+          <Text style={styles.cardDesc}>从系统文件中选择之前导出的 JSON，确认后覆盖当前训练数据。</Text>
         </View>
+        <Pressable accessibilityRole="button" disabled={busy !== null} onPress={() => void handleImport()} style={[styles.importButton, busy !== null && styles.buttonDisabled]}>
+          <Text style={styles.importButtonText}>{busy === 'import' ? '读取中' : '选择文件'}</Text>
+        </Pressable>
       </View>
-      <TextInput
-        accessibilityLabel="备份 JSON 内容"
-        multiline
-        onChangeText={setPasteValue}
-        placeholder="在此粘贴备份 JSON…"
-        placeholderTextColor={colors.textDim}
-        style={styles.pasteInput}
-        value={pasteValue}
-      />
-      <Pressable accessibilityRole="button" onPress={handleImport} style={styles.secondaryButton}>
-        <Text style={styles.secondaryButtonText}>导入并覆盖</Text>
-      </Pressable>
 
       {message ? (
         <View style={[styles.message, message.kind === 'ok' ? styles.messageOk : styles.messageError]}>
@@ -112,7 +156,7 @@ export default function BackupScreen() {
         </View>
       ) : null}
 
-      <Text style={styles.disclaimer}>当前没有云端同步。未来若引入账户同步，会先补充冲突解决、隐私与删除策略，且不会因此破坏离线可用性。</Text>
+      <Text style={styles.disclaimer}>备份文件不包含 DeepSeek API Key。请将 JSON 保存在可信位置；导入只在本机读取，不会上传文件。</Text>
     </Screen>
   );
 }
@@ -132,9 +176,9 @@ const styles = StyleSheet.create({
   cardDesc: { ...typography.body, color: colors.textMuted, fontSize: 11, lineHeight: 16, marginTop: 4 },
   primaryButton: { height: 36, paddingHorizontal: spacing.lg, borderRadius: radii.pill, backgroundColor: colors.signal, alignItems: 'center', justifyContent: 'center' },
   primaryButtonText: { ...typography.label, color: colors.ink, fontSize: 12 },
-  pasteInput: { marginTop: spacing.md, minHeight: 140, borderRadius: radii.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface, color: colors.text, padding: spacing.md, fontSize: 12, textAlignVertical: 'top' },
-  secondaryButton: { marginTop: spacing.md, height: 44, borderRadius: radii.pill, borderWidth: 1, borderColor: colors.cyan, alignItems: 'center', justifyContent: 'center' },
-  secondaryButtonText: { ...typography.label, color: colors.cyan, fontSize: 13 },
+  importButton: { height: 36, paddingHorizontal: spacing.lg, borderRadius: radii.pill, borderWidth: 1, borderColor: colors.cyan, alignItems: 'center', justifyContent: 'center' },
+  importButtonText: { ...typography.label, color: colors.cyan, fontSize: 12 },
+  buttonDisabled: { opacity: 0.5 },
   message: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm, marginTop: spacing.lg, padding: spacing.md, borderRadius: radii.md, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
   messageOk: { borderColor: colors.signal },
   messageError: { borderColor: colors.danger },
