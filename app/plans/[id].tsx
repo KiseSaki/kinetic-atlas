@@ -2,6 +2,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { ArrowLeft, Archive, Bell, ChevronDown, Copy, Plus, SkipForward, Trash2, X } from 'lucide-react-native';
 import { useState } from 'react';
 import { Alert as RNAlert, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ExercisePickerModal } from '@/components/ExercisePickerModal';
 import { Screen } from '@/components/Screen';
 import { StatePanel } from '@/components/StatePanel';
 import { exerciseById } from '@/data';
@@ -9,7 +10,6 @@ import { isDuplicateExercise, SKIP_REASON_OPTIONS } from '@/services/training-cy
 import { useUserStore } from '@/stores/user-store';
 import { colors, radii, spacing, typography } from '@/theme/tokens';
 import type { ExercisePrescription, PlanExercise, PlanSession } from '@/types/training';
-import { equipmentLabel, targetLabel } from '@/utils/labels';
 
 export default function PlanDetailScreen() {
   const params = useLocalSearchParams<{ id: string }>();
@@ -28,6 +28,7 @@ export default function PlanDetailScreen() {
   const toggleReminder = useUserStore((state) => state.toggleReminder);
   const [name, setName] = useState(plan?.name ?? '');
   const [expanded, setExpanded] = useState<number>(0);
+  const [pickingSessionId, setPickingSessionId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   if (!plan) {
@@ -115,8 +116,19 @@ export default function PlanDetailScreen() {
     router.replace('/plans');
   };
 
+  const pickingSession = plan.sessions.find((session) => session.id === pickingSessionId);
+
   return (
     <Screen scroll contentStyle={styles.content}>
+      <ExercisePickerModal
+        onClose={() => setPickingSessionId(null)}
+        onPick={(exerciseId) => {
+          if (pickingSessionId) addExercise(pickingSessionId, exerciseId);
+        }}
+        selectedIds={pickingSession?.exercises.map((exercise) => exercise.exerciseId) ?? []}
+        title={`为“${pickingSession?.name ?? '训练单元'}”选择动作`}
+        visible={pickingSessionId !== null}
+      />
       <View style={styles.nav}>
         <Pressable accessibilityLabel="返回" onPress={() => router.back()} style={styles.navButton}><ArrowLeft color={colors.text} size={21} /></Pressable>
         <Text style={styles.navTitle}>编辑计划</Text>
@@ -211,7 +223,10 @@ export default function PlanDetailScreen() {
                   onUpdate={(prescription) => updateExercise(session.id, exercise.id, prescription)}
                 />
               ))}
-              <AddExerciseButton onAdd={(exerciseId) => addExercise(session.id, exerciseId)} session={session} />
+              <Pressable accessibilityRole="button" onPress={() => setPickingSessionId(session.id)} style={styles.addButton}>
+                <Plus color={colors.signal} size={17} />
+                <Text style={styles.addButtonText}>添加动作</Text>
+              </Pressable>
             </View>
           ) : null}
         </View>
@@ -251,41 +266,6 @@ function PrescriptionNumber({ label, value, onChange }: { label: string; value: 
     </View>
   );
 }
-
-function AddExerciseButton({ session, onAdd }: { session: PlanSession; onAdd: (exerciseId: string) => void }) {
-  const [open, setOpen] = useState(false);
-  const candidates = exercisesByMuscleSlice(session);
-  return (
-    <View style={styles.addWrap}>
-      <Pressable onPress={() => setOpen(!open)} style={styles.addButton}>
-        <Plus color={colors.signal} size={17} />
-        <Text style={styles.addButtonText}>添加动作</Text>
-      </Pressable>
-      {open ? (
-        <View style={styles.addList}>
-          {candidates.map((item) => (
-            <Pressable
-              accessibilityRole="button"
-              key={item.id}
-              onPress={() => { onAdd(item.id); setOpen(false); }}
-              style={styles.addItem}
-            >
-              <Text style={styles.addItemName}>{item.chineseName}</Text>
-              <Text style={styles.addItemMeta}>{item.name} · {equipmentLabel(item.equipment)} · {targetLabel(item.target)}</Text>
-            </Pressable>
-          ))}
-        </View>
-      ) : null}
-    </View>
-  );
-}
-
-function exercisesByMuscleSlice(session: PlanSession) {
-  const excluded = new Set(session.exercises.map((exercise) => exercise.exerciseId));
-  return exerciseByIdList.filter((exercise) => !excluded.has(exercise.id)).slice(0, 24);
-}
-
-const exerciseByIdList = [...exerciseById.values()].filter((exercise) => exercise !== undefined);
 
 const styles = StyleSheet.create({
   content: { paddingHorizontal: spacing.lg, paddingTop: spacing.sm },
@@ -340,11 +320,6 @@ const styles = StyleSheet.create({
   deloadToggle: { alignSelf: 'flex-start', marginTop: spacing.sm },
   deloadToggleText: { ...typography.label, color: colors.cyan, fontSize: 11 },
   deloadToggleTextOn: { color: colors.cyan },
-  addWrap: { marginTop: spacing.sm },
-  addButton: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.xs, height: 42, borderRadius: radii.md, borderWidth: 1, borderStyle: 'dashed', borderColor: colors.border },
+  addButton: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.xs, height: 42, borderRadius: radii.md, borderWidth: 1, borderStyle: 'dashed', borderColor: colors.border, marginTop: spacing.sm },
   addButtonText: { ...typography.label, color: colors.signal, fontSize: 12 },
-  addList: { marginTop: spacing.sm, borderRadius: radii.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.ink, overflow: 'hidden' },
-  addItem: { padding: spacing.md, borderBottomWidth: 1, borderBottomColor: colors.border },
-  addItemName: { ...typography.label, color: colors.text, fontSize: 13 },
-  addItemMeta: { ...typography.body, color: colors.textDim, fontSize: 10, marginTop: 2 },
 });

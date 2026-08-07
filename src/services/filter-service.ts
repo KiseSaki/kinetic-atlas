@@ -1,4 +1,10 @@
-import type { ExerciseFilters, NormalizedExercise } from '@/types/exercise';
+import type { ExerciseFilters, ExerciseType, NormalizedExercise } from '@/types/exercise';
+
+export interface ExerciseFilterRouteParams {
+  equipment?: string | string[];
+  beginner?: string | string[];
+  type?: string | string[];
+}
 
 export const emptyFilters: ExerciseFilters = {
   bodyParts: [],
@@ -13,6 +19,22 @@ export const emptyFilters: ExerciseFilters = {
   beginnerOnly: false,
   bodyweightOnly: false,
 };
+
+function firstRouteParam(value: string | string[] | undefined): string {
+  return Array.isArray(value) ? (value[0] ?? '') : (value ?? '');
+}
+
+/** 将首页快捷入口参数转换为动作库筛选，供页面重复进入时重新应用。 */
+export function filtersFromRouteParams(params: ExerciseFilterRouteParams): ExerciseFilters {
+  const equipment = firstRouteParam(params.equipment);
+  const exerciseType = firstRouteParam(params.type);
+  return {
+    ...emptyFilters,
+    equipment: equipment ? [equipment] : [],
+    beginnerOnly: firstRouteParam(params.beginner) === '1',
+    exerciseTypes: exerciseType ? [exerciseType as ExerciseType] : [],
+  };
+}
 
 function includesEverySelected(value: string | string[], selected: string[]): boolean {
   if (!selected.length) return true;

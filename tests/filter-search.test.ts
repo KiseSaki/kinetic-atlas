@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { exercises } from '@/data';
-import { emptyFilters, filterExercises, matchesSearch } from '@/services/filter-service';
+import { emptyFilters, filterExercises, filtersFromRouteParams, matchesSearch } from '@/services/filter-service';
 import { muscleAliases } from '@/utils/labels';
 
 describe('搜索与组合筛选', () => {
@@ -36,5 +36,17 @@ describe('搜索与组合筛选', () => {
     const result = filterExercises(exercises, '', { ...emptyFilters, equipment: ['kettlebell'] });
     expect(result.length).toBeGreaterThan(0);
     expect(result.every((item) => item.equipment === 'kettlebell')).toBe(true);
+  });
+
+  it('首页快捷入口参数能转换为完整筛选状态', () => {
+    const equipment = filtersFromRouteParams({ equipment: 'dumbbell' });
+    expect(equipment.equipment).toEqual(['dumbbell']);
+    expect(filterExercises(exercises, '', equipment).every((item) => item.equipment === 'dumbbell')).toBe(true);
+
+    const beginner = filtersFromRouteParams({ beginner: '1' });
+    expect(filterExercises(exercises, '', beginner).every((item) => item.isBeginnerFriendly)).toBe(true);
+
+    const compound = filtersFromRouteParams({ type: 'compound' });
+    expect(filterExercises(exercises, '', compound).every((item) => item.exerciseType === 'compound')).toBe(true);
   });
 });

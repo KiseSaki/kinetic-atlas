@@ -9,11 +9,11 @@ import { SearchField } from '@/components/SearchField';
 import { StatePanel } from '@/components/StatePanel';
 import { useDebouncedValue } from '@/hooks/use-debounced-value';
 import { useExercises } from '@/hooks/use-exercises';
-import { countActiveFilters, emptyFilters, filterExercises, searchScore } from '@/services/filter-service';
+import { countActiveFilters, emptyFilters, filterExercises, filtersFromRouteParams, searchScore } from '@/services/filter-service';
 import { scoreExercise } from '@/services/recommendation-service';
 import { useUserStore } from '@/stores/user-store';
 import { colors, radii, spacing, typography } from '@/theme/tokens';
-import type { ExerciseFilters, ExerciseType } from '@/types/exercise';
+import type { ExerciseFilters } from '@/types/exercise';
 
 function firstParam(value: string | string[] | undefined): string {
   return Array.isArray(value) ? (value[0] ?? '') : (value ?? '');
@@ -23,20 +23,34 @@ export default function LibraryScreen() {
   const params = useLocalSearchParams<{ q?: string; equipment?: string; beginner?: string; type?: string }>();
   const router = useRouter();
   const { data = [], isLoading, isError, refetch } = useExercises();
-  const [query, setQuery] = useState(firstParam(params.q));
   const [filterVisible, setFilterVisible] = useState(false);
-  const [filters, setFilters] = useState<ExerciseFilters>(() => ({
-    ...emptyFilters,
-    equipment: firstParam(params.equipment) ? [firstParam(params.equipment)] : [],
-    beginnerOnly: firstParam(params.beginner) === '1',
-    exerciseTypes: firstParam(params.type) ? [firstParam(params.type) as ExerciseType] : [],
-  }));
-  const debouncedQuery = useDebouncedValue(query);
   const compareIds = useUserStore((state) => state.compareIds);
   const profile = useUserStore((state) => state.profile);
   const recentSearches = useUserStore((state) => state.recentSearches);
   const addRecentSearch = useUserStore((state) => state.addRecentSearch);
   const clearRecentSearches = useUserStore((state) => state.clearRecentSearches);
+
+  const routeQuery = firstParam(params.q);
+  const routeEquipment = firstParam(params.equipment);
+  const routeBeginner = firstParam(params.beginner);
+  const routeType = firstParam(params.type);
+  const routeKey = [routeQuery, routeEquipment, routeBeginner, routeType].join('|');
+  const routeInput = {
+    routeKey,
+    query: routeQuery,
+    filters: filtersFromRouteParams({
+      equipment: routeEquipment,
+      beginner: routeBeginner,
+      type: routeType,
+    }),
+  };
+  const [input, setInput] = useState(routeInput);
+  const currentInput = input.routeKey === routeKey ? input : routeInput;
+  const query = currentInput.query;
+  const filters = currentInput.filters;
+  const setQuery = (nextQuery: string) => setInput({ ...currentInput, routeKey, query: nextQuery });
+  const setFilters = (nextFilters: ExerciseFilters) => setInput({ ...currentInput, routeKey, filters: nextFilters });
+  const debouncedQuery = useDebouncedValue(query);
 
   const filtered = useMemo(() => {
     const result = filterExercises(data, debouncedQuery, filters);

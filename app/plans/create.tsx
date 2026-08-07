@@ -1,16 +1,14 @@
 import { useRouter } from 'expo-router';
-import { ArrowLeft, Check, ChevronDown, Plus, Search, Sparkles, X } from 'lucide-react-native';
-import { useMemo, useState } from 'react';
-import { FlatList, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ArrowLeft, ChevronDown, Plus, Sparkles, X } from 'lucide-react-native';
+import { useState } from 'react';
+import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ExercisePickerModal } from '@/components/ExercisePickerModal';
 import { Screen } from '@/components/Screen';
-import { StatePanel } from '@/components/StatePanel';
-import { exerciseById, exercises } from '@/data';
+import { exerciseById } from '@/data';
 import { SPLIT_COUNTS, isDuplicateExercise, isSplitCount, validatePrescription } from '@/services/training-cycle-service';
-import { matchesSearch } from '@/services/filter-service';
 import { useUserStore } from '@/stores/user-store';
 import { colors, radii, spacing, typography } from '@/theme/tokens';
 import type { ExercisePrescription } from '@/types/training';
-import { equipmentLabel, targetLabel } from '@/utils/labels';
 
 interface DraftExercise {
   id: string;
@@ -37,7 +35,6 @@ export default function CreatePlanScreen() {
   const [sessions, setSessions] = useState<DraftSession[]>(() => makeDraftSessions(4));
   const [activeSession, setActiveSession] = useState(0);
   const [picking, setPicking] = useState(false);
-  const [query, setQuery] = useState('');
   const [error, setError] = useState<string | null>(null);
 
   const updateSession = (sessionId: string, patch: Partial<DraftSession>) => {
@@ -57,11 +54,6 @@ export default function CreatePlanScreen() {
   const removeExercise = (sessionId: string, exerciseId: string) => {
     setSessions((items) => items.map((item) => (item.id === sessionId ? { ...item, exercises: item.exercises.filter((exercise) => exercise.id !== exerciseId) } : item)));
   };
-
-  const candidates = useMemo(() => {
-    if (!picking) return [];
-    return exercises.filter((exercise) => matchesSearch(exercise, query)).slice(0, 60);
-  }, [picking, query]);
 
   const pickExercise = (exerciseId: string) => {
     const current = sessions[activeSession];
@@ -103,56 +95,15 @@ export default function CreatePlanScreen() {
 
   const active = sessions[activeSession];
 
-  if (picking) {
-    return (
-      <Screen contentStyle={styles.pickScreen}>
-        <View style={styles.pickNav}>
-          <Pressable accessibilityLabel="关闭选择动作" onPress={() => { setPicking(false); setQuery(''); }} style={styles.navButton}><X color={colors.text} size={21} /></Pressable>
-          <Text style={styles.navTitle}>为“{active?.name}”选择动作</Text>
-          <View style={styles.navSpace} />
-        </View>
-        <View style={styles.searchWrap}>
-          <Search color={colors.textMuted} size={20} strokeWidth={2.2} />
-          <TextInput
-            accessibilityLabel="搜索动作"
-            autoCapitalize="none"
-            autoCorrect={false}
-            onChangeText={setQuery}
-            placeholder="搜索动作名称或器械"
-            placeholderTextColor={colors.textDim}
-            style={styles.searchInput}
-            value={query}
-          />
-        </View>
-        <FlatList
-          contentContainerStyle={styles.pickList}
-          data={candidates}
-          keyExtractor={(item) => item.id}
-          ListEmptyComponent={<StatePanel message="换个关键词试试。" title="没有匹配动作" />}
-          renderItem={({ item }) => {
-            const picked = active?.exercises.some((exercise) => exercise.exerciseId === item.id);
-            return (
-              <Pressable
-                accessibilityRole="button"
-                disabled={picked}
-                onPress={() => pickExercise(item.id)}
-                style={[styles.pickRow, picked && styles.pickRowDisabled]}
-              >
-                <View style={styles.pickCopy}>
-                  <Text style={styles.pickName}>{item.chineseName}</Text>
-                  <Text style={styles.pickMeta}>{item.name} · {targetLabel(item.target)} · {equipmentLabel(item.equipment)}</Text>
-                </View>
-                {picked ? <Check color={colors.signal} size={18} /> : <Plus color={colors.textMuted} size={18} />}
-              </Pressable>
-            );
-          }}
-        />
-      </Screen>
-    );
-  }
-
   return (
     <Screen scroll contentStyle={styles.content}>
+      <ExercisePickerModal
+        onClose={() => setPicking(false)}
+        onPick={pickExercise}
+        selectedIds={active?.exercises.map((exercise) => exercise.exerciseId) ?? []}
+        title={`为“${active?.name ?? '训练单元'}”选择动作`}
+        visible={picking}
+      />
       <View style={styles.nav}>
         <Pressable accessibilityLabel="返回" onPress={() => router.back()} style={styles.navButton}><ArrowLeft color={colors.text} size={21} /></Pressable>
         <Text style={styles.navTitle}>创建计划</Text>
@@ -276,9 +227,7 @@ function PrescriptionNumber({ label, value, onChange }: { label: string; value: 
 
 const styles = StyleSheet.create({
   content: { paddingHorizontal: spacing.lg, paddingTop: spacing.sm },
-  pickScreen: { paddingTop: spacing.sm },
   nav: { height: 46, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: spacing.md },
-  pickNav: { height: 46, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: spacing.lg, marginBottom: spacing.md },
   navButton: { width: 42, height: 42, borderRadius: 14, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
   navTitle: { ...typography.label, color: colors.textMuted, fontSize: 13, flex: 1, textAlign: 'center' },
   navSpace: { width: 42 },
@@ -320,12 +269,4 @@ const styles = StyleSheet.create({
   error: { ...typography.body, color: colors.danger, fontSize: 12, marginTop: spacing.lg },
   saveButton: { marginTop: spacing.xxl, height: 50, borderRadius: radii.pill, backgroundColor: colors.signal, alignItems: 'center', justifyContent: 'center' },
   saveButtonText: { ...typography.label, color: colors.ink, fontSize: 14 },
-  searchWrap: { marginHorizontal: spacing.lg, flexDirection: 'row', alignItems: 'center', gap: spacing.sm, minHeight: 50, borderRadius: radii.lg, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface, paddingLeft: spacing.lg, paddingRight: spacing.sm },
-  searchInput: { ...typography.body, flex: 1, color: colors.text, fontSize: 15, minWidth: 0 },
-  pickList: { paddingHorizontal: spacing.lg, paddingTop: spacing.md, paddingBottom: spacing.xxl },
-  pickRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: spacing.md, borderBottomWidth: 1, borderBottomColor: colors.border },
-  pickRowDisabled: { opacity: 0.45 },
-  pickCopy: { flex: 1 },
-  pickName: { ...typography.label, color: colors.text, fontSize: 14 },
-  pickMeta: { ...typography.body, color: colors.textDim, fontSize: 10, marginTop: 3 },
 });
