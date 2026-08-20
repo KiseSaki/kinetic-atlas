@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { translateChineseName } from './chinese-name-translator.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const sourcePath = path.join(root, 'dataset', 'data', 'exercises.json');
@@ -47,61 +48,6 @@ const targetZh = {
   'levator scapulae': '肩胛提肌',
 };
 
-const prefixes = [
-  ['single leg', '单腿'],
-  ['one leg', '单腿'],
-  ['one arm', '单臂'],
-  ['alternating', '交替'],
-  ['incline', '上斜'],
-  ['decline', '下斜'],
-  ['seated', '坐姿'],
-  ['standing', '站姿'],
-  ['lying', '仰卧'],
-  ['kneeling', '跪姿'],
-  ['reverse grip', '反握'],
-  ['close-grip', '窄握'],
-];
-
-const movements = [
-  ['lat pulldown', '高位下拉'],
-  ['pulldown', '下拉'],
-  ['bench press', '卧推'],
-  ['chest press', '推胸'],
-  ['shoulder press', '肩上推举'],
-  ['leg press', '腿举'],
-  ['push-up', '俯卧撑'],
-  ['push up', '俯卧撑'],
-  ['pull-up', '引体向上'],
-  ['pull up', '引体向上'],
-  ['deadlift', '硬拉'],
-  ['squat', '深蹲'],
-  ['lunge', '弓步'],
-  ['row', '划船'],
-  ['lateral raise', '侧平举'],
-  ['front raise', '前平举'],
-  ['calf raise', '提踵'],
-  ['leg extension', '腿屈伸'],
-  ['leg curl', '腿弯举'],
-  ['triceps extension', '三头伸展'],
-  ['curl', '弯举'],
-  ['crunch', '卷腹'],
-  ['sit-up', '仰卧起坐'],
-  ['sit up', '仰卧起坐'],
-  ['plank', '平板支撑'],
-  ['fly', '飞鸟'],
-  ['dip', '臂屈伸'],
-  ['kickback', '后踢'],
-  ['abduction', '外展'],
-  ['adduction', '内收'],
-  ['shrug', '耸肩'],
-  ['rotation', '旋转'],
-  ['twist', '转体'],
-  ['raise', '抬举'],
-  ['stretch', '拉伸'],
-  ['walk', '行走'],
-  ['run', '跑步'],
-];
-
 function compact(value) {
   return typeof value === 'string' ? value.trim() : '';
 }
@@ -110,22 +56,11 @@ function list(value) {
   return Array.isArray(value) ? value.filter((item) => typeof item === 'string') : [];
 }
 
-function containsMovement(text, token) {
-  if (token.includes(' ') || token.includes('-')) return text.includes(token);
-  const escaped = token.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  return new RegExp(`\\b${escaped}\\b`).test(text);
-}
-
 function inferChineseName(exercise) {
   const curatedEntry = curatedById.get(exercise.id);
   if (curatedEntry?.chineseName) return curatedEntry.chineseName;
-
-  const lower = compact(exercise.name).toLowerCase();
-  const prefix = prefixes.find(([token]) => lower.includes(token))?.[1] ?? '';
-  const movement = movements.find(([token]) => containsMovement(lower, token))?.[1];
-  const equipment = equipmentTaxonomy[exercise.equipment]?.zh ?? '';
-  const target = targetZh[exercise.target] ?? '全身';
-  return movement ? `${equipment}${prefix}${movement}` : `${equipment}${prefix}${target}训练`;
+  // 无策展名称时回退到数据驱动的翻译器（最长词组优先，见 chinese-name-translator.mjs）
+  return translateChineseName({ name: exercise.name, equipment: exercise.equipment }).chineseName;
 }
 
 function inferPatterns(name, target) {
