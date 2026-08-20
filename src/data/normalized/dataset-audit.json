@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-08-05T07:06:03.717Z",
+  "generatedAt": "2026-08-19T09:20:56.129Z",
   "source": "hasaneyldrm/exercises-dataset",
   "recordCount": 1324,
   "fields": [
@@ -65,6 +65,6 @@
     "created_at": 0,
     "attribution": 0
   },
-  "curatedCount": 18,
-  "derivedCount": 1306
+  "curatedCount": 1324,
+  "derivedCount": 0
 }
