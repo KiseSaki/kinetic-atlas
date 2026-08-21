@@ -1,12 +1,12 @@
 [
   {
     "exerciseId": "0001",
-    "chineseName": "仰卧起坐四分之三",
+    "chineseName": "四分之三仰卧起坐",
     "confidence": "curated"
   },
   {
     "exerciseId": "0002",
-    "chineseName": "45 度体侧屈",
+    "chineseName": "45度体侧屈",
     "confidence": "curated"
   },
   {
@@ -21,67 +21,67 @@
   },
   {
     "exerciseId": "0007",
-    "chineseName": "拉力器交替窄握下拉",
+    "chineseName": "绳索交替高位下拉",
     "confidence": "curated"
   },
   {
     "exerciseId": "0009",
-    "chineseName": "固定器械跪姿臂屈伸",
+    "chineseName": "辅助跪姿胸部臂屈伸",
     "confidence": "curated"
   },
   {
     "exerciseId": "0010",
-    "chineseName": "辅助器械悬垂举膝下甩",
+    "chineseName": "辅助悬垂举膝下甩",
     "confidence": "curated"
   },
   {
     "exerciseId": "0011",
-    "chineseName": "辅助器械悬垂举膝",
+    "chineseName": "辅助悬垂举膝",
     "confidence": "curated"
   },
   {
     "exerciseId": "0012",
-    "chineseName": "辅助器械仰卧侧甩举腿",
+    "chineseName": "辅助仰卧举腿侧甩",
     "confidence": "curated"
   },
   {
     "exerciseId": "0013",
-    "chineseName": "辅助器械仰卧下甩举腿",
+    "chineseName": "辅助仰卧举腿下甩",
     "confidence": "curated"
   },
   {
     "exerciseId": "0014",
-    "chineseName": "药球俄罗斯转体",
+    "chineseName": "药球辅助俄罗斯转体",
     "confidence": "curated"
   },
   {
     "exerciseId": "0015",
-    "chineseName": "固定器械窄握引体向上平行",
+    "chineseName": "辅助平行窄握引体向上",
     "confidence": "curated"
   },
   {
     "exerciseId": "0016",
-    "chineseName": "辅助器械俯卧腘绳肌",
+    "chineseName": "辅助俯卧腿弯举",
     "confidence": "curated"
   },
   {
     "exerciseId": "0017",
-    "chineseName": "固定器械引体向上",
+    "chineseName": "辅助引体向上",
     "confidence": "curated"
   },
   {
     "exerciseId": "0018",
-    "chineseName": "辅助器械站姿毛巾臂屈伸",
+    "chineseName": "毛巾辅助站姿臂屈伸",
     "confidence": "curated"
   },
   {
     "exerciseId": "0019",
-    "chineseName": "固定器械跪姿臂屈伸",
+    "chineseName": "辅助跪姿肱三头肌臂屈伸",
     "confidence": "curated"
   },
   {
     "exerciseId": "0020",
-    "chineseName": "平衡板",
+    "chineseName": "平衡板训练",
     "confidence": "curated"
   },
   {
@@ -274,7 +274,7 @@
   },
   {
     "exerciseId": "0029",
-    "chineseName": "杠铃前蹲高翻",
+    "chineseName": "杠铃高翻握距前蹲",
     "confidence": "curated"
   },
   {
@@ -376,7 +376,7 @@
   },
   {
     "exerciseId": "0035",
-    "chineseName": "杠铃下斜窄握推举碎颅",
+    "chineseName": "杠铃下斜窄握碎颅式推举",
     "confidence": "curated"
   },
   {
@@ -391,17 +391,17 @@
   },
   {
     "exerciseId": "0038",
-    "chineseName": "杠铃弯举拖拽",
+    "chineseName": "杠铃拖曳弯举",
     "confidence": "curated"
   },
   {
     "exerciseId": "0039",
-    "chineseName": "杠铃前深蹲",
+    "chineseName": "杠铃前蹲",
     "confidence": "curated"
   },
   {
     "exerciseId": "0040",
-    "chineseName": "杠铃前平举直臂上拉",
+    "chineseName": "杠铃前平举与直臂上拉",
     "confidence": "curated"
   },
   {
@@ -416,7 +416,7 @@
   },
   {
     "exerciseId": "0043",
-    "chineseName": "杠铃深蹲",
+    "chineseName": "杠铃全幅度深蹲",
     "aliases": [
       "后蹲",
       "杠铃全蹲"
@@ -534,7 +534,7 @@
   },
   {
     "exerciseId": "0050",
-    "chineseName": "杠铃上斜肩胛前伸上抬",
+    "chineseName": "杠铃上斜肩胛上抬",
     "confidence": "curated"
   },
   {
@@ -544,12 +544,12 @@
   },
   {
     "exerciseId": "0052",
-    "chineseName": "杠铃JM 卧推",
+    "chineseName": "杠铃JM卧推",
     "confidence": "curated"
   },
   {
     "exerciseId": "0053",
-    "chineseName": "杠铃跳深蹲",
+    "chineseName": "杠铃跳跃深蹲",
     "confidence": "curated"
   },
   {
@@ -574,7 +574,7 @@
   },
   {
     "exerciseId": "0058",
-    "chineseName": "杠铃仰卧髋上上提",
+    "chineseName": "杠铃仰卧臀推",
     "confidence": "curated"
   },
   {
@@ -584,7 +584,7 @@
   },
   {
     "exerciseId": "0060",
-    "chineseName": "杠铃仰卧臂屈伸碎颅",
+    "chineseName": "杠铃仰卧碎颅式臂屈伸",
     "confidence": "curated"
   },
   {
@@ -594,12 +594,12 @@
   },
   {
     "exerciseId": "0063",
-    "chineseName": "杠铃窄距深蹲站距",
+    "chineseName": "杠铃窄距深蹲",
     "confidence": "curated"
   },
   {
     "exerciseId": "0064",
-    "chineseName": "杠铃俯身单臂划船",
+    "chineseName": "杠铃单臂俯身划船",
     "confidence": "curated"
   },
   {
@@ -634,7 +634,7 @@
   },
   {
     "exerciseId": "0071",
-    "chineseName": "杠铃仰卧起坐推举",
+    "chineseName": "杠铃推举仰卧起坐",
     "confidence": "curated"
   },
   {
@@ -654,7 +654,7 @@
   },
   {
     "exerciseId": "0075",
-    "chineseName": "杠铃后束飞鸟",
+    "chineseName": "杠铃后束平举",
     "confidence": "curated"
   },
   {
@@ -679,7 +679,7 @@
   },
   {
     "exerciseId": "0080",
-    "chineseName": "杠铃反向弯举",
+    "chineseName": "杠铃反握弯举",
     "confidence": "curated"
   },
   {
@@ -694,7 +694,7 @@
   },
   {
     "exerciseId": "0083",
-    "chineseName": "杠铃健腹轮",
+    "chineseName": "杠铃长凳健腹轮",
     "confidence": "curated"
   },
   {
@@ -709,7 +709,7 @@
   },
   {
     "exerciseId": "0086",
-    "chineseName": "杠铃颈后坐姿实力推",
+    "chineseName": "杠铃坐姿颈后实力推",
     "confidence": "curated"
   },
   {
@@ -764,7 +764,7 @@
   },
   {
     "exerciseId": "0098",
-    "chineseName": "杠铃侧分腿蹲",
+    "chineseName": "杠铃侧弓步",
     "confidence": "curated"
   },
   {
@@ -779,7 +779,7 @@
   },
   {
     "exerciseId": "0101",
-    "chineseName": "杠铃深蹲快速",
+    "chineseName": "杠铃快速深蹲",
     "confidence": "curated"
   },
   {
@@ -794,7 +794,7 @@
   },
   {
     "exerciseId": "0104",
-    "chineseName": "杠铃站姿腕弯举",
+    "chineseName": "杠铃站姿反握腕弯举",
     "confidence": "curated"
   },
   {
@@ -809,12 +809,12 @@
   },
   {
     "exerciseId": "0107",
-    "chineseName": "杠铃站姿前平举",
+    "chineseName": "杠铃站姿过顶前平举",
     "confidence": "curated"
   },
   {
     "exerciseId": "0108",
-    "chineseName": "杠铃站姿提踵",
+    "chineseName": "杠铃站姿单腿提踵",
     "confidence": "curated"
   },
   {
@@ -829,7 +829,7 @@
   },
   {
     "exerciseId": "0111",
-    "chineseName": "杠铃站姿提踵摇摆",
+    "chineseName": "杠铃站姿摇摆提踵",
     "confidence": "curated"
   },
   {
@@ -844,12 +844,12 @@
   },
   {
     "exerciseId": "0114",
-    "chineseName": "杠铃上步",
+    "chineseName": "杠铃登台阶",
     "confidence": "curated"
   },
   {
     "exerciseId": "0115",
-    "chineseName": "杠铃早安式直",
+    "chineseName": "杠铃直腿早安式",
     "confidence": "curated"
   },
   {
@@ -864,7 +864,7 @@
   },
   {
     "exerciseId": "0118",
-    "chineseName": "杠铃俯身反握划船",
+    "chineseName": "杠铃反握俯身划船",
     "confidence": "curated"
   },
   {
@@ -884,17 +884,17 @@
   },
   {
     "exerciseId": "0122",
-    "chineseName": "杠铃卧推宽",
+    "chineseName": "杠铃宽握卧推",
     "confidence": "curated"
   },
   {
     "exerciseId": "0123",
-    "chineseName": "杠铃宽握直立划船",
+    "chineseName": "杠铃宽距直立划船",
     "confidence": "curated"
   },
   {
     "exerciseId": "0124",
-    "chineseName": "杠铃深蹲宽",
+    "chineseName": "杠铃宽距深蹲",
     "confidence": "curated"
   },
   {
@@ -914,17 +914,17 @@
   },
   {
     "exerciseId": "0128",
-    "chineseName": "训练绳战绳",
+    "chineseName": "战绳",
     "confidence": "curated"
   },
   {
     "exerciseId": "0129",
-    "chineseName": "屈膝臂屈伸",
+    "chineseName": "屈膝板凳臂屈伸",
     "confidence": "curated"
   },
   {
     "exerciseId": "0130",
-    "chineseName": "凳上髋伸展",
+    "chineseName": "板凳髋伸展",
     "confidence": "curated"
   },
   {
@@ -934,12 +934,12 @@
   },
   {
     "exerciseId": "0138",
-    "chineseName": "倒置式",
+    "chineseName": "倒置卷腹",
     "confidence": "curated"
   },
   {
     "exerciseId": "0139",
-    "chineseName": "窄距引体向上",
+    "chineseName": "窄距反手引体向上",
     "confidence": "curated"
   },
   {
@@ -949,437 +949,437 @@
   },
   {
     "exerciseId": "0148",
-    "chineseName": "拉力器交替肩推举",
+    "chineseName": "绳索交替推举",
     "confidence": "curated"
   },
   {
     "exerciseId": "0149",
-    "chineseName": "拉力器交替臂屈伸",
+    "chineseName": "绳索交替臂屈伸",
     "confidence": "curated"
   },
   {
     "exerciseId": "0150",
-    "chineseName": "拉力器窄握下拉",
+    "chineseName": "绳索直杆高位下拉",
     "confidence": "curated"
   },
   {
     "exerciseId": "0151",
-    "chineseName": "拉力器卧推",
+    "chineseName": "绳索卧推",
     "confidence": "curated"
   },
   {
     "exerciseId": "0152",
-    "chineseName": "拉力器集中臂屈伸",
+    "chineseName": "绳索集中臂屈伸",
     "confidence": "curated"
   },
   {
     "exerciseId": "0153",
-    "chineseName": "拉力器交叉窄握下拉",
+    "chineseName": "绳索交叉高位下拉",
     "confidence": "curated"
   },
   {
     "exerciseId": "0154",
-    "chineseName": "拉力器交叉反向飞鸟",
+    "chineseName": "绳索交叉反向飞鸟",
     "confidence": "curated"
   },
   {
     "exerciseId": "0155",
-    "chineseName": "拉力器交叉",
+    "chineseName": "绳索交叉飞鸟",
     "confidence": "curated"
   },
   {
     "exerciseId": "0157",
-    "chineseName": "拉力器硬拉",
+    "chineseName": "绳索硬拉",
     "confidence": "curated"
   },
   {
     "exerciseId": "0158",
-    "chineseName": "拉力器下斜飞鸟",
+    "chineseName": "绳索下斜飞鸟",
     "confidence": "curated"
   },
   {
     "exerciseId": "0159",
-    "chineseName": "拉力器下斜坐姿宽握划船",
+    "chineseName": "绳索下斜坐姿宽握划船",
     "confidence": "curated"
   },
   {
     "exerciseId": "0160",
-    "chineseName": "拉力器坐姿地面宽握划船",
+    "chineseName": "绳索坐姿地面宽握划船",
     "confidence": "curated"
   },
   {
     "exerciseId": "0161",
-    "chineseName": "拉力器向前抬举",
+    "chineseName": "绳索前平举",
     "confidence": "curated"
   },
   {
     "exerciseId": "0162",
-    "chineseName": "拉力器前平举",
+    "chineseName": "绳索前平举",
     "confidence": "curated"
   },
   {
     "exerciseId": "0164",
-    "chineseName": "拉力器前肩胛前伸上抬",
+    "chineseName": "绳索前平举",
     "confidence": "curated"
   },
   {
     "exerciseId": "0165",
-    "chineseName": "拉力器绳索锤式弯举",
+    "chineseName": "绳索锤式弯举",
     "confidence": "curated"
   },
   {
     "exerciseId": "0167",
-    "chineseName": "拉力器跪姿高位划船",
+    "chineseName": "绳索跪姿高位划船",
     "confidence": "curated"
   },
   {
     "exerciseId": "0168",
-    "chineseName": "拉力器髋内收",
+    "chineseName": "绳索髋内收",
     "confidence": "curated"
   },
   {
     "exerciseId": "0169",
-    "chineseName": "拉力器上斜卧推",
+    "chineseName": "绳索上斜卧推",
     "confidence": "curated"
   },
   {
     "exerciseId": "0170",
-    "chineseName": "拉力器上斜健身球飞鸟",
+    "chineseName": "绳索健身球上斜飞鸟",
     "confidence": "curated"
   },
   {
     "exerciseId": "0171",
-    "chineseName": "拉力器上斜飞鸟",
+    "chineseName": "绳索上斜飞鸟",
     "confidence": "curated"
   },
   {
     "exerciseId": "0172",
-    "chineseName": "拉力器上斜下压",
+    "chineseName": "绳索上斜直臂下压",
     "confidence": "curated"
   },
   {
     "exerciseId": "0173",
-    "chineseName": "拉力器上斜臂屈伸",
+    "chineseName": "绳索上斜臂屈伸",
     "confidence": "curated"
   },
   {
     "exerciseId": "0174",
-    "chineseName": "拉力器柔道翻转",
+    "chineseName": "绳索柔道翻转",
     "confidence": "curated"
   },
   {
     "exerciseId": "0175",
-    "chineseName": "拉力器跪姿卷腹",
+    "chineseName": "绳索跪姿卷腹",
     "confidence": "curated"
   },
   {
     "exerciseId": "0176",
-    "chineseName": "拉力器跪姿臂屈伸",
+    "chineseName": "绳索跪姿臂屈伸",
     "confidence": "curated"
   },
   {
     "exerciseId": "0177",
-    "chineseName": "拉力器绳索窄握下拉",
+    "chineseName": "绳索高位下拉",
     "confidence": "curated"
   },
   {
     "exerciseId": "0178",
-    "chineseName": "拉力器侧平举",
+    "chineseName": "绳索侧平举",
     "confidence": "curated"
   },
   {
     "exerciseId": "0179",
-    "chineseName": "拉力器低位飞鸟",
+    "chineseName": "绳索低位飞鸟",
     "confidence": "curated"
   },
   {
     "exerciseId": "0180",
-    "chineseName": "拉力器坐姿低位划船",
+    "chineseName": "绳索坐姿划船",
     "confidence": "curated"
   },
   {
     "exerciseId": "0182",
-    "chineseName": "拉力器仰卧窄握弯举",
+    "chineseName": "绳索仰卧窄握弯举",
     "confidence": "curated"
   },
   {
     "exerciseId": "0184",
-    "chineseName": "拉力器仰卧绳索臂屈伸直臂上拉",
+    "chineseName": "绳索仰卧直臂上拉",
     "confidence": "curated"
   },
   {
     "exerciseId": "0185",
-    "chineseName": "拉力器仰卧飞鸟",
+    "chineseName": "绳索仰卧飞鸟",
     "confidence": "curated"
   },
   {
     "exerciseId": "0186",
-    "chineseName": "拉力器仰卧臂屈伸",
+    "chineseName": "绳索仰卧臂屈伸",
     "confidence": "curated"
   },
   {
     "exerciseId": "0188",
-    "chineseName": "拉力器飞鸟中",
+    "chineseName": "绳索中位飞鸟",
     "confidence": "curated"
   },
   {
     "exerciseId": "0189",
-    "chineseName": "拉力器俯身单臂划船",
+    "chineseName": "绳索单臂俯身划船",
     "confidence": "curated"
   },
   {
     "exerciseId": "0190",
-    "chineseName": "拉力器单臂弯举",
+    "chineseName": "绳索单臂弯举",
     "confidence": "curated"
   },
   {
     "exerciseId": "0191",
-    "chineseName": "拉力器俯身单臂侧",
+    "chineseName": "绳索俯身单臂飞鸟",
     "confidence": "curated"
   },
   {
     "exerciseId": "0192",
-    "chineseName": "拉力器单臂侧平举",
+    "chineseName": "绳索单臂侧平举",
     "confidence": "curated"
   },
   {
     "exerciseId": "0193",
-    "chineseName": "拉力器跪姿直背单臂高位划船",
+    "chineseName": "绳索跪姿单臂高位划船",
     "confidence": "curated"
   },
   {
     "exerciseId": "0194",
-    "chineseName": "拉力器绳索颈后臂屈伸",
+    "chineseName": "绳索颈后臂屈伸",
     "confidence": "curated"
   },
   {
     "exerciseId": "0195",
-    "chineseName": "拉力器牧师凳弯举",
+    "chineseName": "绳索牧师凳弯举",
     "confidence": "curated"
   },
   {
     "exerciseId": "0196",
-    "chineseName": "拉力器绳索胯下后拉",
+    "chineseName": "绳索胯下前拉",
     "confidence": "curated"
   },
   {
     "exerciseId": "0197",
-    "chineseName": "拉力器下拉",
+    "chineseName": "绳索高位下拉",
     "confidence": "curated"
   },
   {
     "exerciseId": "0198",
-    "chineseName": "拉力器下拉",
+    "chineseName": "绳索高位下拉",
     "confidence": "curated"
   },
   {
     "exerciseId": "0199",
-    "chineseName": "拉力器直臂下压",
+    "chineseName": "绳索直臂下压",
     "confidence": "curated"
   },
   {
     "exerciseId": "0200",
-    "chineseName": "拉力器绳索下压",
+    "chineseName": "绳索三头下压",
     "confidence": "curated"
   },
   {
     "exerciseId": "0201",
-    "chineseName": "拉力器下压",
+    "chineseName": "绳索三头下压",
     "confidence": "curated"
   },
   {
     "exerciseId": "0202",
-    "chineseName": "拉力器后束划船脚蹬",
+    "chineseName": "绳索后束划船",
     "confidence": "curated"
   },
   {
     "exerciseId": "0203",
-    "chineseName": "拉力器绳索后束划船",
+    "chineseName": "绳索后束划船",
     "confidence": "curated"
   },
   {
     "exerciseId": "0204",
-    "chineseName": "拉力器后束",
+    "chineseName": "绳索三头后伸",
     "confidence": "curated"
   },
   {
     "exerciseId": "0205",
-    "chineseName": "拉力器后束下拉",
+    "chineseName": "绳索颈后高位下拉",
     "confidence": "curated"
   },
   {
     "exerciseId": "0206",
-    "chineseName": "拉力器反向弯举",
+    "chineseName": "绳索反握弯举",
     "confidence": "curated"
   },
   {
     "exerciseId": "0207",
-    "chineseName": "拉力器反握下压",
+    "chineseName": "绳索反握三头下压",
     "confidence": "curated"
   },
   {
     "exerciseId": "0208",
-    "chineseName": "拉力器坐姿直背反握高位划船",
+    "chineseName": "绳索坐姿反握高位划船",
     "confidence": "curated"
   },
   {
     "exerciseId": "0209",
-    "chineseName": "拉力器反握牧师凳弯举",
+    "chineseName": "绳索反握牧师凳弯举",
     "confidence": "curated"
   },
   {
     "exerciseId": "0210",
-    "chineseName": "拉力器反握腕弯举",
+    "chineseName": "绳索反握腕弯举",
     "confidence": "curated"
   },
   {
     "exerciseId": "0211",
-    "chineseName": "拉力器健身球俄罗斯转体",
+    "chineseName": "绳索健身球俄罗斯转体",
     "confidence": "curated"
   },
   {
     "exerciseId": "0212",
-    "chineseName": "拉力器坐姿卷腹",
+    "chineseName": "绳索坐姿卷腹",
     "confidence": "curated"
   },
   {
     "exerciseId": "0213",
-    "chineseName": "拉力器坐姿V 杆高位划船",
+    "chineseName": "绳索坐姿V把高位划船",
     "confidence": "curated"
   },
   {
     "exerciseId": "0214",
-    "chineseName": "拉力器坐姿交替单臂划船",
+    "chineseName": "绳索坐姿交替单臂划船",
     "confidence": "curated"
   },
   {
     "exerciseId": "0215",
-    "chineseName": "拉力器坐姿后束侧平举",
+    "chineseName": "绳索坐姿后束飞鸟",
     "confidence": "curated"
   },
   {
     "exerciseId": "0216",
-    "chineseName": "拉力器坐姿肩内旋",
+    "chineseName": "绳索坐姿肩内旋",
     "confidence": "curated"
   },
   {
     "exerciseId": "0218",
-    "chineseName": "拉力器坐姿宽握划船",
+    "chineseName": "绳索坐姿宽握划船",
     "confidence": "curated"
   },
   {
     "exerciseId": "0219",
-    "chineseName": "拉力器肩推举",
+    "chineseName": "绳索肩推举",
     "confidence": "curated"
   },
   {
     "exerciseId": "0220",
-    "chineseName": "拉力器耸肩",
+    "chineseName": "绳索耸肩",
     "confidence": "curated"
   },
   {
     "exerciseId": "0221",
-    "chineseName": "拉力器波速球体侧屈卷腹",
+    "chineseName": "绳索波速球体侧卷腹",
     "confidence": "curated"
   },
   {
     "exerciseId": "0222",
-    "chineseName": "拉力器体侧屈",
+    "chineseName": "绳索体侧屈",
     "confidence": "curated"
   },
   {
     "exerciseId": "0223",
-    "chineseName": "拉力器侧卷腹",
+    "chineseName": "绳索侧卷腹",
     "confidence": "curated"
   },
   {
     "exerciseId": "0224",
-    "chineseName": "拉力器站姿腕弯举",
+    "chineseName": "绳索站姿背后腕弯举",
     "confidence": "curated"
   },
   {
     "exerciseId": "0225",
-    "chineseName": "拉力器站姿交叉反向高位飞鸟",
+    "chineseName": "绳索站姿高位交叉反向飞鸟",
     "confidence": "curated"
   },
   {
     "exerciseId": "0226",
-    "chineseName": "拉力器站姿卷腹",
+    "chineseName": "绳索站姿卷腹",
     "confidence": "curated"
   },
   {
     "exerciseId": "0227",
-    "chineseName": "拉力器站姿飞鸟",
+    "chineseName": "绳索站姿飞鸟",
     "confidence": "curated"
   },
   {
     "exerciseId": "0228",
-    "chineseName": "拉力器站姿髋伸展",
+    "chineseName": "绳索站姿髋伸展",
     "confidence": "curated"
   },
   {
     "exerciseId": "0229",
-    "chineseName": "拉力器站姿内侧弯举",
+    "chineseName": "绳索站姿内侧弯举",
     "confidence": "curated"
   },
   {
     "exerciseId": "0230",
-    "chineseName": "拉力器站姿上提",
+    "chineseName": "绳索站姿上提",
     "confidence": "curated"
   },
   {
     "exerciseId": "0231",
-    "chineseName": "拉力器站姿单臂臂屈伸",
+    "chineseName": "绳索站姿单臂臂屈伸",
     "confidence": "curated"
   },
   {
     "exerciseId": "0232",
-    "chineseName": "拉力器站姿绳索下拉",
+    "chineseName": "绳索站姿绳索下拉",
     "confidence": "curated"
   },
   {
     "exerciseId": "0233",
-    "chineseName": "拉力器站姿绳索后束划船",
+    "chineseName": "绳索站姿绳索后束划船",
     "confidence": "curated"
   },
   {
     "exerciseId": "0234",
-    "chineseName": "拉力器站姿V 杆划船",
+    "chineseName": "绳索站姿V把划船",
     "confidence": "curated"
   },
   {
     "exerciseId": "0235",
-    "chineseName": "拉力器站姿肩外旋",
+    "chineseName": "绳索站姿肩外旋",
     "confidence": "curated"
   },
   {
     "exerciseId": "0236",
-    "chineseName": "拉力器站姿V 杆转体划船",
+    "chineseName": "绳索站姿V把转体划船",
     "confidence": "curated"
   },
   {
     "exerciseId": "0237",
-    "chineseName": "拉力器绳索直臂下压",
+    "chineseName": "绳索绳索直臂下压",
     "confidence": "curated"
   },
   {
     "exerciseId": "0238",
-    "chineseName": "拉力器直臂下压",
+    "chineseName": "绳索直臂下压",
     "confidence": "curated"
   },
   {
     "exerciseId": "0239",
-    "chineseName": "拉力器直背坐姿划船",
+    "chineseName": "绳索直背坐姿划船",
     "confidence": "curated"
   },
   {
     "exerciseId": "0240",
-    "chineseName": "拉力器仰卧反向飞鸟",
+    "chineseName": "绳索仰卧反向飞鸟",
     "confidence": "curated"
   },
   {
     "exerciseId": "0241",
-    "chineseName": "V 杆绳索下压",
+    "chineseName": "绳索V把三头下压",
     "aliases": [
       "绳索三头下压",
       "三头肌下压"
@@ -1455,62 +1455,62 @@
   },
   {
     "exerciseId": "0242",
-    "chineseName": "拉力器反向卷腹团身",
+    "chineseName": "绳索团身反向卷腹",
     "confidence": "curated"
   },
   {
     "exerciseId": "0243",
-    "chineseName": "拉力器转体",
+    "chineseName": "绳索转体",
     "confidence": "curated"
   },
   {
     "exerciseId": "0244",
-    "chineseName": "拉力器转体拉",
+    "chineseName": "绳索转体拉",
     "confidence": "curated"
   },
   {
     "exerciseId": "0245",
-    "chineseName": "拉力器反握下拉",
+    "chineseName": "绳索反握下拉",
     "confidence": "curated"
   },
   {
     "exerciseId": "0246",
-    "chineseName": "拉力器直立划船",
+    "chineseName": "绳索直立划船",
     "confidence": "curated"
   },
   {
     "exerciseId": "0247",
-    "chineseName": "拉力器腕弯举",
+    "chineseName": "绳索腕弯举",
     "confidence": "curated"
   },
   {
     "exerciseId": "0248",
-    "chineseName": "杠铃仰卧划船弧形",
+    "chineseName": "弧形杠铃仰卧划船",
     "confidence": "curated"
   },
   {
     "exerciseId": "0251",
-    "chineseName": "臂屈伸",
+    "chineseName": "胸部双杠臂屈伸",
     "confidence": "curated"
   },
   {
     "exerciseId": "0253",
-    "chineseName": "中立握窄距反手引体向上",
+    "chineseName": "对握窄距引体向上",
     "confidence": "curated"
   },
   {
     "exerciseId": "0257",
-    "chineseName": "膝部拉伸绕环",
+    "chineseName": "膝关节绕环拉伸",
     "confidence": "curated"
   },
   {
     "exerciseId": "0258",
-    "chineseName": "俯卧撑时钟",
+    "chineseName": "时钟俯卧撑",
     "confidence": "curated"
   },
   {
     "exerciseId": "0259",
-    "chineseName": "窄握俯卧撑",
+    "chineseName": "窄距俯卧撑",
     "confidence": "curated"
   },
   {
@@ -1641,7 +1641,7 @@
   },
   {
     "exerciseId": "0284",
-    "chineseName": "驴式提踵",
+    "chineseName": "骑驴提踵",
     "confidence": "curated"
   },
   {
@@ -1656,12 +1656,12 @@
   },
   {
     "exerciseId": "0287",
-    "chineseName": "哑铃阿诺德推举",
+    "chineseName": "哑铃阿诺德推举 V2",
     "confidence": "curated"
   },
   {
     "exerciseId": "0288",
-    "chineseName": "哑铃直臂上拉",
+    "chineseName": "哑铃绕环直臂上拉",
     "confidence": "curated"
   },
   {
@@ -1766,7 +1766,7 @@
   },
   {
     "exerciseId": "0296",
-    "chineseName": "哑铃窄握推举",
+    "chineseName": "哑铃窄距卧推",
     "confidence": "curated"
   },
   {
@@ -1776,7 +1776,7 @@
   },
   {
     "exerciseId": "0298",
-    "chineseName": "哑铃交叉锤式弯举",
+    "chineseName": "哑铃胸前交叉锤式弯举",
     "confidence": "curated"
   },
   {
@@ -1806,7 +1806,7 @@
   },
   {
     "exerciseId": "0304",
-    "chineseName": "哑铃下斜耸肩",
+    "chineseName": "哑铃下斜耸肩 V2",
     "confidence": "curated"
   },
   {
@@ -1831,7 +1831,7 @@
   },
   {
     "exerciseId": "0309",
-    "chineseName": "哑铃前平举",
+    "chineseName": "哑铃前平举 V2",
     "confidence": "curated"
   },
   {
@@ -1846,7 +1846,7 @@
   },
   {
     "exerciseId": "0312",
-    "chineseName": "哑铃锤式弯举",
+    "chineseName": "哑铃锤式弯举 V2",
     "confidence": "curated"
   },
   {
@@ -1866,12 +1866,12 @@
   },
   {
     "exerciseId": "0316",
-    "chineseName": "哑铃上斜卧推",
+    "chineseName": "哑铃上斜扩胸飞鸟",
     "confidence": "curated"
   },
   {
     "exerciseId": "0317",
-    "chineseName": "哑铃上斜弯举",
+    "chineseName": "哑铃上斜弯举 V2",
     "confidence": "curated"
   },
   {
@@ -1911,7 +1911,7 @@
   },
   {
     "exerciseId": "0325",
-    "chineseName": "哑铃上斜抬举",
+    "chineseName": "哑铃上斜平举",
     "confidence": "curated"
   },
   {
@@ -1921,12 +1921,12 @@
   },
   {
     "exerciseId": "0327",
-    "chineseName": "哑铃上斜划船",
+    "chineseName": "哑铃上斜俯身划船",
     "confidence": "curated"
   },
   {
     "exerciseId": "0328",
-    "chineseName": "哑铃上斜肩胛前伸上抬",
+    "chineseName": "哑铃上斜肩胛前伸上推",
     "confidence": "curated"
   },
   {
@@ -1946,7 +1946,7 @@
   },
   {
     "exerciseId": "0332",
-    "chineseName": "哑铃铁十字",
+    "chineseName": "哑铃铁十字平举",
     "confidence": "curated"
   },
   {
@@ -2032,7 +2032,7 @@
   },
   {
     "exerciseId": "0335",
-    "chineseName": "哑铃侧前平举",
+    "chineseName": "哑铃侧平举转前平举",
     "confidence": "curated"
   },
   {
@@ -2042,17 +2042,17 @@
   },
   {
     "exerciseId": "0337",
-    "chineseName": "哑铃仰卧臂屈伸面",
+    "chineseName": "哑铃仰卧面部臂屈伸",
     "confidence": "curated"
   },
   {
     "exerciseId": "0338",
-    "chineseName": "哑铃仰卧推举",
+    "chineseName": "哑铃仰卧手肘推举",
     "confidence": "curated"
   },
   {
     "exerciseId": "0339",
-    "chineseName": "哑铃仰卧腘绳肌",
+    "chineseName": "哑铃仰卧腿弯举",
     "confidence": "curated"
   },
   {
@@ -2062,12 +2062,12 @@
   },
   {
     "exerciseId": "0341",
-    "chineseName": "哑铃仰卧单臂后束三角肌",
+    "chineseName": "哑铃仰卧单臂后束平举",
     "confidence": "curated"
   },
   {
     "exerciseId": "0342",
-    "chineseName": "哑铃仰卧单臂推举",
+    "chineseName": "哑铃仰卧单臂推举 V2",
     "confidence": "curated"
   },
   {
@@ -2177,12 +2177,12 @@
   },
   {
     "exerciseId": "0365",
-    "chineseName": "哑铃凳上腕弯举中立",
+    "chineseName": "哑铃凳上中立握腕弯举",
     "confidence": "curated"
   },
   {
     "exerciseId": "0366",
-    "chineseName": "哑铃凳上单臂腕弯举中立",
+    "chineseName": "哑铃凳上单臂中立握腕弯举",
     "confidence": "curated"
   },
   {
@@ -2207,7 +2207,7 @@
   },
   {
     "exerciseId": "0371",
-    "chineseName": "哑铃深蹲增强式",
+    "chineseName": "哑铃增强式深蹲",
     "confidence": "curated"
   },
   {
@@ -2217,7 +2217,7 @@
   },
   {
     "exerciseId": "0373",
-    "chineseName": "哑铃臂屈伸正握",
+    "chineseName": "哑铃正握臂屈伸",
     "confidence": "curated"
   },
   {
@@ -2232,7 +2232,7 @@
   },
   {
     "exerciseId": "0376",
-    "chineseName": "哑铃抬举",
+    "chineseName": "哑铃平举",
     "confidence": "curated"
   },
   {
@@ -2247,7 +2247,7 @@
   },
   {
     "exerciseId": "0379",
-    "chineseName": "哑铃后束侧平举支撑",
+    "chineseName": "哑铃后束侧平举（头部支撑）",
     "confidence": "curated"
   },
   {
@@ -2297,12 +2297,12 @@
   },
   {
     "exerciseId": "0389",
-    "chineseName": "哑铃坐姿臂屈伸",
+    "chineseName": "哑铃坐姿凳上臂屈伸",
     "confidence": "curated"
   },
   {
     "exerciseId": "0390",
-    "chineseName": "哑铃坐姿健身球弯举",
+    "chineseName": "哑铃健身球坐姿弯举",
     "confidence": "curated"
   },
   {
@@ -2337,7 +2337,7 @@
   },
   {
     "exerciseId": "0397",
-    "chineseName": "哑铃坐姿腕弯举中立",
+    "chineseName": "哑铃坐姿中立握腕弯举",
     "confidence": "curated"
   },
   {
@@ -2372,12 +2372,12 @@
   },
   {
     "exerciseId": "0404",
-    "chineseName": "哑铃坐姿中立握肩推举",
+    "chineseName": "哑铃坐姿对握肩推举",
     "confidence": "curated"
   },
   {
     "exerciseId": "0405",
-    "chineseName": "哑铃坐姿推举",
+    "chineseName": "哑铃坐姿肩推举",
     "aliases": [
       "哑铃肩推",
       "坐姿肩上推举"
@@ -2493,12 +2493,12 @@
   },
   {
     "exerciseId": "0414",
-    "chineseName": "哑铃站姿交替推举",
+    "chineseName": "哑铃站姿交替过顶推举",
     "confidence": "curated"
   },
   {
     "exerciseId": "0415",
-    "chineseName": "哑铃站姿交替抬举",
+    "chineseName": "哑铃站姿交替平举",
     "confidence": "curated"
   },
   {
@@ -2518,7 +2518,7 @@
   },
   {
     "exerciseId": "0419",
-    "chineseName": "哑铃站姿前平举上方",
+    "chineseName": "哑铃站姿前平举过顶",
     "confidence": "curated"
   },
   {
@@ -2553,7 +2553,7 @@
   },
   {
     "exerciseId": "0426",
-    "chineseName": "哑铃站姿推举",
+    "chineseName": "哑铃站姿过顶推举",
     "confidence": "curated"
   },
   {
@@ -2578,7 +2578,7 @@
   },
   {
     "exerciseId": "0431",
-    "chineseName": "哑铃上步",
+    "chineseName": "哑铃上台阶",
     "confidence": "curated"
   },
   {
@@ -2598,7 +2598,7 @@
   },
   {
     "exerciseId": "0436",
-    "chineseName": "哑铃泰特推举",
+    "chineseName": "哑铃泰特卧推",
     "confidence": "curated"
   },
   {
@@ -2608,7 +2608,7 @@
   },
   {
     "exerciseId": "0438",
-    "chineseName": "哑铃W 字推举",
+    "chineseName": "哑铃 W 字推举",
     "confidence": "curated"
   },
   {
@@ -2618,57 +2618,57 @@
   },
   {
     "exerciseId": "0443",
-    "chineseName": "肘触膝",
+    "chineseName": "肘触膝卷腹",
     "confidence": "curated"
   },
   {
     "exerciseId": "0445",
-    "chineseName": "曲杆推举抗重力",
+    "chineseName": "EZ杠反重力推举",
     "confidence": "curated"
   },
   {
     "exerciseId": "0446",
-    "chineseName": "曲杆窄握弯举",
+    "chineseName": "EZ杠窄握弯举",
     "confidence": "curated"
   },
   {
     "exerciseId": "0447",
-    "chineseName": "曲杆弯举",
+    "chineseName": "EZ杠弯举",
     "confidence": "curated"
   },
   {
     "exerciseId": "0448",
-    "chineseName": "曲杆下斜窄握推举面",
+    "chineseName": "EZ杠下斜窄握面部推举",
     "confidence": "curated"
   },
   {
     "exerciseId": "0449",
-    "chineseName": "曲杆上斜臂屈伸",
+    "chineseName": "EZ杠上斜臂屈伸",
     "confidence": "curated"
   },
   {
     "exerciseId": "0450",
-    "chineseName": "曲杆JM 卧推",
+    "chineseName": "EZ杠 JM 卧推",
     "confidence": "curated"
   },
   {
     "exerciseId": "0451",
-    "chineseName": "曲杆反握弯举",
+    "chineseName": "EZ杠反握弯举",
     "confidence": "curated"
   },
   {
     "exerciseId": "0452",
-    "chineseName": "曲杆反握牧师凳弯举",
+    "chineseName": "EZ杠反握牧师椅弯举",
     "confidence": "curated"
   },
   {
     "exerciseId": "0453",
-    "chineseName": "曲杆坐姿臂屈伸",
+    "chineseName": "EZ杠坐姿肱三头肌屈伸",
     "confidence": "curated"
   },
   {
     "exerciseId": "0454",
-    "chineseName": "曲杆蜘蛛式弯举",
+    "chineseName": "EZ杠蜘蛛弯举",
     "confidence": "curated"
   },
   {
@@ -2678,27 +2678,27 @@
   },
   {
     "exerciseId": "0456",
-    "chineseName": "屈膝屈腿卷腹式仰卧起坐",
+    "chineseName": "屈膝仰卧起坐",
     "confidence": "curated"
   },
   {
     "exerciseId": "0457",
-    "chineseName": "直臂屈腿卷腹式仰卧起坐",
+    "chineseName": "仰卧直臂起坐",
     "confidence": "curated"
   },
   {
     "exerciseId": "0458",
-    "chineseName": "杠铃地面飞鸟",
+    "chineseName": "杠铃地板飞鸟",
     "confidence": "curated"
   },
   {
     "exerciseId": "0459",
-    "chineseName": "打腿",
+    "chineseName": "仰卧交替抬腿",
     "confidence": "curated"
   },
   {
     "exerciseId": "0464",
-    "chineseName": "转体平板支撑",
+    "chineseName": "平板支撑转体",
     "aliases": [
       "平板转体",
       "动态平板支撑"
@@ -2776,12 +2776,12 @@
   },
   {
     "exerciseId": "0467",
-    "chineseName": "大猩猩引体",
+    "chineseName": "大猩猩引体向上",
     "confidence": "curated"
   },
   {
     "exerciseId": "0469",
-    "chineseName": "卷腹腹股沟",
+    "chineseName": "腹股沟卷腹",
     "confidence": "curated"
   },
   {
@@ -2791,37 +2791,37 @@
   },
   {
     "exerciseId": "0472",
-    "chineseName": "悬垂举腿",
+    "chineseName": "悬垂抬腿",
     "confidence": "curated"
   },
   {
     "exerciseId": "0473",
-    "chineseName": "悬垂折刀",
+    "chineseName": "悬垂折叠",
     "confidence": "curated"
   },
   {
     "exerciseId": "0474",
-    "chineseName": "悬垂直腿提髋",
+    "chineseName": "悬垂直腿抬臀",
     "confidence": "curated"
   },
   {
     "exerciseId": "0475",
-    "chineseName": "悬垂直腿举腿",
+    "chineseName": "悬垂直腿抬腿",
     "confidence": "curated"
   },
   {
     "exerciseId": "0476",
-    "chineseName": "悬垂转体直腿提髋",
+    "chineseName": "悬垂直腿转体抬腿",
     "confidence": "curated"
   },
   {
     "exerciseId": "0484",
-    "chineseName": "屈膝髋抬",
+    "chineseName": "屈膝臀桥",
     "confidence": "curated"
   },
   {
     "exerciseId": "0488",
-    "chineseName": "凳上山羊挺身",
+    "chineseName": "长凳山羊挺身",
     "confidence": "curated"
   },
   {
@@ -2831,17 +2831,17 @@
   },
   {
     "exerciseId": "0490",
-    "chineseName": "上斜窄握俯卧撑",
+    "chineseName": "上斜窄距俯卧撑",
     "confidence": "curated"
   },
   {
     "exerciseId": "0491",
-    "chineseName": "直腿上斜举腿提髋",
+    "chineseName": "上斜直腿抬臀",
     "confidence": "curated"
   },
   {
     "exerciseId": "0492",
-    "chineseName": "上斜俯卧撑深度跳",
+    "chineseName": "上斜爆发俯卧撑",
     "confidence": "curated"
   },
   {
@@ -2861,17 +2861,17 @@
   },
   {
     "exerciseId": "0496",
-    "chineseName": "反向腿弯举支撑",
+    "chineseName": "反向腿弯举（长凳支撑）",
     "confidence": "curated"
   },
   {
     "exerciseId": "0497",
-    "chineseName": "反向划船",
+    "chineseName": "反向划船 v.2",
     "confidence": "curated"
   },
   {
     "exerciseId": "0498",
-    "chineseName": "助力带反向划船",
+    "chineseName": "吊带反向划船",
     "confidence": "curated"
   },
   {
@@ -2881,7 +2881,7 @@
   },
   {
     "exerciseId": "0500",
-    "chineseName": "等长雨刷",
+    "chineseName": "等长雨刷器",
     "confidence": "curated"
   },
   {
@@ -2891,37 +2891,37 @@
   },
   {
     "exerciseId": "0507",
-    "chineseName": "折刀仰卧起坐",
+    "chineseName": "V字两头起",
     "confidence": "curated"
   },
   {
     "exerciseId": "0508",
-    "chineseName": "仰卧起坐Janda",
+    "chineseName": "Janda 仰卧起坐",
     "confidence": "curated"
   },
   {
     "exerciseId": "0513",
-    "chineseName": "跳深蹲",
+    "chineseName": "深蹲跳 v.2",
     "confidence": "curated"
   },
   {
     "exerciseId": "0514",
-    "chineseName": "跳深蹲",
+    "chineseName": "深蹲跳",
     "confidence": "curated"
   },
   {
     "exerciseId": "0517",
-    "chineseName": "壶铃风车高级",
+    "chineseName": "壶铃高级风车",
     "confidence": "curated"
   },
   {
     "exerciseId": "0518",
-    "chineseName": "壶铃交替高翻悬垂",
+    "chineseName": "壶铃交替悬垂高翻",
     "confidence": "curated"
   },
   {
     "exerciseId": "0519",
-    "chineseName": "壶铃地面交替推举",
+    "chineseName": "壶铃地板交替推举",
     "confidence": "curated"
   },
   {
@@ -2931,7 +2931,7 @@
   },
   {
     "exerciseId": "0521",
-    "chineseName": "壶铃交替叛徒划船",
+    "chineseName": "壶铃交替支撑划船",
     "confidence": "curated"
   },
   {
@@ -2946,47 +2946,47 @@
   },
   {
     "exerciseId": "0524",
-    "chineseName": "壶铃屈身推举",
+    "chineseName": "壶铃侧弯推举",
     "confidence": "curated"
   },
   {
     "exerciseId": "0525",
-    "chineseName": "壶铃倒置式高翻悬垂姿势",
+    "chineseName": "壶铃倒立悬垂高翻",
     "confidence": "curated"
   },
   {
     "exerciseId": "0526",
-    "chineseName": "壶铃交替双臂高翻悬垂",
+    "chineseName": "壶铃双臂交替悬垂高翻",
     "confidence": "curated"
   },
   {
     "exerciseId": "0527",
-    "chineseName": "壶铃双臂挺举",
+    "chineseName": "双壶铃挺举",
     "confidence": "curated"
   },
   {
     "exerciseId": "0528",
-    "chineseName": "壶铃双臂借力推举",
+    "chineseName": "双壶铃借力推举",
     "confidence": "curated"
   },
   {
     "exerciseId": "0529",
-    "chineseName": "壶铃双臂抓举",
+    "chineseName": "双壶铃抓举",
     "confidence": "curated"
   },
   {
     "exerciseId": "0530",
-    "chineseName": "壶铃双臂风车",
+    "chineseName": "双壶铃风车",
     "confidence": "curated"
   },
   {
     "exerciseId": "0531",
-    "chineseName": "壶铃延长幅度地面单臂推举",
+    "chineseName": "壶铃超行程单臂地板推举",
     "confidence": "curated"
   },
   {
     "exerciseId": "0532",
-    "chineseName": "壶铃八字环绕",
+    "chineseName": "壶铃8字环绕",
     "confidence": "curated"
   },
   {
@@ -3001,12 +3001,12 @@
   },
   {
     "exerciseId": "0535",
-    "chineseName": "壶铃高翻悬垂",
+    "chineseName": "壶铃悬垂高翻",
     "confidence": "curated"
   },
   {
     "exerciseId": "0536",
-    "chineseName": "壶铃弓步穿越",
+    "chineseName": "壶铃弓步绕腿",
     "confidence": "curated"
   },
   {
@@ -3021,7 +3021,7 @@
   },
   {
     "exerciseId": "0539",
-    "chineseName": "壶铃单臂侧向实力推",
+    "chineseName": "壶铃单臂侧向推举",
     "confidence": "curated"
   },
   {
@@ -3041,7 +3041,7 @@
   },
   {
     "exerciseId": "0543",
-    "chineseName": "壶铃单臂推举",
+    "chineseName": "壶铃海盗式推举",
     "confidence": "curated"
   },
   {
@@ -3051,7 +3051,7 @@
   },
   {
     "exerciseId": "0545",
-    "chineseName": "壶铃俯卧撑增强式",
+    "chineseName": "壶铃爆发式俯卧撑",
     "confidence": "curated"
   },
   {
@@ -3066,22 +3066,22 @@
   },
   {
     "exerciseId": "0548",
-    "chineseName": "壶铃高位拉相扑",
+    "chineseName": "壶铃相扑高拉",
     "confidence": "curated"
   },
   {
     "exerciseId": "0549",
-    "chineseName": "壶铃摆动",
+    "chineseName": "壶铃摇摆",
     "confidence": "curated"
   },
   {
     "exerciseId": "0550",
-    "chineseName": "壶铃火箭推",
+    "chineseName": "壶铃深蹲推举",
     "confidence": "curated"
   },
   {
     "exerciseId": "0551",
-    "chineseName": "壶铃土耳其起立深蹲式",
+    "chineseName": "壶铃土耳其起立（深蹲式）",
     "confidence": "curated"
   },
   {
@@ -3091,7 +3091,7 @@
   },
   {
     "exerciseId": "0553",
-    "chineseName": "壶铃双臂实力推",
+    "chineseName": "壶铃双臂推举",
     "confidence": "curated"
   },
   {
@@ -3101,77 +3101,77 @@
   },
   {
     "exerciseId": "0555",
-    "chineseName": "踢出式",
+    "chineseName": "坐姿踢腿",
     "confidence": "curated"
   },
   {
     "exerciseId": "0558",
-    "chineseName": "摆浪双力臂",
+    "chineseName": "借力双力臂",
     "confidence": "curated"
   },
   {
     "exerciseId": "0562",
-    "chineseName": "杠铃地雷杆 180 度旋转",
+    "chineseName": "地雷管180度转体",
     "confidence": "curated"
   },
   {
     "exerciseId": "0570",
-    "chineseName": "凳面收腿卷腹",
+    "chineseName": "长凳仰卧收腹",
     "confidence": "curated"
   },
   {
     "exerciseId": "0571",
-    "chineseName": "固定器械坐姿窄距交替划船",
+    "chineseName": "器械坐姿窄握交替划船",
     "confidence": "curated"
   },
   {
     "exerciseId": "0572",
-    "chineseName": "固定器械反手引体向上",
+    "chineseName": "器械辅助引体向上",
     "confidence": "curated"
   },
   {
     "exerciseId": "0573",
-    "chineseName": "固定器械背伸展",
+    "chineseName": "器械山羊挺身",
     "confidence": "curated"
   },
   {
     "exerciseId": "0574",
-    "chineseName": "杠铃俯身划船",
+    "chineseName": "T杠俯身划船",
     "confidence": "curated"
   },
   {
     "exerciseId": "0575",
-    "chineseName": "固定器械弯举",
+    "chineseName": "器械二头肌弯举",
     "confidence": "curated"
   },
   {
     "exerciseId": "0576",
-    "chineseName": "固定器械推胸",
+    "chineseName": "器械坐姿推胸",
     "confidence": "curated"
   },
   {
     "exerciseId": "0577",
-    "chineseName": "固定器械推胸",
+    "chineseName": "器械坐姿推胸",
     "confidence": "curated"
   },
   {
     "exerciseId": "0578",
-    "chineseName": "固定器械硬拉",
+    "chineseName": "器械硬拉",
     "confidence": "curated"
   },
   {
     "exerciseId": "0579",
-    "chineseName": "固定器械前下拉",
+    "chineseName": "器械颈前下拉",
     "confidence": "curated"
   },
   {
     "exerciseId": "0580",
-    "chineseName": "固定器械无柄耸肩",
+    "chineseName": "器械无握耸肩",
     "confidence": "curated"
   },
   {
     "exerciseId": "0581",
-    "chineseName": "固定器械高位划船",
+    "chineseName": "器械高位划船",
     "confidence": "curated"
   },
   {
@@ -3191,7 +3191,7 @@
   },
   {
     "exerciseId": "0585",
-    "chineseName": "器械腿屈伸",
+    "chineseName": "固定器械腿屈伸",
     "aliases": [
       "腿屈伸",
       "股四头肌伸展"
@@ -3268,7 +3268,7 @@
   },
   {
     "exerciseId": "0586",
-    "chineseName": "器械俯卧腿弯举",
+    "chineseName": "固定器械俯卧腿弯举",
     "aliases": [
       "俯卧腿弯举",
       "腿弯举"
@@ -3346,7 +3346,7 @@
   },
   {
     "exerciseId": "0589",
-    "chineseName": "杠铃俯身单臂划船",
+    "chineseName": "杠铃单臂俯身划船",
     "confidence": "curated"
   },
   {
@@ -3361,7 +3361,7 @@
   },
   {
     "exerciseId": "0592",
-    "chineseName": "固定器械牧师凳弯举",
+    "chineseName": "固定器械牧师椅弯举",
     "confidence": "curated"
   },
   {
@@ -3376,7 +3376,7 @@
   },
   {
     "exerciseId": "0595",
-    "chineseName": "固定器械坐姿胸垫卷腹",
+    "chineseName": "固定器械坐姿卷腹（胸垫）",
     "confidence": "curated"
   },
   {
@@ -3406,7 +3406,7 @@
   },
   {
     "exerciseId": "0601",
-    "chineseName": "固定器械坐姿中立握反向飞鸟",
+    "chineseName": "固定器械坐姿对握反向飞鸟",
     "confidence": "curated"
   },
   {
@@ -3431,7 +3431,7 @@
   },
   {
     "exerciseId": "0606",
-    "chineseName": "固定器械T 杆划船",
+    "chineseName": "固定器械T杆划船",
     "confidence": "curated"
   },
   {
@@ -3446,22 +3446,22 @@
   },
   {
     "exerciseId": "0613",
-    "chineseName": "仰卧侧股四头肌拉伸",
+    "chineseName": "侧卧股四头肌拉伸",
     "confidence": "curated"
   },
   {
     "exerciseId": "0620",
-    "chineseName": "仰卧举腿平",
+    "chineseName": "平板仰卧举腿",
     "confidence": "curated"
   },
   {
     "exerciseId": "0624",
-    "chineseName": "靠墙靠墙静蹲",
+    "chineseName": "靠墙静蹲踏步",
     "confidence": "curated"
   },
   {
     "exerciseId": "0627",
-    "chineseName": "正反握反手引体向上",
+    "chineseName": "正反握引体向上",
     "confidence": "curated"
   },
   {
@@ -3486,22 +3486,22 @@
   },
   {
     "exerciseId": "0635",
-    "chineseName": "地面卷腹",
+    "chineseName": "地面侧卷腹",
     "confidence": "curated"
   },
   {
     "exerciseId": "0636",
-    "chineseName": "奥杆锤式弯举",
+    "chineseName": "奥林匹克杠铃锤式弯举",
     "confidence": "curated"
   },
   {
     "exerciseId": "0637",
-    "chineseName": "奥杆臂屈伸",
+    "chineseName": "奥林匹克杠铃臂屈伸",
     "confidence": "curated"
   },
   {
     "exerciseId": "0638",
-    "chineseName": "单臂反手引体向上",
+    "chineseName": "单臂引体向上",
     "confidence": "curated"
   },
   {
@@ -3516,37 +3516,37 @@
   },
   {
     "exerciseId": "0641",
-    "chineseName": "负重Otis 上卷",
+    "chineseName": "负重 Otis 上卷起坐",
     "confidence": "curated"
   },
   {
     "exerciseId": "0642",
-    "chineseName": "外侧俯卧撑踢",
+    "chineseName": "外侧踢腿俯卧撑",
     "confidence": "curated"
   },
   {
     "exerciseId": "0643",
-    "chineseName": "过顶三头肌拉伸",
+    "chineseName": "过顶肱三头肌拉伸",
     "confidence": "curated"
   },
   {
     "exerciseId": "0648",
-    "chineseName": "杠铃力量翻",
+    "chineseName": "力量翻",
     "confidence": "curated"
   },
   {
     "exerciseId": "0650",
-    "chineseName": "健身球拉",
+    "chineseName": "健身球屈腿收腹",
     "confidence": "curated"
   },
   {
     "exerciseId": "0651",
-    "chineseName": "中立握引体向上",
+    "chineseName": "对握引体向上",
     "confidence": "curated"
   },
   {
     "exerciseId": "0652",
-    "chineseName": "正握引体向上",
+    "chineseName": "引体向上",
     "aliases": [
       "引体向上",
       "正手引体"
@@ -3650,7 +3650,7 @@
   },
   {
     "exerciseId": "0658",
-    "chineseName": "靠墙俯卧撑",
+    "chineseName": "靠墙俯卧撑变式",
     "confidence": "curated"
   },
   {
@@ -3660,17 +3660,17 @@
   },
   {
     "exerciseId": "0660",
-    "chineseName": "哑铃窄握俯卧撑",
+    "chineseName": "哑铃窄距俯卧撑",
     "confidence": "curated"
   },
   {
     "exerciseId": "0661",
-    "chineseName": "内侧俯卧撑踢",
+    "chineseName": "内侧踢腿俯卧撑",
     "confidence": "curated"
   },
   {
     "exerciseId": "0662",
-    "chineseName": "标准俯卧撑",
+    "chineseName": "俯卧撑",
     "aliases": [
       "俯卧撑",
       "伏地挺身"
@@ -3766,22 +3766,22 @@
   },
   {
     "exerciseId": "0664",
-    "chineseName": "侧平板支撑推",
+    "chineseName": "俯卧撑转侧支撑",
     "confidence": "curated"
   },
   {
     "exerciseId": "0666",
-    "chineseName": "单臂俯卧撑抬举",
+    "chineseName": "抬起单臂俯卧撑",
     "confidence": "curated"
   },
   {
     "exerciseId": "0668",
-    "chineseName": "后仰下斜臀桥",
+    "chineseName": "下斜臀桥",
     "confidence": "curated"
   },
   {
     "exerciseId": "0669",
-    "chineseName": "后束拉伸",
+    "chineseName": "三角肌后束拉伸",
     "confidence": "curated"
   },
   {
@@ -3811,22 +3811,22 @@
   },
   {
     "exerciseId": "0677",
-    "chineseName": "臂屈伸吊环",
+    "chineseName": "吊环臂屈伸",
     "confidence": "curated"
   },
   {
     "exerciseId": "0678",
-    "chineseName": "下拉拉",
+    "chineseName": "洛奇式引体向上",
     "confidence": "curated"
   },
   {
     "exerciseId": "0680",
-    "chineseName": "训练绳爬绳",
+    "chineseName": "爬绳",
     "confidence": "curated"
   },
   {
     "exerciseId": "0684",
-    "chineseName": "跑步",
+    "chineseName": "跑步（器械）",
     "confidence": "curated"
   },
   {
@@ -3841,7 +3841,7 @@
   },
   {
     "exerciseId": "0688",
-    "chineseName": "引体向上肩胛",
+    "chineseName": "肩胛引体向上",
     "confidence": "curated"
   },
   {
@@ -3851,7 +3851,7 @@
   },
   {
     "exerciseId": "0690",
-    "chineseName": "坐姿下背拉伸",
+    "chineseName": "坐姿下背部拉伸",
     "confidence": "curated"
   },
   {
@@ -3861,32 +3861,32 @@
   },
   {
     "exerciseId": "0696",
-    "chineseName": "地面反向腿弯举自我",
+    "chineseName": "地面辅助反向腿弯举",
     "confidence": "curated"
   },
   {
     "exerciseId": "0697",
-    "chineseName": "反向腿弯举自我",
+    "chineseName": "辅助反向腿弯举",
     "confidence": "curated"
   },
   {
     "exerciseId": "0699",
-    "chineseName": "肩触俯卧撑",
+    "chineseName": "摸肩俯卧撑",
     "confidence": "curated"
   },
   {
     "exerciseId": "0705",
-    "chineseName": "侧桥",
+    "chineseName": "侧向支撑变式",
     "confidence": "curated"
   },
   {
     "exerciseId": "0709",
-    "chineseName": "双杠侧",
+    "chineseName": "双杠侧提髋",
     "confidence": "curated"
   },
   {
     "exerciseId": "0710",
-    "chineseName": "侧髋外展",
+    "chineseName": "侧卧髋外展",
     "confidence": "curated"
   },
   {
@@ -3896,17 +3896,17 @@
   },
   {
     "exerciseId": "0717",
-    "chineseName": "侧俯卧撑",
+    "chineseName": "侧卧俯卧撑",
     "confidence": "curated"
   },
   {
     "exerciseId": "0720",
-    "chineseName": "左右引体向上",
+    "chineseName": "左右移动引体向上",
     "confidence": "curated"
   },
   {
     "exerciseId": "0721",
-    "chineseName": "侧腕部拉伸",
+    "chineseName": "侧腕拉伸",
     "confidence": "curated"
   },
   {
@@ -3921,22 +3921,22 @@
   },
   {
     "exerciseId": "0730",
-    "chineseName": "单腿平台滑",
+    "chineseName": "平台单腿滑行",
     "confidence": "curated"
   },
   {
     "exerciseId": "0735",
-    "chineseName": "仰卧起坐",
+    "chineseName": "仰卧起坐 v.2",
     "confidence": "curated"
   },
   {
     "exerciseId": "0738",
-    "chineseName": "腿举机提踵45度",
+    "chineseName": "倒蹬机45度提踵",
     "confidence": "curated"
   },
   {
     "exerciseId": "0739",
-    "chineseName": "45 度器械腿举",
+    "chineseName": "倒蹬机45度腿举",
     "aliases": [
       "斜板腿举",
       "器械腿推"
@@ -4021,32 +4021,32 @@
   },
   {
     "exerciseId": "0740",
-    "chineseName": "腿举机推举45度宽",
+    "chineseName": "倒蹬机45度宽距腿举",
     "confidence": "curated"
   },
   {
     "exerciseId": "0741",
-    "chineseName": "腿举机窄距哈克深蹲",
+    "chineseName": "倒蹬机窄距哈克深蹲",
     "confidence": "curated"
   },
   {
     "exerciseId": "0742",
-    "chineseName": "腿举机向前斜向提踵",
+    "chineseName": "倒蹬机前倾提踵",
     "confidence": "curated"
   },
   {
     "exerciseId": "0743",
-    "chineseName": "腿举机哈克深蹲",
+    "chineseName": "哈克深蹲",
     "confidence": "curated"
   },
   {
     "exerciseId": "0744",
-    "chineseName": "腿举机仰卧深蹲",
+    "chineseName": "仰卧腿举机深蹲",
     "confidence": "curated"
   },
   {
     "exerciseId": "0746",
-    "chineseName": "史密斯机耸肩",
+    "chineseName": "史密斯机背后耸肩",
     "confidence": "curated"
   },
   {
@@ -4066,7 +4066,7 @@
   },
   {
     "exerciseId": "0750",
-    "chineseName": "史密斯机座椅深蹲",
+    "chineseName": "史密斯机箱式深蹲",
     "confidence": "curated"
   },
   {
@@ -4086,7 +4086,7 @@
   },
   {
     "exerciseId": "0754",
-    "chineseName": "史密斯机下斜反握推举",
+    "chineseName": "史密斯机反握下斜卧推",
     "confidence": "curated"
   },
   {
@@ -4096,7 +4096,7 @@
   },
   {
     "exerciseId": "0756",
-    "chineseName": "史密斯机髋抬",
+    "chineseName": "史密斯机臀桥",
     "confidence": "curated"
   },
   {
@@ -4106,12 +4106,12 @@
   },
   {
     "exerciseId": "0758",
-    "chineseName": "史密斯机上斜反握推举",
+    "chineseName": "史密斯机反握上斜卧推",
     "confidence": "curated"
   },
   {
     "exerciseId": "0759",
-    "chineseName": "史密斯机上斜抬举",
+    "chineseName": "史密斯机上斜肩胛前伸",
     "confidence": "curated"
   },
   {
@@ -4131,22 +4131,22 @@
   },
   {
     "exerciseId": "0763",
-    "chineseName": "史密斯机反向抬举小腿",
+    "chineseName": "史密斯机反向提踵",
     "confidence": "curated"
   },
   {
     "exerciseId": "0764",
-    "chineseName": "史密斯机反握推举",
+    "chineseName": "史密斯机反握卧推",
     "confidence": "curated"
   },
   {
     "exerciseId": "0765",
-    "chineseName": "史密斯机坐姿肩推举",
+    "chineseName": "史密斯机坐姿肩推",
     "confidence": "curated"
   },
   {
     "exerciseId": "0766",
-    "chineseName": "史密斯机肩推举",
+    "chineseName": "史密斯机肩推",
     "confidence": "curated"
   },
   {
@@ -4161,7 +4161,7 @@
   },
   {
     "exerciseId": "0769",
-    "chineseName": "史密斯机冲刺弓步",
+    "chineseName": "史密斯机冲刺起跑式弓步蹲",
     "confidence": "curated"
   },
   {
@@ -4171,12 +4171,12 @@
   },
   {
     "exerciseId": "0771",
-    "chineseName": "史密斯机站姿腕弯举",
+    "chineseName": "史密斯机站姿背后腕弯举",
     "confidence": "curated"
   },
   {
     "exerciseId": "0772",
-    "chineseName": "史密斯机颈后站姿实力推",
+    "chineseName": "史密斯机站姿颈后推举",
     "confidence": "curated"
   },
   {
@@ -4186,7 +4186,7 @@
   },
   {
     "exerciseId": "0774",
-    "chineseName": "史密斯机站姿实力推",
+    "chineseName": "史密斯机站姿推举",
     "confidence": "curated"
   },
   {
@@ -4196,27 +4196,27 @@
   },
   {
     "exerciseId": "0776",
-    "chineseName": "杠铃抓举拉",
+    "chineseName": "抓举高拉",
     "confidence": "curated"
   },
   {
     "exerciseId": "0777",
-    "chineseName": "哑铃施法者",
+    "chineseName": "哑铃转体侧挥 (Spell Caster)",
     "confidence": "curated"
   },
   {
     "exerciseId": "0778",
-    "chineseName": "蜘蛛爬俯卧撑",
+    "chineseName": "蜘蛛人爬行俯卧撑",
     "confidence": "curated"
   },
   {
     "exerciseId": "0786",
-    "chineseName": "杠铃深蹲挺",
+    "chineseName": "深蹲挺",
     "confidence": "curated"
   },
   {
     "exerciseId": "0788",
-    "chineseName": "杠铃颈后站姿推举",
+    "chineseName": "站姿颈后推举",
     "confidence": "curated"
   },
   {
@@ -4226,17 +4226,17 @@
   },
   {
     "exerciseId": "0795",
-    "chineseName": "站姿单腿腿弯举",
+    "chineseName": "站姿单腿弯举",
     "confidence": "curated"
   },
   {
     "exerciseId": "0796",
-    "chineseName": "健腹轮站姿",
+    "chineseName": "站姿健腹轮推出",
     "confidence": "curated"
   },
   {
     "exerciseId": "0798",
-    "chineseName": "固定器械单车固定行走",
+    "chineseName": "动感单车踩踏",
     "confidence": "curated"
   },
   {
@@ -4246,67 +4246,67 @@
   },
   {
     "exerciseId": "0805",
-    "chineseName": "悬吊腹肌前倒",
+    "chineseName": "悬挂腹部推出",
     "confidence": "curated"
   },
   {
     "exerciseId": "0806",
-    "chineseName": "悬吊俯卧撑",
+    "chineseName": "悬挂俯卧撑",
     "confidence": "curated"
   },
   {
     "exerciseId": "0807",
-    "chineseName": "悬吊反向卷腹",
+    "chineseName": "悬垂反向卷腹",
     "confidence": "curated"
   },
   {
     "exerciseId": "0808",
-    "chineseName": "悬吊划船",
+    "chineseName": "悬挂划船",
     "confidence": "curated"
   },
   {
     "exerciseId": "0809",
-    "chineseName": "悬吊分腿蹲",
+    "chineseName": "悬挂分腿蹲",
     "confidence": "curated"
   },
   {
     "exerciseId": "0811",
-    "chineseName": "六角杠硬拉",
+    "chineseName": "六角杠铃硬拉",
     "confidence": "curated"
   },
   {
     "exerciseId": "0812",
-    "chineseName": "臂屈伸",
+    "chineseName": "凳上臂屈伸 (脚抬高)",
     "confidence": "curated"
   },
   {
     "exerciseId": "0813",
-    "chineseName": "凳间臂屈伸",
+    "chineseName": "双凳臂屈伸",
     "confidence": "curated"
   },
   {
     "exerciseId": "0814",
-    "chineseName": "臂屈伸",
+    "chineseName": "凳上臂屈伸",
     "confidence": "curated"
   },
   {
     "exerciseId": "0815",
-    "chineseName": "地面臂屈伸",
+    "chineseName": "地板臂屈伸",
     "confidence": "curated"
   },
   {
     "exerciseId": "0816",
-    "chineseName": "三头推压",
+    "chineseName": "站姿肱三头肌伸展",
     "confidence": "curated"
   },
   {
     "exerciseId": "0817",
-    "chineseName": "三头肌拉伸",
+    "chineseName": "肱三头肌拉伸",
     "confidence": "curated"
   },
   {
     "exerciseId": "0818",
-    "chineseName": "拉力器中立握双柄高位下拉",
+    "chineseName": "双把手对握高位下拉",
     "confidence": "curated"
   },
   {
@@ -4316,7 +4316,7 @@
   },
   {
     "exerciseId": "0830",
-    "chineseName": "负重臂屈伸",
+    "chineseName": "负重凳上臂屈伸",
     "confidence": "curated"
   },
   {
@@ -4326,7 +4326,7 @@
   },
   {
     "exerciseId": "0833",
-    "chineseName": "负重驴式提踵",
+    "chineseName": "负重骑驴提踵",
     "confidence": "curated"
   },
   {
@@ -4336,12 +4336,12 @@
   },
   {
     "exerciseId": "0835",
-    "chineseName": "负重健身球山羊挺身",
+    "chineseName": "瑜伽球负重山羊挺身",
     "confidence": "curated"
   },
   {
     "exerciseId": "0840",
-    "chineseName": "负重过顶健身球卷腹",
+    "chineseName": "瑜伽球负重过头卷腹",
     "confidence": "curated"
   },
   {
@@ -4356,7 +4356,7 @@
   },
   {
     "exerciseId": "0845",
-    "chineseName": "负重俄罗斯转体",
+    "chineseName": "负重俄罗斯转体 (双腿抬起)",
     "confidence": "curated"
   },
   {
@@ -4366,22 +4366,22 @@
   },
   {
     "exerciseId": "0847",
-    "chineseName": "药球坐姿健身球弯举",
+    "chineseName": "瑜伽球药球坐姿弯举",
     "confidence": "curated"
   },
   {
     "exerciseId": "0849",
-    "chineseName": "负重坐姿健身球转体",
+    "chineseName": "瑜伽球负重坐姿转体",
     "confidence": "curated"
   },
   {
     "exerciseId": "0850",
-    "chineseName": "负重健身球体侧屈",
+    "chineseName": "瑜伽球负重体侧屈",
     "confidence": "curated"
   },
   {
     "exerciseId": "0851",
-    "chineseName": "负重Sissy 深蹲",
+    "chineseName": "负重 Sissy 深蹲",
     "confidence": "curated"
   },
   {
@@ -4396,17 +4396,17 @@
   },
   {
     "exerciseId": "0854",
-    "chineseName": "负重站姿夹胸",
+    "chineseName": "负重站姿握力挤压",
     "confidence": "curated"
   },
   {
     "exerciseId": "0856",
-    "chineseName": "负重斯文德推举",
+    "chineseName": "负重斯文推胸 (Svend Press)",
     "confidence": "curated"
   },
   {
     "exerciseId": "0857",
-    "chineseName": "健腹轮",
+    "chineseName": "健腹轮推出",
     "confidence": "curated"
   },
   {
@@ -4416,62 +4416,62 @@
   },
   {
     "exerciseId": "0859",
-    "chineseName": "负重",
+    "chineseName": "腕力滚轴卷腕",
     "confidence": "curated"
   },
   {
     "exerciseId": "0860",
-    "chineseName": "拉力器三头后踢",
+    "chineseName": "绳索俯身臂屈伸",
     "confidence": "curated"
   },
   {
     "exerciseId": "0861",
-    "chineseName": "拉力器坐姿划船",
+    "chineseName": "绳索坐姿划船",
     "confidence": "curated"
   },
   {
     "exerciseId": "0862",
-    "chineseName": "拉力器转体",
+    "chineseName": "绳索上下转体",
     "confidence": "curated"
   },
   {
     "exerciseId": "0863",
-    "chineseName": "哑铃仰卧旋转外",
+    "chineseName": "哑铃仰卧肩外旋",
     "confidence": "curated"
   },
   {
     "exerciseId": "0864",
-    "chineseName": "哑铃肩外旋直立",
+    "chineseName": "哑铃直立肩外旋",
     "confidence": "curated"
   },
   {
     "exerciseId": "0865",
-    "chineseName": "仰卧举腿提髋",
+    "chineseName": "仰卧举腿抬臀",
     "confidence": "curated"
   },
   {
     "exerciseId": "0866",
-    "chineseName": "负重悬垂举腿提髋",
+    "chineseName": "负重悬垂举腿",
     "confidence": "curated"
   },
   {
     "exerciseId": "0868",
-    "chineseName": "拉力器弯举",
+    "chineseName": "绳索弯举",
     "confidence": "curated"
   },
   {
     "exerciseId": "0869",
-    "chineseName": "固定器械肩推举",
+    "chineseName": "固定器械肩推举变式",
     "confidence": "curated"
   },
   {
     "exerciseId": "0870",
-    "chineseName": "抬臀",
+    "chineseName": "屈体抬臀",
     "confidence": "curated"
   },
   {
     "exerciseId": "0871",
-    "chineseName": "团身卷腹",
+    "chineseName": "屈膝卷腹",
     "confidence": "curated"
   },
   {
@@ -4481,12 +4481,12 @@
   },
   {
     "exerciseId": "0873",
-    "chineseName": "拉力器反向卷腹",
+    "chineseName": "绳索反向卷腹",
     "confidence": "curated"
   },
   {
     "exerciseId": "0874",
-    "chineseName": "拉力器站姿绳索卷腹",
+    "chineseName": "绳索站姿绳索卷腹",
     "confidence": "curated"
   },
   {
@@ -4496,17 +4496,17 @@
   },
   {
     "exerciseId": "0969",
-    "chineseName": "弹力带交替V 字起坐",
+    "chineseName": "弹力带交替V字起坐",
     "confidence": "curated"
   },
   {
     "exerciseId": "0970",
-    "chineseName": "弹力带引体向上",
+    "chineseName": "弹力带辅助引体向上",
     "confidence": "curated"
   },
   {
     "exerciseId": "0971",
-    "chineseName": "弹力带健腹轮",
+    "chineseName": "弹力带辅助健腹轮",
     "confidence": "curated"
   },
   {
@@ -4516,12 +4516,12 @@
   },
   {
     "exerciseId": "0974",
-    "chineseName": "弹力带窄握下拉",
+    "chineseName": "弹力带窄握高位下拉",
     "confidence": "curated"
   },
   {
     "exerciseId": "0975",
-    "chineseName": "弹力带窄握俯卧撑",
+    "chineseName": "弹力带窄距俯卧撑",
     "confidence": "curated"
   },
   {
@@ -4556,7 +4556,7 @@
   },
   {
     "exerciseId": "0983",
-    "chineseName": "弹力带跪姿单臂下拉",
+    "chineseName": "弹力带跪姿单臂高位下拉",
     "confidence": "curated"
   },
   {
@@ -4571,12 +4571,12 @@
   },
   {
     "exerciseId": "0986",
-    "chineseName": "弹力带过顶单臂弯举",
+    "chineseName": "弹力带单臂过顶弯举",
     "confidence": "curated"
   },
   {
     "exerciseId": "0987",
-    "chineseName": "弹力带单腿单臂分腿蹲",
+    "chineseName": "弹力带单臂单腿分腿蹲",
     "confidence": "curated"
   },
   {
@@ -4601,7 +4601,7 @@
   },
   {
     "exerciseId": "0992",
-    "chineseName": "弹力带仰卧起坐推",
+    "chineseName": "弹力带推举仰卧起坐",
     "confidence": "curated"
   },
   {
@@ -4621,12 +4621,12 @@
   },
   {
     "exerciseId": "0997",
-    "chineseName": "弹力带肩推举",
+    "chineseName": "弹力带肩上推举",
     "confidence": "curated"
   },
   {
     "exerciseId": "0998",
-    "chineseName": "弹力带侧臂屈伸",
+    "chineseName": "弹力带体侧臂屈伸",
     "confidence": "curated"
   },
   {
@@ -4646,7 +4646,7 @@
   },
   {
     "exerciseId": "1002",
-    "chineseName": "弹力带仰卧举腿",
+    "chineseName": "弹力带仰卧直腿上抬",
     "confidence": "curated"
   },
   {
@@ -4671,7 +4671,7 @@
   },
   {
     "exerciseId": "1008",
-    "chineseName": "弹力带上步",
+    "chineseName": "弹力带登箱",
     "confidence": "curated"
   },
   {
@@ -4691,17 +4691,17 @@
   },
   {
     "exerciseId": "1012",
-    "chineseName": "弹力带转体推举",
+    "chineseName": "弹力带转体过顶推举",
     "confidence": "curated"
   },
   {
     "exerciseId": "1013",
-    "chineseName": "弹力带反握下拉",
+    "chineseName": "弹力带反握高位下拉",
     "confidence": "curated"
   },
   {
     "exerciseId": "1014",
-    "chineseName": "弹力带V 字起坐",
+    "chineseName": "弹力带V字起坐",
     "confidence": "curated"
   },
   {
@@ -4711,12 +4711,12 @@
   },
   {
     "exerciseId": "1016",
-    "chineseName": "弹力带腕弯举",
+    "chineseName": "弹力带正握腕弯举",
     "confidence": "curated"
   },
   {
     "exerciseId": "1017",
-    "chineseName": "弹力带Y 字抬举",
+    "chineseName": "弹力带Y字平举",
     "confidence": "curated"
   },
   {
@@ -4751,7 +4751,7 @@
   },
   {
     "exerciseId": "1253",
-    "chineseName": "固定器械驴式提踵",
+    "chineseName": "器械骑驴提踵",
     "confidence": "curated"
   },
   {
@@ -4766,77 +4766,77 @@
   },
   {
     "exerciseId": "1256",
-    "chineseName": "杠铃下斜反握卧推",
+    "chineseName": "杠铃反握下斜卧推",
     "confidence": "curated"
   },
   {
     "exerciseId": "1257",
-    "chineseName": "杠铃上斜反握卧推",
+    "chineseName": "杠铃反握上斜卧推",
     "confidence": "curated"
   },
   {
     "exerciseId": "1258",
-    "chineseName": "杠铃反握卧推宽",
+    "chineseName": "杠铃宽距反握卧推",
     "confidence": "curated"
   },
   {
     "exerciseId": "1259",
-    "chineseName": "辅助器械颈后胸部拉伸",
+    "chineseName": "颈后胸部拉伸",
     "confidence": "curated"
   },
   {
     "exerciseId": "1260",
-    "chineseName": "拉力器下斜单臂推举",
+    "chineseName": "绳索下斜单臂推举",
     "confidence": "curated"
   },
   {
     "exerciseId": "1261",
-    "chineseName": "拉力器下斜推举",
+    "chineseName": "绳索下斜推举",
     "confidence": "curated"
   },
   {
     "exerciseId": "1262",
-    "chineseName": "拉力器下斜单臂飞鸟",
+    "chineseName": "绳索下斜单臂飞鸟",
     "confidence": "curated"
   },
   {
     "exerciseId": "1263",
-    "chineseName": "拉力器健身球单臂飞鸟",
+    "chineseName": "绳索健身球单臂飞鸟",
     "confidence": "curated"
   },
   {
     "exerciseId": "1264",
-    "chineseName": "拉力器上斜健身球单臂飞鸟",
+    "chineseName": "绳索健身球上斜单臂飞鸟",
     "confidence": "curated"
   },
   {
     "exerciseId": "1265",
-    "chineseName": "拉力器上斜单臂推举",
+    "chineseName": "绳索上斜单臂推举",
     "confidence": "curated"
   },
   {
     "exerciseId": "1266",
-    "chineseName": "拉力器上斜健身球单臂推举",
+    "chineseName": "绳索健身球上斜单臂推举",
     "confidence": "curated"
   },
   {
     "exerciseId": "1267",
-    "chineseName": "拉力器健身球单臂推举",
+    "chineseName": "绳索健身球单臂推举",
     "confidence": "curated"
   },
   {
     "exerciseId": "1268",
-    "chineseName": "拉力器健身球推举",
+    "chineseName": "绳索健身球推胸",
     "confidence": "curated"
   },
   {
     "exerciseId": "1269",
-    "chineseName": "拉力器站姿交叉",
+    "chineseName": "绳索站姿直立交叉",
     "confidence": "curated"
   },
   {
     "exerciseId": "1270",
-    "chineseName": "拉力器上交叉",
+    "chineseName": "绳索上胸交叉",
     "confidence": "curated"
   },
   {
@@ -4851,17 +4851,17 @@
   },
   {
     "exerciseId": "1273",
-    "chineseName": "拍手俯卧撑",
+    "chineseName": "击掌俯卧撑",
     "confidence": "curated"
   },
   {
     "exerciseId": "1274",
-    "chineseName": "哑铃深幅俯卧撑",
+    "chineseName": "深幅俯卧撑",
     "confidence": "curated"
   },
   {
     "exerciseId": "1275",
-    "chineseName": "深幅俯卧撑",
+    "chineseName": "跌落式俯卧撑",
     "confidence": "curated"
   },
   {
@@ -4876,7 +4876,7 @@
   },
   {
     "exerciseId": "1278",
-    "chineseName": "哑铃上斜健身球飞鸟",
+    "chineseName": "哑铃健身球上斜飞鸟",
     "confidence": "curated"
   },
   {
@@ -4886,7 +4886,7 @@
   },
   {
     "exerciseId": "1280",
-    "chineseName": "哑铃上斜健身球单臂飞鸟",
+    "chineseName": "哑铃健身球上斜单臂飞鸟",
     "confidence": "curated"
   },
   {
@@ -4896,12 +4896,12 @@
   },
   {
     "exerciseId": "1282",
-    "chineseName": "哑铃上斜健身球单臂推举",
+    "chineseName": "哑铃健身球上斜单臂推举",
     "confidence": "curated"
   },
   {
     "exerciseId": "1283",
-    "chineseName": "哑铃上斜健身球推举",
+    "chineseName": "哑铃健身球上斜推举",
     "confidence": "curated"
   },
   {
@@ -4911,7 +4911,7 @@
   },
   {
     "exerciseId": "1285",
-    "chineseName": "哑铃单臂飞鸟",
+    "chineseName": "哑铃平板单臂飞鸟",
     "confidence": "curated"
   },
   {
@@ -4921,7 +4921,7 @@
   },
   {
     "exerciseId": "1287",
-    "chineseName": "哑铃下斜单臂推胸",
+    "chineseName": "哑铃下斜单臂卧推",
     "confidence": "curated"
   },
   {
@@ -4931,7 +4931,7 @@
   },
   {
     "exerciseId": "1289",
-    "chineseName": "哑铃上斜单臂推胸",
+    "chineseName": "哑铃上斜单臂卧推",
     "confidence": "curated"
   },
   {
@@ -4966,57 +4966,57 @@
   },
   {
     "exerciseId": "1296",
-    "chineseName": "健身球折刀俯卧撑",
+    "chineseName": "瑜伽球折叠俯卧撑",
     "confidence": "curated"
   },
   {
     "exerciseId": "1297",
-    "chineseName": "等长夹胸",
+    "chineseName": "等长胸部挤压",
     "confidence": "curated"
   },
   {
     "exerciseId": "1298",
-    "chineseName": "壶铃单臂地面卧推",
+    "chineseName": "壶铃单臂地板推举",
     "confidence": "curated"
   },
   {
     "exerciseId": "1299",
-    "chineseName": "固定器械上斜推胸",
+    "chineseName": "器械上斜推胸",
     "confidence": "curated"
   },
   {
     "exerciseId": "1300",
-    "chineseName": "固定器械下斜推胸",
+    "chineseName": "器械下斜推胸",
     "confidence": "curated"
   },
   {
     "exerciseId": "1301",
-    "chineseName": "固定器械内侧推胸",
+    "chineseName": "固定器械夹胸推举",
     "confidence": "curated"
   },
   {
     "exerciseId": "1302",
-    "chineseName": "药球胸前传",
+    "chineseName": "药球胸前传球",
     "confidence": "curated"
   },
   {
     "exerciseId": "1303",
-    "chineseName": "药球胸前推三点站距",
+    "chineseName": "药球三点支撑胸前推",
     "confidence": "curated"
   },
   {
     "exerciseId": "1304",
-    "chineseName": "药球胸前推多次反应",
+    "chineseName": "药球胸前推（多次）",
     "confidence": "curated"
   },
   {
     "exerciseId": "1305",
-    "chineseName": "药球胸前推单反应",
+    "chineseName": "药球胸前推（单次）",
     "confidence": "curated"
   },
   {
     "exerciseId": "1306",
-    "chineseName": "俯卧撑增强式",
+    "chineseName": "增强式俯卧撑",
     "confidence": "curated"
   },
   {
@@ -5026,17 +5026,17 @@
   },
   {
     "exerciseId": "1308",
-    "chineseName": "史密斯机宽握卧推",
+    "chineseName": "史密斯机宽距卧推",
     "confidence": "curated"
   },
   {
     "exerciseId": "1309",
-    "chineseName": "史密斯机下斜宽握卧推",
+    "chineseName": "史密斯机宽距下斜卧推",
     "confidence": "curated"
   },
   {
     "exerciseId": "1310",
-    "chineseName": "负重深幅俯卧撑",
+    "chineseName": "负重跌落俯卧撑",
     "confidence": "curated"
   },
   {
@@ -5046,7 +5046,7 @@
   },
   {
     "exerciseId": "1312",
-    "chineseName": "药球胸前推跑步释放",
+    "chineseName": "药球胸前推起跑",
     "confidence": "curated"
   },
   {
@@ -5056,7 +5056,7 @@
   },
   {
     "exerciseId": "1314",
-    "chineseName": "健身球背伸展",
+    "chineseName": "健身球背部伸展",
     "confidence": "curated"
   },
   {
@@ -5066,47 +5066,47 @@
   },
   {
     "exerciseId": "1317",
-    "chineseName": "杠铃上斜反握划船",
+    "chineseName": "杠铃反握上斜划船",
     "confidence": "curated"
   },
   {
     "exerciseId": "1318",
-    "chineseName": "拉力器上斜划船",
+    "chineseName": "绳索上斜划船",
     "confidence": "curated"
   },
   {
     "exerciseId": "1319",
-    "chineseName": "拉力器旋转划船",
+    "chineseName": "绳索旋转划船",
     "confidence": "curated"
   },
   {
     "exerciseId": "1320",
-    "chineseName": "拉力器坐姿绳索交叉划船",
+    "chineseName": "绳索坐姿交叉划船",
     "confidence": "curated"
   },
   {
     "exerciseId": "1321",
-    "chineseName": "拉力器坐姿绳索划船高位",
+    "chineseName": "绳索坐姿高位划船",
     "confidence": "curated"
   },
   {
     "exerciseId": "1322",
-    "chineseName": "拉力器上斜绳索臂屈伸划船",
+    "chineseName": "绳索上斜划船",
     "confidence": "curated"
   },
   {
     "exerciseId": "1323",
-    "chineseName": "拉力器坐姿绳索划船",
+    "chineseName": "绳索坐姿划船",
     "confidence": "curated"
   },
   {
     "exerciseId": "1324",
-    "chineseName": "拉力器上划船",
+    "chineseName": "绳索高位划船",
     "confidence": "curated"
   },
   {
     "exerciseId": "1325",
-    "chineseName": "拉力器颈后宽握后束下拉",
+    "chineseName": "绳索宽握颈后下拉",
     "confidence": "curated"
   },
   {
@@ -5126,32 +5126,32 @@
   },
   {
     "exerciseId": "1329",
-    "chineseName": "哑铃俯身旋转划船掌心",
+    "chineseName": "哑铃俯身掌心旋转划船",
     "confidence": "curated"
   },
   {
     "exerciseId": "1330",
-    "chineseName": "哑铃上斜反握单臂划船",
+    "chineseName": "哑铃上斜单臂反握划船",
     "confidence": "curated"
   },
   {
     "exerciseId": "1331",
-    "chineseName": "哑铃上斜反握双臂划船",
+    "chineseName": "哑铃上斜双臂反握划船",
     "confidence": "curated"
   },
   {
     "exerciseId": "1332",
-    "chineseName": "健身球交替上举",
+    "chineseName": "健身球交替举臂",
     "confidence": "curated"
   },
   {
     "exerciseId": "1333",
-    "chineseName": "健身球背伸展伸直",
+    "chineseName": "健身球直臂背伸展",
     "confidence": "curated"
   },
   {
     "exerciseId": "1334",
-    "chineseName": "健身球双手抱头背伸展",
+    "chineseName": "健身球抱头背伸展",
     "confidence": "curated"
   },
   {
@@ -5161,12 +5161,12 @@
   },
   {
     "exerciseId": "1336",
-    "chineseName": "健身球旋转背伸展",
+    "chineseName": "健身球转体背伸展",
     "confidence": "curated"
   },
   {
     "exerciseId": "1338",
-    "chineseName": "健身球抱",
+    "chineseName": "健身球拥抱",
     "confidence": "curated"
   },
   {
@@ -5176,22 +5176,22 @@
   },
   {
     "exerciseId": "1341",
-    "chineseName": "健身球下背拉伸金字塔",
+    "chineseName": "瑜伽球下背部拉伸（金字塔式）",
     "confidence": "curated"
   },
   {
     "exerciseId": "1342",
-    "chineseName": "健身球仰卧侧背阔肌拉伸",
+    "chineseName": "瑜伽球侧卧背阔肌拉伸",
     "confidence": "curated"
   },
   {
     "exerciseId": "1343",
-    "chineseName": "健身球俯卧举腿",
+    "chineseName": "瑜伽球俯卧抬腿",
     "confidence": "curated"
   },
   {
     "exerciseId": "1344",
-    "chineseName": "曲杆俯身反握划船",
+    "chineseName": "EZ杠反握俯身划船",
     "confidence": "curated"
   },
   {
@@ -5206,7 +5206,7 @@
   },
   {
     "exerciseId": "1347",
-    "chineseName": "固定器械单臂侧下拉宽",
+    "chineseName": "固定器械单臂宽距下拉",
     "confidence": "curated"
   },
   {
@@ -5216,7 +5216,7 @@
   },
   {
     "exerciseId": "1349",
-    "chineseName": "固定器械反向T 杆划船",
+    "chineseName": "固定器械反握T杆划船",
     "confidence": "curated"
   },
   {
@@ -5226,17 +5226,17 @@
   },
   {
     "exerciseId": "1351",
-    "chineseName": "固定器械T 杆反握划船",
+    "chineseName": "固定器械反握T杆划船",
     "confidence": "curated"
   },
   {
     "exerciseId": "1352",
-    "chineseName": "下背卷曲",
+    "chineseName": "下背部卷曲",
     "confidence": "curated"
   },
   {
     "exerciseId": "1353",
-    "chineseName": "药球过顶抛接",
+    "chineseName": "药球接球过顶抛",
     "confidence": "curated"
   },
   {
@@ -5246,7 +5246,7 @@
   },
   {
     "exerciseId": "1355",
-    "chineseName": "靠墙单臂",
+    "chineseName": "靠墙单臂推",
     "confidence": "curated"
   },
   {
@@ -5271,12 +5271,12 @@
   },
   {
     "exerciseId": "1361",
-    "chineseName": "史密斯机俯身反握划船",
+    "chineseName": "史密斯机反握俯身划船",
     "confidence": "curated"
   },
   {
     "exerciseId": "1362",
-    "chineseName": "狮身人面式",
+    "chineseName": "狮身人面式 (Sphinx)",
     "confidence": "curated"
   },
   {
@@ -5286,12 +5286,12 @@
   },
   {
     "exerciseId": "1364",
-    "chineseName": "站姿骨盆卷动",
+    "chineseName": "站姿骨盆倾斜",
     "confidence": "curated"
   },
   {
     "exerciseId": "1365",
-    "chineseName": "上背拉伸",
+    "chineseName": "上背部拉伸",
     "confidence": "curated"
   },
   {
@@ -5306,7 +5306,7 @@
   },
   {
     "exerciseId": "1368",
-    "chineseName": "绕环",
+    "chineseName": "踝关节绕环",
     "confidence": "curated"
   },
   {
@@ -5401,27 +5401,27 @@
   },
   {
     "exerciseId": "1374",
-    "chineseName": "单腿跳跃箱",
+    "chineseName": "箱上跳下接单腿稳定",
     "confidence": "curated"
   },
   {
     "exerciseId": "1375",
-    "chineseName": "拉力器站姿提踵",
+    "chineseName": "绳索站姿提踵",
     "confidence": "curated"
   },
   {
     "exerciseId": "1376",
-    "chineseName": "拉力器站姿单腿提踵",
+    "chineseName": "绳索站姿单腿提踵",
     "confidence": "curated"
   },
   {
     "exerciseId": "1377",
-    "chineseName": "靠墙小腿拉伸",
+    "chineseName": "扶墙小腿拉伸",
     "confidence": "curated"
   },
   {
     "exerciseId": "1378",
-    "chineseName": "训练绳绳索小腿拉伸",
+    "chineseName": "绳索小腿拉伸",
     "confidence": "curated"
   },
   {
@@ -5431,32 +5431,32 @@
   },
   {
     "exerciseId": "1380",
-    "chineseName": "哑铃坐姿锤式单腿提踵",
+    "chineseName": "哑铃锤式坐姿单腿提踵",
     "confidence": "curated"
   },
   {
     "exerciseId": "1381",
-    "chineseName": "哑铃坐姿反握单腿提踵",
+    "chineseName": "哑铃反握坐姿单腿提踵",
     "confidence": "curated"
   },
   {
     "exerciseId": "1382",
-    "chineseName": "哑铃健身球靠墙提踵",
+    "chineseName": "靠墙瑜伽球哑铃提踵",
     "confidence": "curated"
   },
   {
     "exerciseId": "1383",
-    "chineseName": "腿举机提踵哈克",
+    "chineseName": "哈克提踵",
     "confidence": "curated"
   },
   {
     "exerciseId": "1384",
-    "chineseName": "腿举机单腿提踵哈克",
+    "chineseName": "哈克单腿提踵",
     "confidence": "curated"
   },
   {
     "exerciseId": "1385",
-    "chineseName": "固定器械坐姿提踵深蹲推举",
+    "chineseName": "固定器械腿举机坐姿提踵",
     "confidence": "curated"
   },
   {
@@ -5466,17 +5466,17 @@
   },
   {
     "exerciseId": "1387",
-    "chineseName": "地面单腿提踵",
+    "chineseName": "单腿地面提踵",
     "confidence": "curated"
   },
   {
     "exerciseId": "1388",
-    "chineseName": "训练绳腓骨肌拉伸",
+    "chineseName": "腓骨肌拉伸",
     "confidence": "curated"
   },
   {
     "exerciseId": "1389",
-    "chineseName": "训练绳胫骨后肌拉伸",
+    "chineseName": "胫骨后肌拉伸",
     "confidence": "curated"
   },
   {
@@ -5486,22 +5486,22 @@
   },
   {
     "exerciseId": "1391",
-    "chineseName": "腿举机提踵推举",
+    "chineseName": "腿举机提踵",
     "confidence": "curated"
   },
   {
     "exerciseId": "1392",
-    "chineseName": "腿举机单腿提踵推举",
+    "chineseName": "腿举机单腿提踵",
     "confidence": "curated"
   },
   {
     "exerciseId": "1393",
-    "chineseName": "史密斯机地面单腿提踵",
+    "chineseName": "史密斯机地板单腿提踵",
     "confidence": "curated"
   },
   {
     "exerciseId": "1394",
-    "chineseName": "史密斯机反向抬举小腿",
+    "chineseName": "史密斯机反向提踵",
     "confidence": "curated"
   },
   {
@@ -5511,12 +5511,12 @@
   },
   {
     "exerciseId": "1396",
-    "chineseName": "史密斯机抬脚尖",
+    "chineseName": "史密斯机提足尖",
     "confidence": "curated"
   },
   {
     "exerciseId": "1397",
-    "chineseName": "站姿小腿",
+    "chineseName": "站姿提踵",
     "confidence": "curated"
   },
   {
@@ -5526,32 +5526,32 @@
   },
   {
     "exerciseId": "1399",
-    "chineseName": "地面臂屈伸",
+    "chineseName": "地面板凳臂屈伸",
     "confidence": "curated"
   },
   {
     "exerciseId": "1401",
-    "chineseName": "直杆双力臂",
+    "chineseName": "竖杆双力臂",
     "confidence": "curated"
   },
   {
     "exerciseId": "1403",
-    "chineseName": "颈部侧拉伸",
+    "chineseName": "颈部侧向拉伸",
     "confidence": "curated"
   },
   {
     "exerciseId": "1405",
-    "chineseName": "拉伸胸肌",
+    "chineseName": "上背部与胸部拉伸",
     "confidence": "curated"
   },
   {
     "exerciseId": "1407",
-    "chineseName": "靠墙拉伸小腿推",
+    "chineseName": "扶墙小腿推拉伸",
     "confidence": "curated"
   },
   {
     "exerciseId": "1408",
-    "chineseName": "弹力带髋上抬",
+    "chineseName": "弹力带臀桥",
     "confidence": "curated"
   },
   {
@@ -5566,17 +5566,17 @@
   },
   {
     "exerciseId": "1411",
-    "chineseName": "杠铃凳上正握腕弯举",
+    "chineseName": "杠铃长凳正握腕弯举",
     "confidence": "curated"
   },
   {
     "exerciseId": "1412",
-    "chineseName": "杠铃凳上反握腕弯举",
+    "chineseName": "杠铃长凳反握腕弯举",
     "confidence": "curated"
   },
   {
     "exerciseId": "1413",
-    "chineseName": "拉力器单臂反向弯举",
+    "chineseName": "绳索单臂反握弯举",
     "confidence": "curated"
   },
   {
@@ -5586,22 +5586,22 @@
   },
   {
     "exerciseId": "1415",
-    "chineseName": "哑铃坐姿单臂腕弯举中立",
+    "chineseName": "哑铃坐姿单臂中立握腕弯举",
     "confidence": "curated"
   },
   {
     "exerciseId": "1416",
-    "chineseName": "健身球俯卧单腿旋转下",
+    "chineseName": "瑜伽球单腿俯卧下肢旋转",
     "confidence": "curated"
   },
   {
     "exerciseId": "1417",
-    "chineseName": "健身球单腿对角踢腿弯举",
+    "chineseName": "瑜伽球单腿对角线踢腿腿弯举",
     "confidence": "curated"
   },
   {
     "exerciseId": "1418",
-    "chineseName": "抱膝",
+    "chineseName": "抱膝下蹲",
     "confidence": "curated"
   },
   {
@@ -5611,32 +5611,32 @@
   },
   {
     "exerciseId": "1420",
-    "chineseName": "杠铃跪姿跳深蹲",
+    "chineseName": "杠铃跪姿跳蹲",
     "confidence": "curated"
   },
   {
     "exerciseId": "1421",
-    "chineseName": "下俯卧撑改良",
+    "chineseName": "改良版肘撑俯卧撑",
     "confidence": "curated"
   },
   {
     "exerciseId": "1422",
-    "chineseName": "骨盆卷动转桥",
+    "chineseName": "骨盆卷动转臀桥",
     "confidence": "curated"
   },
   {
     "exerciseId": "1423",
-    "chineseName": "反向山羊挺身平",
+    "chineseName": "平板反向山羊挺身",
     "confidence": "curated"
   },
   {
     "exerciseId": "1424",
-    "chineseName": "坐姿臀肌拉伸",
+    "chineseName": "坐姿臀大肌拉伸",
     "confidence": "curated"
   },
   {
     "exerciseId": "1425",
-    "chineseName": "腿举机45 度腿举",
+    "chineseName": "倒蹬机45度单腿推举",
     "confidence": "curated"
   },
   {
@@ -5646,12 +5646,12 @@
   },
   {
     "exerciseId": "1427",
-    "chineseName": "直腿外侧外展肌",
+    "chineseName": "侧卧直腿髋外展",
     "confidence": "curated"
   },
   {
     "exerciseId": "1428",
-    "chineseName": "腕部绕环",
+    "chineseName": "腕部环绕",
     "confidence": "curated"
   },
   {
@@ -5661,37 +5661,37 @@
   },
   {
     "exerciseId": "1430",
-    "chineseName": "引体向上臂屈伸架",
+    "chineseName": "引体向上架胸部双杠臂屈伸",
     "confidence": "curated"
   },
   {
     "exerciseId": "1431",
-    "chineseName": "固定器械站姿反手引体向上",
+    "chineseName": "辅助站姿反握引体向上",
     "confidence": "curated"
   },
   {
     "exerciseId": "1432",
-    "chineseName": "固定器械站姿引体向上",
+    "chineseName": "辅助站姿引体向上",
     "confidence": "curated"
   },
   {
     "exerciseId": "1433",
-    "chineseName": "史密斯机前蹲高翻",
+    "chineseName": "史密斯机颈前深蹲 (挺举握法)",
     "confidence": "curated"
   },
   {
     "exerciseId": "1434",
-    "chineseName": "史密斯机低位深蹲",
+    "chineseName": "史密斯机低杠深蹲",
     "confidence": "curated"
   },
   {
     "exerciseId": "1435",
-    "chineseName": "杠铃低位深蹲",
+    "chineseName": "杠铃低杠深蹲",
     "confidence": "curated"
   },
   {
     "exerciseId": "1436",
-    "chineseName": "杠铃高位深蹲",
+    "chineseName": "杠铃高杠深蹲",
     "confidence": "curated"
   },
   {
@@ -5701,12 +5701,12 @@
   },
   {
     "exerciseId": "1438",
-    "chineseName": "壶铃坐姿双臂实力推",
+    "chineseName": "壶铃坐姿双臂推举",
     "confidence": "curated"
   },
   {
     "exerciseId": "1439",
-    "chineseName": "固定器械无柄耸肩",
+    "chineseName": "器械无握耸肩 v.2",
     "confidence": "curated"
   },
   {
@@ -5731,12 +5731,12 @@
   },
   {
     "exerciseId": "1457",
-    "chineseName": "杠铃站姿实力推宽",
+    "chineseName": "杠铃站姿宽距实力推",
     "confidence": "curated"
   },
   {
     "exerciseId": "1458",
-    "chineseName": "曲杆坐姿弯举",
+    "chineseName": "EZ杠坐姿弯举",
     "confidence": "curated"
   },
   {
@@ -5746,47 +5746,47 @@
   },
   {
     "exerciseId": "1460",
-    "chineseName": "行走弓步",
+    "chineseName": "行走弓步蹲",
     "confidence": "curated"
   },
   {
     "exerciseId": "1461",
-    "chineseName": "杠铃全幅度深蹲",
+    "chineseName": "杠铃全幅度深蹲（背面视角）",
     "confidence": "curated"
   },
   {
     "exerciseId": "1462",
-    "chineseName": "杠铃全幅度深蹲",
+    "chineseName": "杠铃全幅度深蹲（侧面视角）",
     "confidence": "curated"
   },
   {
     "exerciseId": "1463",
-    "chineseName": "腿举机45 度腿举",
+    "chineseName": "倒蹬机45度腿举 (侧面视角)",
     "confidence": "curated"
   },
   {
     "exerciseId": "1464",
-    "chineseName": "腿举机腿举45度",
+    "chineseName": "倒蹬机45度腿举 (背面视角)",
     "confidence": "curated"
   },
   {
     "exerciseId": "1466",
-    "chineseName": "髋上抬转体",
+    "chineseName": "扭转臀桥",
     "confidence": "curated"
   },
   {
     "exerciseId": "1467",
-    "chineseName": "下俯卧撑",
+    "chineseName": "肘撑俯卧撑",
     "confidence": "curated"
   },
   {
     "exerciseId": "1468",
-    "chineseName": "触脚蟹转体",
+    "chineseName": "螃蟹式转体触趾",
     "confidence": "curated"
   },
   {
     "exerciseId": "1471",
-    "chineseName": "尺蠖式",
+    "chineseName": "尺蠖爬行",
     "confidence": "curated"
   },
   {
@@ -5806,7 +5806,7 @@
   },
   {
     "exerciseId": "1479",
-    "chineseName": "固定器械上斜推胸",
+    "chineseName": "固定器械上斜推胸变式",
     "confidence": "curated"
   },
   {
@@ -5816,7 +5816,7 @@
   },
   {
     "exerciseId": "1490",
-    "chineseName": "站姿台阶上提踵",
+    "chineseName": "阶梯站姿提踵",
     "confidence": "curated"
   },
   {
@@ -5826,12 +5826,12 @@
   },
   {
     "exerciseId": "1495",
-    "chineseName": "卷腹",
+    "chineseName": "侧卷腹变式",
     "confidence": "curated"
   },
   {
     "exerciseId": "1496",
-    "chineseName": "大锤",
+    "chineseName": "砸战锤",
     "confidence": "curated"
   },
   {
@@ -5851,7 +5851,7 @@
   },
   {
     "exerciseId": "1548",
-    "chineseName": "直腿拉伸座椅",
+    "chineseName": "座椅直腿拉伸",
     "confidence": "curated"
   },
   {
@@ -5861,17 +5861,17 @@
   },
   {
     "exerciseId": "1560",
-    "chineseName": "健身球坐姿腘绳肌拉伸",
+    "chineseName": "瑜伽球坐姿腘绳肌拉伸",
     "confidence": "curated"
   },
   {
     "exerciseId": "1564",
-    "chineseName": "训练绳髋屈肌股四头肌拉伸中级",
+    "chineseName": "中级髋屈肌与股四头肌拉伸",
     "confidence": "curated"
   },
   {
     "exerciseId": "1576",
-    "chineseName": "腘绳肌拉伸",
+    "chineseName": "仰卧抬腿腘绳肌拉伸",
     "confidence": "curated"
   },
   {
@@ -5886,62 +5886,62 @@
   },
   {
     "exerciseId": "1587",
-    "chineseName": "坐姿宽角体式序列",
+    "chineseName": "坐姿宽角式序列",
     "confidence": "curated"
   },
   {
     "exerciseId": "1599",
-    "chineseName": "训练绳站姿腘绳肌小腿拉伸",
+    "chineseName": "弹力带站姿腘绳肌与小腿拉伸",
     "confidence": "curated"
   },
   {
     "exerciseId": "1604",
-    "chineseName": "世界最佳拉伸",
+    "chineseName": "世界上最伟大的拉伸 (World's Greatest Stretch)",
     "confidence": "curated"
   },
   {
     "exerciseId": "1614",
-    "chineseName": "固定器械牧师凳弯举",
+    "chineseName": "固定器械牧师椅弯举变式",
     "confidence": "curated"
   },
   {
     "exerciseId": "1615",
-    "chineseName": "固定器械锤式牧师凳弯举",
+    "chineseName": "器械锤式牧师椅弯举",
     "confidence": "curated"
   },
   {
     "exerciseId": "1616",
-    "chineseName": "固定器械反握牧师凳弯举",
+    "chineseName": "固定器械反握牧师椅弯举",
     "confidence": "curated"
   },
   {
     "exerciseId": "1617",
-    "chineseName": "哑铃下斜锤式单臂推举",
+    "chineseName": "哑铃下斜单臂锤式推举",
     "confidence": "curated"
   },
   {
     "exerciseId": "1618",
-    "chineseName": "哑铃上斜健身球锤式推举",
+    "chineseName": "哑铃健身球上斜锤式推举",
     "confidence": "curated"
   },
   {
     "exerciseId": "1619",
-    "chineseName": "哑铃上斜锤式单臂推举",
+    "chineseName": "哑铃上斜单臂锤式推举",
     "confidence": "curated"
   },
   {
     "exerciseId": "1620",
-    "chineseName": "哑铃上斜健身球锤式单臂推举",
+    "chineseName": "哑铃健身球上斜单臂锤式推举",
     "confidence": "curated"
   },
   {
     "exerciseId": "1621",
-    "chineseName": "哑铃健身球锤式单臂推举",
+    "chineseName": "哑铃健身球单臂锤式推举",
     "confidence": "curated"
   },
   {
     "exerciseId": "1622",
-    "chineseName": "哑铃反握单臂推举",
+    "chineseName": "哑铃单臂反握推举",
     "confidence": "curated"
   },
   {
@@ -5951,27 +5951,27 @@
   },
   {
     "exerciseId": "1624",
-    "chineseName": "哑铃反向卧推",
+    "chineseName": "哑铃反握卧推",
     "confidence": "curated"
   },
   {
     "exerciseId": "1625",
-    "chineseName": "史密斯机下斜窄握卧推",
+    "chineseName": "史密斯机窄握下斜卧推",
     "confidence": "curated"
   },
   {
     "exerciseId": "1626",
-    "chineseName": "史密斯机下斜窄握反向卧推",
+    "chineseName": "史密斯机反握窄距下斜卧推",
     "confidence": "curated"
   },
   {
     "exerciseId": "1627",
-    "chineseName": "曲杆窄握牧师凳弯举",
+    "chineseName": "EZ杠窄握牧师椅弯举",
     "confidence": "curated"
   },
   {
     "exerciseId": "1628",
-    "chineseName": "曲杆蜘蛛式弯举",
+    "chineseName": "EZ杠蜘蛛弯举",
     "confidence": "curated"
   },
   {
@@ -5981,87 +5981,87 @@
   },
   {
     "exerciseId": "1630",
-    "chineseName": "拉力器窄握弯举",
+    "chineseName": "绳索窄握弯举",
     "confidence": "curated"
   },
   {
     "exerciseId": "1631",
-    "chineseName": "拉力器集中弯举",
+    "chineseName": "绳索集中弯举",
     "confidence": "curated"
   },
   {
     "exerciseId": "1632",
-    "chineseName": "拉力器弯举拖拽",
+    "chineseName": "绳索拖拽弯举",
     "confidence": "curated"
   },
   {
     "exerciseId": "1633",
-    "chineseName": "拉力器单臂牧师凳弯举",
+    "chineseName": "绳索单臂牧师凳弯举",
     "confidence": "curated"
   },
   {
     "exerciseId": "1634",
-    "chineseName": "拉力器仰卧弯举",
+    "chineseName": "绳索仰卧弯举",
     "confidence": "curated"
   },
   {
     "exerciseId": "1635",
-    "chineseName": "拉力器单臂反握牧师凳弯举",
+    "chineseName": "绳索单臂反握牧师凳弯举",
     "confidence": "curated"
   },
   {
     "exerciseId": "1636",
-    "chineseName": "拉力器过顶弯举",
+    "chineseName": "绳索高位弯举",
     "confidence": "curated"
   },
   {
     "exerciseId": "1637",
-    "chineseName": "拉力器过顶健身球弯举",
+    "chineseName": "绳索健身球高位弯举",
     "confidence": "curated"
   },
   {
     "exerciseId": "1638",
-    "chineseName": "拉力器下拉弯举",
+    "chineseName": "绳索下拉弯举",
     "confidence": "curated"
   },
   {
     "exerciseId": "1639",
-    "chineseName": "拉力器绳索锤式牧师凳弯举",
+    "chineseName": "绳索锤式牧师凳弯举",
     "confidence": "curated"
   },
   {
     "exerciseId": "1640",
-    "chineseName": "拉力器绳索锤式单臂牧师凳弯举",
+    "chineseName": "绳索单臂锤式牧师凳弯举",
     "confidence": "curated"
   },
   {
     "exerciseId": "1641",
-    "chineseName": "拉力器坐姿弯举",
+    "chineseName": "绳索坐姿弯举",
     "confidence": "curated"
   },
   {
     "exerciseId": "1642",
-    "chineseName": "拉力器坐姿单臂集中弯举",
+    "chineseName": "绳索坐姿单臂集中弯举",
     "confidence": "curated"
   },
   {
     "exerciseId": "1643",
-    "chineseName": "拉力器过顶坐姿弯举",
+    "chineseName": "绳索坐姿高位弯举",
     "confidence": "curated"
   },
   {
     "exerciseId": "1644",
-    "chineseName": "拉力器弯举下蹲",
+    "chineseName": "绳索下蹲弯举",
     "confidence": "curated"
   },
   {
     "exerciseId": "1645",
-    "chineseName": "拉力器上斜双臂弯举",
+    "chineseName": "绳索上斜双臂弯举",
     "confidence": "curated"
   },
   {
     "exerciseId": "1646",
-    "chineseName": "哑铃锤式交替牧师凳弯举",
+    "chineseName": "哑铃交替锤式牧师凳弯举",
     "confidence": "curated"
   },
   {
@@ -6076,7 +6076,7 @@
   },
   {
     "exerciseId": "1649",
-    "chineseName": "哑铃健身球抬腿交替弯举",
+    "chineseName": "哑铃健身球单腿交替弯举",
     "confidence": "curated"
   },
   {
@@ -6086,7 +6086,7 @@
   },
   {
     "exerciseId": "1651",
-    "chineseName": "哑铃弓步弯举保龄球",
+    "chineseName": "哑铃保龄球式弓步弯举",
     "confidence": "curated"
   },
   {
@@ -6096,7 +6096,7 @@
   },
   {
     "exerciseId": "1653",
-    "chineseName": "哑铃鹤立站姿弯举",
+    "chineseName": "哑铃金鸡独立弯举",
     "confidence": "curated"
   },
   {
@@ -6106,17 +6106,17 @@
   },
   {
     "exerciseId": "1655",
-    "chineseName": "哑铃弯举深蹲",
+    "chineseName": "哑铃深蹲弯举",
     "confidence": "curated"
   },
   {
     "exerciseId": "1656",
-    "chineseName": "哑铃波速球V 字支撑弯举",
+    "chineseName": "哑铃波速球V字支撑弯举",
     "confidence": "curated"
   },
   {
     "exerciseId": "1657",
-    "chineseName": "哑铃交叉锤式弯举",
+    "chineseName": "哑铃胸前交叉锤式弯举 V2",
     "confidence": "curated"
   },
   {
@@ -6141,12 +6141,12 @@
   },
   {
     "exerciseId": "1662",
-    "chineseName": "哑铃仰卧弯举宽",
+    "chineseName": "哑铃仰卧宽握弯举",
     "confidence": "curated"
   },
   {
     "exerciseId": "1663",
-    "chineseName": "哑铃锤式单臂牧师凳弯举",
+    "chineseName": "哑铃单臂锤式牧师凳弯举",
     "confidence": "curated"
   },
   {
@@ -6226,7 +6226,7 @@
   },
   {
     "exerciseId": "1679",
-    "chineseName": "哑铃坐姿健身球抬腿单臂弯举",
+    "chineseName": "哑铃坐姿抬腿健身球单臂弯举",
     "confidence": "curated"
   },
   {
@@ -6236,7 +6236,7 @@
   },
   {
     "exerciseId": "1682",
-    "chineseName": "曲杆坐姿窄握集中弯举",
+    "chineseName": "EZ杠坐姿窄握集中弯举",
     "confidence": "curated"
   },
   {
@@ -6246,22 +6246,22 @@
   },
   {
     "exerciseId": "1684",
-    "chineseName": "哑铃单腿上步平衡弯举",
+    "chineseName": "哑铃单腿上台阶平衡弯举",
     "confidence": "curated"
   },
   {
     "exerciseId": "1685",
-    "chineseName": "深蹲过顶伸展",
+    "chineseName": "深蹲接过头伸展",
     "confidence": "curated"
   },
   {
     "exerciseId": "1686",
-    "chineseName": "深蹲过顶转体伸展",
+    "chineseName": "深蹲接过头伸展转体",
     "confidence": "curated"
   },
   {
     "exerciseId": "1687",
-    "chineseName": "过顶踏步后侧伸展",
+    "chineseName": "后撤步过顶伸展",
     "confidence": "curated"
   },
   {
@@ -6271,7 +6271,7 @@
   },
   {
     "exerciseId": "1689",
-    "chineseName": "推拉",
+    "chineseName": "徒手推拉",
     "confidence": "curated"
   },
   {
@@ -6281,7 +6281,7 @@
   },
   {
     "exerciseId": "1701",
-    "chineseName": "药球窄握俯卧撑",
+    "chineseName": "药球窄距俯卧撑",
     "confidence": "curated"
   },
   {
@@ -6296,42 +6296,42 @@
   },
   {
     "exerciseId": "1708",
-    "chineseName": "辅助器械仰卧拉伸小腿",
+    "chineseName": "辅助仰卧小腿拉伸",
     "confidence": "curated"
   },
   {
     "exerciseId": "1709",
-    "chineseName": "辅助器械仰卧臀肌拉伸",
+    "chineseName": "辅助仰卧臀肌拉伸",
     "confidence": "curated"
   },
   {
     "exerciseId": "1710",
-    "chineseName": "辅助器械仰卧臀肌梨状肌拉伸",
+    "chineseName": "辅助仰卧臀肌与梨状肌拉伸",
     "confidence": "curated"
   },
   {
     "exerciseId": "1712",
-    "chineseName": "辅助器械侧卧内收肌拉伸",
+    "chineseName": "辅助侧卧内收肌拉伸",
     "confidence": "curated"
   },
   {
     "exerciseId": "1713",
-    "chineseName": "辅助器械俯卧股四头肌拉伸",
+    "chineseName": "辅助俯卧股四头肌拉伸",
     "confidence": "curated"
   },
   {
     "exerciseId": "1714",
-    "chineseName": "辅助器械俯卧股直肌拉伸",
+    "chineseName": "辅助俯卧股直肌拉伸",
     "confidence": "curated"
   },
   {
     "exerciseId": "1716",
-    "chineseName": "辅助器械坐姿健身球胸大肌拉伸",
+    "chineseName": "健身球辅助坐姿胸大肌拉伸",
     "confidence": "curated"
   },
   {
     "exerciseId": "1717",
-    "chineseName": "拉力器绳索深蹲划船",
+    "chineseName": "绳索绳索深蹲划船",
     "confidence": "curated"
   },
   {
@@ -6346,7 +6346,7 @@
   },
   {
     "exerciseId": "1720",
-    "chineseName": "杠铃仰卧臂屈伸",
+    "chineseName": "杠铃仰卧颈后臂屈伸",
     "confidence": "curated"
   },
   {
@@ -6356,37 +6356,37 @@
   },
   {
     "exerciseId": "1722",
-    "chineseName": "拉力器高位颈后臂屈伸滑轮",
+    "chineseName": "绳索高位颈后臂屈伸",
     "confidence": "curated"
   },
   {
     "exerciseId": "1723",
-    "chineseName": "拉力器单臂三头下压",
+    "chineseName": "绳索单臂三头下压",
     "confidence": "curated"
   },
   {
     "exerciseId": "1724",
-    "chineseName": "拉力器绳索高位颈后臂屈伸滑轮",
+    "chineseName": "绳索高位颈后臂屈伸",
     "confidence": "curated"
   },
   {
     "exerciseId": "1725",
-    "chineseName": "拉力器上斜绳索臂屈伸",
+    "chineseName": "绳索上斜臂屈伸",
     "confidence": "curated"
   },
   {
     "exerciseId": "1726",
-    "chineseName": "拉力器仰卧地面绳索臂屈伸",
+    "chineseName": "绳索仰卧地面臂屈伸",
     "confidence": "curated"
   },
   {
     "exerciseId": "1727",
-    "chineseName": "拉力器站姿反握单臂颈后臂屈伸",
+    "chineseName": "绳索站姿反握单臂颈后臂屈伸",
     "confidence": "curated"
   },
   {
     "exerciseId": "1728",
-    "chineseName": "拉力器双臂三头后踢",
+    "chineseName": "绳索双臂三头后踢",
     "confidence": "curated"
   },
   {
@@ -6396,17 +6396,17 @@
   },
   {
     "exerciseId": "1730",
-    "chineseName": "哑铃俯身坐姿交替三头后踢",
+    "chineseName": "哑铃坐姿俯身交替三头后踢",
     "confidence": "curated"
   },
   {
     "exerciseId": "1731",
-    "chineseName": "哑铃窄握推举",
+    "chineseName": "哑铃窄距推举",
     "confidence": "curated"
   },
   {
     "exerciseId": "1732",
-    "chineseName": "哑铃前跨弓步臂屈伸",
+    "chineseName": "哑铃前弓步臂屈伸",
     "confidence": "curated"
   },
   {
@@ -6421,17 +6421,17 @@
   },
   {
     "exerciseId": "1735",
-    "chineseName": "哑铃仰卧臂屈伸单",
+    "chineseName": "哑铃仰卧单臂臂屈伸",
     "confidence": "curated"
   },
   {
     "exerciseId": "1736",
-    "chineseName": "哑铃健身球单臂碎颅式臂屈伸",
+    "chineseName": "哑铃健身球单臂法式推举",
     "confidence": "curated"
   },
   {
     "exerciseId": "1737",
-    "chineseName": "哑铃俯身坐姿臂屈伸",
+    "chineseName": "哑铃坐姿俯身臂屈伸",
     "confidence": "curated"
   },
   {
@@ -6446,17 +6446,17 @@
   },
   {
     "exerciseId": "1740",
-    "chineseName": "哑铃俯身站姿单臂臂屈伸",
+    "chineseName": "哑铃站姿俯身单臂臂屈伸",
     "confidence": "curated"
   },
   {
     "exerciseId": "1741",
-    "chineseName": "哑铃俯身站姿双臂臂屈伸",
+    "chineseName": "哑铃站姿俯身双臂臂屈伸",
     "confidence": "curated"
   },
   {
     "exerciseId": "1742",
-    "chineseName": "哑铃鹤立站姿三头后踢",
+    "chineseName": "哑铃鹤立姿三头后踢",
     "confidence": "curated"
   },
   {
@@ -6471,27 +6471,27 @@
   },
   {
     "exerciseId": "1745",
-    "chineseName": "健身球坐姿三头肌拉伸",
+    "chineseName": "瑜伽球坐姿肱三头肌拉伸",
     "confidence": "curated"
   },
   {
     "exerciseId": "1746",
-    "chineseName": "哑铃仰卧健身球臂屈伸",
+    "chineseName": "瑜伽球仰卧肱三头肌屈伸",
     "confidence": "curated"
   },
   {
     "exerciseId": "1747",
-    "chineseName": "曲杆健身球碎颅式臂屈伸",
+    "chineseName": "瑜伽球 EZ杠法式推举",
     "confidence": "curated"
   },
   {
     "exerciseId": "1748",
-    "chineseName": "曲杆颈后仰卧窄握臂屈伸",
+    "chineseName": "EZ杠仰卧窄握颈后臂屈伸",
     "confidence": "curated"
   },
   {
     "exerciseId": "1749",
-    "chineseName": "曲杆站姿碎颅式臂屈伸",
+    "chineseName": "EZ杠站姿法式推举",
     "confidence": "curated"
   },
   {
@@ -6501,7 +6501,7 @@
   },
   {
     "exerciseId": "1751",
-    "chineseName": "杠铃架上停顿卧推",
+    "chineseName": "杠铃架上停顿推举",
     "confidence": "curated"
   },
   {
@@ -6511,17 +6511,17 @@
   },
   {
     "exerciseId": "1753",
-    "chineseName": "臂屈伸",
+    "chineseName": "三凳臂屈伸",
     "confidence": "curated"
   },
   {
     "exerciseId": "1754",
-    "chineseName": "负重臂屈伸",
+    "chineseName": "负重三凳臂屈伸",
     "confidence": "curated"
   },
   {
     "exerciseId": "1755",
-    "chineseName": "负重臂屈伸",
+    "chineseName": "负重凳上臂屈伸",
     "confidence": "curated"
   },
   {
@@ -6536,12 +6536,12 @@
   },
   {
     "exerciseId": "1758",
-    "chineseName": "辅助器械仰卧起坐",
+    "chineseName": "辅助仰卧起坐",
     "confidence": "curated"
   },
   {
     "exerciseId": "1759",
-    "chineseName": "单腿深蹲手枪",
+    "chineseName": "单腿手枪深蹲 (男性)",
     "confidence": "curated"
   },
   {
@@ -6551,17 +6551,17 @@
   },
   {
     "exerciseId": "1761",
-    "chineseName": "悬垂侧举膝",
+    "chineseName": "悬垂侧腹屈膝抬腿",
     "confidence": "curated"
   },
   {
     "exerciseId": "1763",
-    "chineseName": "引体向上",
+    "chineseName": "宽距引体向上",
     "confidence": "curated"
   },
   {
     "exerciseId": "1764",
-    "chineseName": "悬垂举腿提髋",
+    "chineseName": "悬垂屈膝抬腿",
     "confidence": "curated"
   },
   {
@@ -6571,22 +6571,22 @@
   },
   {
     "exerciseId": "1766",
-    "chineseName": "反向腿弯举自我",
+    "chineseName": "辅助反向腿弯举",
     "confidence": "curated"
   },
   {
     "exerciseId": "1767",
-    "chineseName": "负重高双杠臂屈伸",
+    "chineseName": "负重双杠臂屈伸",
     "confidence": "curated"
   },
   {
     "exerciseId": "1769",
-    "chineseName": "侧卧弯举",
+    "chineseName": "侧卧单臂弯举",
     "confidence": "curated"
   },
   {
     "exerciseId": "1770",
-    "chineseName": "集中弯举",
+    "chineseName": "腿托集中弯举",
     "confidence": "curated"
   },
   {
@@ -6596,37 +6596,37 @@
   },
   {
     "exerciseId": "1772",
-    "chineseName": "反向俯卧撑上提",
+    "chineseName": "反向俯卧撑提肘",
     "confidence": "curated"
   },
   {
     "exerciseId": "1773",
-    "chineseName": "单臂划船毛巾",
+    "chineseName": "毛巾单臂划船",
     "confidence": "curated"
   },
   {
     "exerciseId": "1774",
-    "chineseName": "侧桥髋外展",
+    "chineseName": "侧向支撑髋外展",
     "confidence": "curated"
   },
   {
     "exerciseId": "1775",
-    "chineseName": "侧髋内收平板支撑",
+    "chineseName": "侧平板支撑髋内收",
     "confidence": "curated"
   },
   {
     "exerciseId": "2133",
-    "chineseName": "哑铃农夫行走",
+    "chineseName": "农夫行走",
     "confidence": "curated"
   },
   {
     "exerciseId": "2135",
-    "chineseName": "负重前平板支撑",
+    "chineseName": "负重平板支撑",
     "confidence": "curated"
   },
   {
     "exerciseId": "2136",
-    "chineseName": "哑铃古巴推举",
+    "chineseName": "哑铃古巴推举 V2",
     "confidence": "curated"
   },
   {
@@ -6636,42 +6636,42 @@
   },
   {
     "exerciseId": "2138",
-    "chineseName": "固定自行车单车固定跑步",
+    "chineseName": "动感单车踩踏 v.3",
     "confidence": "curated"
   },
   {
     "exerciseId": "2139",
-    "chineseName": "上肢测功仪单车",
+    "chineseName": "手摇自行车",
     "confidence": "curated"
   },
   {
     "exerciseId": "2141",
-    "chineseName": "椭圆机交叉训练机行走",
+    "chineseName": "椭圆机漫步",
     "confidence": "curated"
   },
   {
     "exerciseId": "2142",
-    "chineseName": "划船测功仪滑雪测功仪",
+    "chineseName": "滑雪机拉力",
     "confidence": "curated"
   },
   {
     "exerciseId": "2143",
-    "chineseName": "哑铃站姿肩环绕",
+    "chineseName": "哑铃站姿世界环绕",
     "confidence": "curated"
   },
   {
     "exerciseId": "2144",
-    "chineseName": "拉力器坐姿推胸",
+    "chineseName": "绳索坐姿推胸",
     "confidence": "curated"
   },
   {
     "exerciseId": "2186",
-    "chineseName": "曲杆下斜臂屈伸",
+    "chineseName": "EZ杠下斜臂屈伸",
     "confidence": "curated"
   },
   {
     "exerciseId": "2187",
-    "chineseName": "杠铃窄握反向卧推",
+    "chineseName": "杠铃反握窄距卧推",
     "confidence": "curated"
   },
   {
@@ -6691,7 +6691,7 @@
   },
   {
     "exerciseId": "2203",
-    "chineseName": "泡沫轴坐姿屈肌下压后缩",
+    "chineseName": "泡沫轴坐姿肩部屈肌下压后缩拉伸",
     "confidence": "curated"
   },
   {
@@ -6701,7 +6701,7 @@
   },
   {
     "exerciseId": "2205",
-    "chineseName": "泡沫轴髋背阔肌拉伸",
+    "chineseName": "泡沫轴髋部背阔肌拉伸",
     "confidence": "curated"
   },
   {
@@ -6711,7 +6711,7 @@
   },
   {
     "exerciseId": "2207",
-    "chineseName": "泡沫轴侧背阔肌拉伸",
+    "chineseName": "泡沫轴侧卧背阔肌拉伸",
     "confidence": "curated"
   },
   {
@@ -6721,42 +6721,42 @@
   },
   {
     "exerciseId": "2209",
-    "chineseName": "泡沫轴坐姿单腿屈肌下压后缩",
+    "chineseName": "泡沫轴坐姿单腿肩部屈肌下压后缩拉伸",
     "confidence": "curated"
   },
   {
     "exerciseId": "2271",
-    "chineseName": "左勾拳拳击",
+    "chineseName": "左平勾拳（拳击）",
     "confidence": "curated"
   },
   {
     "exerciseId": "2285",
-    "chineseName": "固定器械直臂上拉",
+    "chineseName": "固定器械仰卧上拉",
     "confidence": "curated"
   },
   {
     "exerciseId": "2286",
-    "chineseName": "固定器械髋伸展",
+    "chineseName": "器械髋部伸展 v.2",
     "confidence": "curated"
   },
   {
     "exerciseId": "2287",
-    "chineseName": "固定器械交替腿举",
+    "chineseName": "器械交替腿举",
     "confidence": "curated"
   },
   {
     "exerciseId": "2288",
-    "chineseName": "固定器械握力器",
+    "chineseName": "器械握力训练",
     "confidence": "curated"
   },
   {
     "exerciseId": "2289",
-    "chineseName": "固定器械提踵",
+    "chineseName": "器械提踵",
     "confidence": "curated"
   },
   {
     "exerciseId": "2292",
-    "chineseName": "哑铃后束飞鸟",
+    "chineseName": "哑铃后束平举",
     "confidence": "curated"
   },
   {
@@ -6771,22 +6771,22 @@
   },
   {
     "exerciseId": "2297",
-    "chineseName": "健身球双手抱头全幅度卷腹",
+    "chineseName": "瑜伽球卷腹 (双手抱头全动作幅度)",
     "confidence": "curated"
   },
   {
     "exerciseId": "2298",
-    "chineseName": "凳上反向划船",
+    "chineseName": "仰卧长凳反向划船",
     "confidence": "curated"
   },
   {
     "exerciseId": "2300",
-    "chineseName": "反向划船屈",
+    "chineseName": "屈膝反向划船",
     "confidence": "curated"
   },
   {
     "exerciseId": "2311",
-    "chineseName": "爬楼机行走",
+    "chineseName": "楼梯机行走",
     "confidence": "curated"
   },
   {
@@ -6796,7 +6796,7 @@
   },
   {
     "exerciseId": "2315",
-    "chineseName": "固定器械旋转小腿",
+    "chineseName": "固定器械旋转提踵",
     "confidence": "curated"
   },
   {
@@ -6806,7 +6806,7 @@
   },
   {
     "exerciseId": "2318",
-    "chineseName": "固定器械肩推举",
+    "chineseName": "固定器械肩推举变式2",
     "confidence": "curated"
   },
   {
@@ -6826,12 +6826,12 @@
   },
   {
     "exerciseId": "2329",
-    "chineseName": "脊柱转体",
+    "chineseName": "坐姿脊柱扭转",
     "confidence": "curated"
   },
   {
     "exerciseId": "2330",
-    "chineseName": "全幅度高位下拉",
+    "chineseName": "绳索全幅度高位下拉",
     "aliases": [
       "高位下拉",
       "背阔肌下拉"
@@ -6915,7 +6915,7 @@
   },
   {
     "exerciseId": "2331",
-    "chineseName": "固定器械交叉训练机自行车",
+    "chineseName": "椭圆机交叉训练",
     "confidence": "curated"
   },
   {
@@ -6925,12 +6925,12 @@
   },
   {
     "exerciseId": "2334",
-    "chineseName": "腿举机仰卧提踵",
+    "chineseName": "仰卧腿举机提踵",
     "confidence": "curated"
   },
   {
     "exerciseId": "2335",
-    "chineseName": "固定器械坐姿提踵",
+    "chineseName": "固定器械坐姿提踵推举",
     "confidence": "curated"
   },
   {
@@ -6940,12 +6940,12 @@
   },
   {
     "exerciseId": "2363",
-    "chineseName": "高双杠宽握臂屈伸",
+    "chineseName": "宽距双杠臂屈伸",
     "confidence": "curated"
   },
   {
     "exerciseId": "2364",
-    "chineseName": "固定器械跪姿宽握臂屈伸",
+    "chineseName": "辅助跪姿宽握胸部臂屈伸",
     "confidence": "curated"
   },
   {
@@ -6955,7 +6955,7 @@
   },
   {
     "exerciseId": "2371",
-    "chineseName": "负重俄罗斯转体",
+    "chineseName": "负重俄罗斯转体 v.2",
     "confidence": "curated"
   },
   {
@@ -6965,17 +6965,17 @@
   },
   {
     "exerciseId": "2398",
-    "chineseName": "跪姿窄握俯卧撑",
+    "chineseName": "跪姿窄距俯卧撑",
     "confidence": "curated"
   },
   {
     "exerciseId": "2399",
-    "chineseName": "拉力器坐姿转体",
+    "chineseName": "绳索坐姿转体",
     "confidence": "curated"
   },
   {
     "exerciseId": "2400",
-    "chineseName": "反向腿弯举拉",
+    "chineseName": "反向腿弯举（绳索）",
     "confidence": "curated"
   },
   {
@@ -6995,22 +6995,22 @@
   },
   {
     "exerciseId": "2404",
-    "chineseName": "曲杆护臂板弯举",
+    "chineseName": "EZ杠托臂弯举",
     "confidence": "curated"
   },
   {
     "exerciseId": "2405",
-    "chineseName": "拉力器护臂板V 杆三头下压",
+    "chineseName": "绳索护臂板V把三头下压",
     "confidence": "curated"
   },
   {
     "exerciseId": "2406",
-    "chineseName": "拉力器护臂板反握三头下压",
+    "chineseName": "绳索反握三头下压",
     "confidence": "curated"
   },
   {
     "exerciseId": "2407",
-    "chineseName": "杠铃护臂板弯举",
+    "chineseName": "杠铃二头弯举板弯举",
     "confidence": "curated"
   },
   {
@@ -7020,27 +7020,27 @@
   },
   {
     "exerciseId": "2429",
-    "chineseName": "卷腹蛙式",
+    "chineseName": "青蛙卷腹",
     "confidence": "curated"
   },
   {
     "exerciseId": "2432",
-    "chineseName": "曲杆窄握卧推",
+    "chineseName": "EZ杠窄握卧推",
     "confidence": "curated"
   },
   {
     "exerciseId": "2459",
-    "chineseName": "轮胎翻转",
+    "chineseName": "翻轮胎",
     "confidence": "curated"
   },
   {
     "exerciseId": "2462",
-    "chineseName": "直杆臂屈伸",
+    "chineseName": "单杠胸部臂屈伸",
     "confidence": "curated"
   },
   {
     "exerciseId": "2464",
-    "chineseName": "拉力器Thibaudeau 皮划艇划船",
+    "chineseName": "绳索Thibaudeau皮划艇划船",
     "confidence": "curated"
   },
   {
@@ -7050,7 +7050,7 @@
   },
   {
     "exerciseId": "2470",
-    "chineseName": "哑铃仰卧地面后束飞鸟",
+    "chineseName": "哑铃仰卧地面后束平举",
     "confidence": "curated"
   },
   {
@@ -7065,17 +7065,17 @@
   },
   {
     "exerciseId": "2611",
-    "chineseName": "固定器械水平腿举",
+    "chineseName": "器械水平单腿蹬举",
     "confidence": "curated"
   },
   {
     "exerciseId": "2612",
-    "chineseName": "训练绳跳绳",
+    "chineseName": "跳绳",
     "confidence": "curated"
   },
   {
     "exerciseId": "2616",
-    "chineseName": "拉力器V 杆窄握下拉",
+    "chineseName": "绳索V把高位下拉",
     "confidence": "curated"
   },
   {
@@ -7090,22 +7090,22 @@
   },
   {
     "exerciseId": "2736",
-    "chineseName": "固定器械反握窄握下拉",
+    "chineseName": "固定器械反握下拉",
     "confidence": "curated"
   },
   {
     "exerciseId": "2741",
-    "chineseName": "曲杆站姿宽握弯举",
+    "chineseName": "EZ杠站姿宽握弯举",
     "confidence": "curated"
   },
   {
     "exerciseId": "2796",
-    "chineseName": "哑铃上步弓步",
+    "chineseName": "哑铃上台阶弓步",
     "confidence": "curated"
   },
   {
     "exerciseId": "2798",
-    "chineseName": "杠铃跳深蹲后撤弓步",
+    "chineseName": "杠铃深蹲跳接后撤弓步",
     "confidence": "curated"
   },
   {
@@ -7120,17 +7120,17 @@
   },
   {
     "exerciseId": "2801",
-    "chineseName": "转体举腿",
+    "chineseName": "扭转举腿 (女性)",
     "confidence": "curated"
   },
   {
     "exerciseId": "2802",
-    "chineseName": "转体举腿",
+    "chineseName": "扭转举腿",
     "confidence": "curated"
   },
   {
     "exerciseId": "2803",
-    "chineseName": "哑铃深蹲支撑",
+    "chineseName": "哑铃支撑深蹲",
     "confidence": "curated"
   },
   {
@@ -7140,7 +7140,7 @@
   },
   {
     "exerciseId": "2808",
-    "chineseName": "哑铃胯下后拉相扑",
+    "chineseName": "哑铃相扑胯下前拉",
     "confidence": "curated"
   },
   {
@@ -7150,17 +7150,17 @@
   },
   {
     "exerciseId": "2812",
-    "chineseName": "哑铃分腿蹲踏步",
+    "chineseName": "哑铃上台阶分腿蹲",
     "confidence": "curated"
   },
   {
     "exerciseId": "2963",
-    "chineseName": "军官椅直腿举腿",
+    "chineseName": "罗马椅直腿悬垂举腿",
     "confidence": "curated"
   },
   {
     "exerciseId": "2987",
-    "chineseName": "负重窄握反手引体向上臂屈伸架",
+    "chineseName": "负重窄握引体向上 (双杠架)",
     "confidence": "curated"
   },
   {
@@ -7175,12 +7175,12 @@
   },
   {
     "exerciseId": "3010",
-    "chineseName": "曲杆仰卧直臂上拉屈",
+    "chineseName": "EZ杠仰卧屈臂上拉",
     "confidence": "curated"
   },
   {
     "exerciseId": "3011",
-    "chineseName": "上斜肩胛俯卧撑",
+    "chineseName": "上斜肩胛骨俯卧撑",
     "confidence": "curated"
   },
   {
@@ -7190,12 +7190,12 @@
   },
   {
     "exerciseId": "3013",
-    "chineseName": "地面低臀桥",
+    "chineseName": "低位臀桥",
     "confidence": "curated"
   },
   {
     "exerciseId": "3016",
-    "chineseName": "弯举",
+    "chineseName": "卷腹起坐",
     "confidence": "curated"
   },
   {
@@ -7205,7 +7205,7 @@
   },
   {
     "exerciseId": "3019",
-    "chineseName": "引体向上",
+    "chineseName": "仰卧板凳引体向上",
     "confidence": "curated"
   },
   {
@@ -7215,12 +7215,12 @@
   },
   {
     "exerciseId": "3116",
-    "chineseName": "弹力带反握下拉固定",
+    "chineseName": "弹力带固定背部反握下拉",
     "confidence": "curated"
   },
   {
     "exerciseId": "3117",
-    "chineseName": "弹力带窄握下拉固定",
+    "chineseName": "弹力带固定背部窄握下拉",
     "confidence": "curated"
   },
   {
@@ -7235,7 +7235,7 @@
   },
   {
     "exerciseId": "3123",
-    "chineseName": "弹力带坐姿弯举",
+    "chineseName": "弹力带坐姿肱二头肌弯举",
     "confidence": "curated"
   },
   {
@@ -7260,12 +7260,12 @@
   },
   {
     "exerciseId": "3145",
-    "chineseName": "俯卧撑加强",
+    "chineseName": "俯卧撑加前锯肌推",
     "confidence": "curated"
   },
   {
     "exerciseId": "3147",
-    "chineseName": "骨盆卷动",
+    "chineseName": "骨盆后倾卷动",
     "confidence": "curated"
   },
   {
@@ -7300,37 +7300,37 @@
   },
   {
     "exerciseId": "3167",
-    "chineseName": "毛巾划船下蹲",
+    "chineseName": "毛巾深蹲划船",
     "confidence": "curated"
   },
   {
     "exerciseId": "3168",
-    "chineseName": "划船下蹲",
+    "chineseName": "深蹲划船",
     "confidence": "curated"
   },
   {
     "exerciseId": "3193",
-    "chineseName": "臀腿挺身",
+    "chineseName": "臀腘挺身",
     "confidence": "curated"
   },
   {
     "exerciseId": "3194",
-    "chineseName": "杠铃弗兰肯斯坦深蹲",
+    "chineseName": "科学怪人深蹲",
     "confidence": "curated"
   },
   {
     "exerciseId": "3195",
-    "chineseName": "固定器械仰卧腿弯举",
+    "chineseName": "固定器械仰卧2-1腿弯举",
     "confidence": "curated"
   },
   {
     "exerciseId": "3200",
-    "chineseName": "固定器械俯身V 杆划船",
+    "chineseName": "器械V把俯身划船",
     "confidence": "curated"
   },
   {
     "exerciseId": "3201",
-    "chineseName": "仰卧起坐四分之一",
+    "chineseName": "四分之一仰卧起坐",
     "confidence": "curated"
   },
   {
@@ -7340,7 +7340,7 @@
   },
   {
     "exerciseId": "3203",
-    "chineseName": "半程仰卧起坐抱头",
+    "chineseName": "抱头半程仰卧起坐",
     "confidence": "curated"
   },
   {
@@ -7360,32 +7360,32 @@
   },
   {
     "exerciseId": "3213",
-    "chineseName": "左右触脚",
+    "chineseName": "左右交替触足 (男性)",
     "confidence": "curated"
   },
   {
     "exerciseId": "3214",
-    "chineseName": "环绕触脚分开",
+    "chineseName": "展臂环绕触脚尖",
     "confidence": "curated"
   },
   {
     "exerciseId": "3215",
-    "chineseName": "反向合掌环绕触脚",
+    "chineseName": "双手反向相扣环绕摸趾 (男性)",
     "confidence": "curated"
   },
   {
     "exerciseId": "3216",
-    "chineseName": "胸触俯卧撑",
+    "chineseName": "触胸俯卧撑",
     "confidence": "curated"
   },
   {
     "exerciseId": "3217",
-    "chineseName": "印度俯卧撑改良",
+    "chineseName": "改良版印度俯卧撑",
     "confidence": "curated"
   },
   {
     "exerciseId": "3218",
-    "chineseName": "合掌环绕触脚",
+    "chineseName": "双手相扣环绕摸趾",
     "confidence": "curated"
   },
   {
@@ -7400,7 +7400,7 @@
   },
   {
     "exerciseId": "3221",
-    "chineseName": "半程屈",
+    "chineseName": "半蹲",
     "confidence": "curated"
   },
   {
@@ -7410,7 +7410,7 @@
   },
   {
     "exerciseId": "3223",
-    "chineseName": "星形跳",
+    "chineseName": "星星跳 (男性)",
     "confidence": "curated"
   },
   {
@@ -7420,7 +7420,7 @@
   },
   {
     "exerciseId": "3231",
-    "chineseName": "触脚",
+    "chineseName": "双触足 (男性)",
     "confidence": "curated"
   },
   {
@@ -7430,12 +7430,12 @@
   },
   {
     "exerciseId": "3235",
-    "chineseName": "拉力器反向腿弯举",
+    "chineseName": "绳索辅助反向腿弯举",
     "confidence": "curated"
   },
   {
     "exerciseId": "3236",
-    "chineseName": "跪姿弹力带臀推",
+    "chineseName": "弹力带跪姿臀推",
     "aliases": [
       "弹力带臀推",
       "跪姿髋伸"
@@ -7502,27 +7502,27 @@
   },
   {
     "exerciseId": "3237",
-    "chineseName": "杠铃地雷杆侧平举",
+    "chineseName": "地雷管侧平举",
     "confidence": "curated"
   },
   {
     "exerciseId": "3239",
-    "chineseName": "跪姿平板支撑拍",
+    "chineseName": "跪姿支撑交替摸肩",
     "confidence": "curated"
   },
   {
     "exerciseId": "3240",
-    "chineseName": "哑铃健身球靠墙提踵网球",
+    "chineseName": "靠墙瑜伽球夹网球（膝盖）哑铃提踵",
     "confidence": "curated"
   },
   {
     "exerciseId": "3241",
-    "chineseName": "哑铃健身球靠墙提踵网球",
+    "chineseName": "靠墙瑜伽球夹网球（脚踝）哑铃提踵",
     "confidence": "curated"
   },
   {
     "exerciseId": "3281",
-    "chineseName": "史密斯机全幅度深蹲",
+    "chineseName": "史密斯机全深蹲",
     "confidence": "curated"
   },
   {
@@ -7532,27 +7532,27 @@
   },
   {
     "exerciseId": "3287",
-    "chineseName": "臂屈伸",
+    "chineseName": "肘撑臂屈伸",
     "confidence": "curated"
   },
   {
     "exerciseId": "3288",
-    "chineseName": "臂屈伸韩国",
+    "chineseName": "韩式臂屈伸",
     "confidence": "curated"
   },
   {
     "exerciseId": "3289",
-    "chineseName": "臂屈伸不可能",
+    "chineseName": "极限双杠臂屈伸",
     "confidence": "curated"
   },
   {
     "exerciseId": "3290",
-    "chineseName": "负重单手引体向上",
+    "chineseName": "负重单臂引体向上",
     "confidence": "curated"
   },
   {
     "exerciseId": "3291",
-    "chineseName": "斯塔尔德推举",
+    "chineseName": "斯托德推举 (Stalder press)",
     "confidence": "curated"
   },
   {
@@ -7572,7 +7572,7 @@
   },
   {
     "exerciseId": "3295",
-    "chineseName": "前水平重复",
+    "chineseName": "前水平起",
     "confidence": "curated"
   },
   {
@@ -7587,22 +7587,22 @@
   },
   {
     "exerciseId": "3298",
-    "chineseName": "分腿俄挺",
+    "chineseName": "劈腿俄挺 (Straddle Planche)",
     "confidence": "curated"
   },
   {
     "exerciseId": "3299",
-    "chineseName": "完全俄挺",
+    "chineseName": "俄式挺身",
     "confidence": "curated"
   },
   {
     "exerciseId": "3300",
-    "chineseName": "前倾俄挺",
+    "chineseName": "俄挺前倾",
     "confidence": "curated"
   },
   {
     "exerciseId": "3301",
-    "chineseName": "蛙式俄挺",
+    "chineseName": "青蛙支撑",
     "confidence": "curated"
   },
   {
@@ -7617,7 +7617,7 @@
   },
   {
     "exerciseId": "3304",
-    "chineseName": "猫转体",
+    "chineseName": "Skin the cat (穿猫)",
     "confidence": "curated"
   },
   {
@@ -7627,32 +7627,32 @@
   },
   {
     "exerciseId": "3312",
-    "chineseName": "负重双力臂",
+    "chineseName": "单杠负重双力臂",
     "confidence": "curated"
   },
   {
     "exerciseId": "3313",
-    "chineseName": "负重臂屈伸",
+    "chineseName": "负重单杠臂屈伸",
     "confidence": "curated"
   },
   {
     "exerciseId": "3314",
-    "chineseName": "分腿马耳他",
+    "chineseName": "劈腿马耳他十字 (Straddle Maltese)",
     "confidence": "curated"
   },
   {
     "exerciseId": "3315",
-    "chineseName": "完全马耳他",
+    "chineseName": "玛尔泰十字前倾",
     "confidence": "curated"
   },
   {
     "exerciseId": "3318",
-    "chineseName": "摆动360度",
+    "chineseName": "360度旋转挥击",
     "confidence": "curated"
   },
   {
     "exerciseId": "3327",
-    "chineseName": "全幅度俄挺俯卧撑",
+    "chineseName": "俄式挺身俯卧撑",
     "confidence": "curated"
   },
   {
@@ -7662,27 +7662,27 @@
   },
   {
     "exerciseId": "3361",
-    "chineseName": "跳滑冰",
+    "chineseName": "滑冰跳",
     "confidence": "curated"
   },
   {
     "exerciseId": "3418",
-    "chineseName": "L 字引体向上",
+    "chineseName": "L型引体向上",
     "confidence": "curated"
   },
   {
     "exerciseId": "3419",
-    "chineseName": "地面L 字支撑",
+    "chineseName": "地板L型坐撑",
     "confidence": "curated"
   },
   {
     "exerciseId": "3420",
-    "chineseName": "地面V 字支撑",
+    "chineseName": "地板V字支撑",
     "confidence": "curated"
   },
   {
     "exerciseId": "3433",
-    "chineseName": "打腿",
+    "chineseName": "游泳者踢腿 v.2 (男性)",
     "confidence": "curated"
   },
   {
@@ -7692,22 +7692,22 @@
   },
   {
     "exerciseId": "3523",
-    "chineseName": "凳面双腿臀桥",
+    "chineseName": "双腿长凳臀桥",
     "confidence": "curated"
   },
   {
     "exerciseId": "3533",
-    "chineseName": "股四头肌",
+    "chineseName": "股四头肌拉伸",
     "confidence": "curated"
   },
   {
     "exerciseId": "3541",
-    "chineseName": "哑铃上斜Y 字抬举",
+    "chineseName": "哑铃上斜Y字平举",
     "confidence": "curated"
   },
   {
     "exerciseId": "3542",
-    "chineseName": "哑铃上斜T 字抬举",
+    "chineseName": "哑铃上斜T字平举",
     "confidence": "curated"
   },
   {
@@ -7727,22 +7727,22 @@
   },
   {
     "exerciseId": "3546",
-    "chineseName": "哑铃坐姿交替",
+    "chineseName": "哑铃坐姿交替肩推举",
     "confidence": "curated"
   },
   {
     "exerciseId": "3547",
-    "chineseName": "哑铃坐姿弯举接肩推",
+    "chineseName": "哑铃坐姿弯举接肩推举",
     "confidence": "curated"
   },
   {
     "exerciseId": "3548",
-    "chineseName": "哑铃过顶单臂负重行走",
+    "chineseName": "哑铃单臂过顶负重行走",
     "confidence": "curated"
   },
   {
     "exerciseId": "3552",
-    "chineseName": "快速",
+    "chineseName": "快速小步跑",
     "confidence": "curated"
   },
   {
@@ -7757,12 +7757,12 @@
   },
   {
     "exerciseId": "3562",
-    "chineseName": "杠铃凳面双腿臀桥",
+    "chineseName": "杠铃双腿垫高臀桥",
     "confidence": "curated"
   },
   {
     "exerciseId": "3563",
-    "chineseName": "拉力器单臂下拉",
+    "chineseName": "绳索单臂高位下拉",
     "confidence": "curated"
   },
   {
@@ -7782,12 +7782,12 @@
   },
   {
     "exerciseId": "3637",
-    "chineseName": "跑步",
+    "chineseName": "健腹轮交替提膝跑",
     "confidence": "curated"
   },
   {
     "exerciseId": "3638",
-    "chineseName": "推跑步",
+    "chineseName": "俯卧撑起跑",
     "confidence": "curated"
   },
   {
@@ -7797,42 +7797,42 @@
   },
   {
     "exerciseId": "3640",
-    "chineseName": "卷腹触",
+    "chineseName": "交替触膝卷腹",
     "confidence": "curated"
   },
   {
     "exerciseId": "3641",
-    "chineseName": "负重跪姿摆动踏步",
+    "chineseName": "负重跪姿迈步接挥摆",
     "confidence": "curated"
   },
   {
     "exerciseId": "3642",
-    "chineseName": "负重拉伸弓步",
+    "chineseName": "负重拉伸弓步蹲",
     "confidence": "curated"
   },
   {
     "exerciseId": "3643",
-    "chineseName": "负重哥萨克深蹲",
+    "chineseName": "负重哥萨克深蹲 (男性)",
     "confidence": "curated"
   },
   {
     "exerciseId": "3644",
-    "chineseName": "负重摆动弓步",
+    "chineseName": "负重弓步蹲接挥摆",
     "confidence": "curated"
   },
   {
     "exerciseId": "3645",
-    "chineseName": "单腿直腿臀桥",
+    "chineseName": "单腿伸直臀桥",
     "confidence": "curated"
   },
   {
     "exerciseId": "3655",
-    "chineseName": "高抬腿行走弓步",
+    "chineseName": "行走高抬腿弓步蹲",
     "confidence": "curated"
   },
   {
     "exerciseId": "3656",
-    "chineseName": "跑步短步幅",
+    "chineseName": "短步幅跑步",
     "confidence": "curated"
   },
   {
@@ -7842,7 +7842,7 @@
   },
   {
     "exerciseId": "3663",
-    "chineseName": "反向平板抬腿",
+    "chineseName": "反向平板支撑抬腿",
     "confidence": "curated"
   },
   {
@@ -7852,12 +7852,12 @@
   },
   {
     "exerciseId": "3665",
-    "chineseName": "平板支撑力量点",
+    "chineseName": "力量点平板支撑",
     "confidence": "curated"
   },
   {
     "exerciseId": "3666",
-    "chineseName": "固定器械上斜跑步机行走",
+    "chineseName": "跑步机上斜行走",
     "confidence": "curated"
   },
   {
@@ -7867,7 +7867,7 @@
   },
   {
     "exerciseId": "3669",
-    "chineseName": "站姿弓箭手",
+    "chineseName": "站姿弓箭手式",
     "confidence": "curated"
   },
   {
@@ -7877,7 +7877,7 @@
   },
   {
     "exerciseId": "3671",
-    "chineseName": "踏步滑雪",
+    "chineseName": "滑雪步",
     "confidence": "curated"
   },
   {
@@ -7887,22 +7887,22 @@
   },
   {
     "exerciseId": "3679",
-    "chineseName": "仰卧起坐",
+    "chineseName": "双臂交叉仰卧起坐",
     "confidence": "curated"
   },
   {
     "exerciseId": "3697",
-    "chineseName": "拉力器跪姿绳索后束划船",
+    "chineseName": "绳索跪姿后束划船",
     "confidence": "curated"
   },
   {
     "exerciseId": "3698",
-    "chineseName": "尺蠖式",
+    "chineseName": "尺蠖爬行 v.2",
     "confidence": "curated"
   },
   {
     "exerciseId": "3699",
-    "chineseName": "肩触",
+    "chineseName": "支撑摸肩",
     "confidence": "curated"
   },
   {
@@ -7917,7 +7917,7 @@
   },
   {
     "exerciseId": "3760",
-    "chineseName": "固定器械坐姿卷腹",
+    "chineseName": "固定器械坐姿卷腹变式",
     "confidence": "curated"
   },
   {
@@ -7927,7 +7927,7 @@
   },
   {
     "exerciseId": "3785",
-    "chineseName": "上斜箱上俯卧撑",
+    "chineseName": "垫箱上斜俯卧撑",
     "confidence": "curated"
   },
   {

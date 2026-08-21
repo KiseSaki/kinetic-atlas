@@ -33,12 +33,12 @@ describe('中文动作名称专项审计与清洗', () => {
       ['dumbbell rear fly', '哑铃后束飞鸟'],
       ['archer push up', '弓箭手俯卧撑'],
       ['air bike', '空中单车'],
-      ['45° side bend', '45 度体侧屈'],
+      ['45° side bend', '45度体侧屈'],
       ['dumbbell hammer curl', '哑铃锤式弯举'],
       ['dumbbell goblet squat', '哑铃高脚杯深蹲'],
       ['dumbbell arnold press', '哑铃阿诺德推举'],
       ['dumbbell rear lateral raise', '哑铃后束侧平举'],
-      ['cable standing cross-over high reverse fly', '拉力器站姿交叉反向高位飞鸟'],
+      ['cable standing cross-over high reverse fly', '绳索站姿高位交叉反向飞鸟'],
     ];
     for (const [name, expected] of cases) {
       const raw = rawExercises.find((exercise) => exercise.name.toLowerCase() === name);
