@@ -5,9 +5,10 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { FilterModal } from './FilterModal';
 import { SearchField } from './SearchField';
 import { StatePanel } from './StatePanel';
+import { ExerciseImage } from './ExerciseImage';
 import { exercises } from '@/data';
 import { countActiveFilters, emptyFilters, filterExercises } from '@/services/filter-service';
-import { colors, spacing, typography } from '@/theme/tokens';
+import { colors, radii, spacing, typography } from '@/theme/tokens';
 import type { ExerciseFilters } from '@/types/exercise';
 import { equipmentLabel, targetLabel } from '@/utils/labels';
 
@@ -64,6 +65,7 @@ export function ExercisePickerModal({
         <FlatList
           contentContainerStyle={styles.list}
           data={candidates}
+          initialNumToRender={12}
           keyboardDismissMode="on-drag"
           keyExtractor={(item) => item.id}
           ListEmptyComponent={
@@ -86,6 +88,7 @@ export function ExercisePickerModal({
                 }}
                 style={[styles.row, picked && styles.rowSelected]}
               >
+                <ExerciseImage containerStyle={styles.thumbnail} exercise={item} fallbackIconSize={20} />
                 <View style={styles.copy}>
                   <Text style={styles.name}>{item.chineseName}</Text>
                   <Text numberOfLines={1} style={styles.meta}>{item.name} · {targetLabel(item.target)} · {equipmentLabel(item.equipment)}</Text>
@@ -94,6 +97,7 @@ export function ExercisePickerModal({
               </Pressable>
             );
           }}
+          windowSize={5}
         />
         <FilterModal
           filters={filters}
@@ -117,6 +121,7 @@ const styles = StyleSheet.create({
   list: { paddingHorizontal: spacing.lg, paddingTop: spacing.sm, paddingBottom: spacing.xxl },
   row: { minHeight: 66, flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: spacing.md, paddingHorizontal: spacing.sm, borderBottomWidth: 1, borderBottomColor: colors.border },
   rowSelected: { backgroundColor: colors.surfaceMuted },
+  thumbnail: { width: 52, height: 52, borderRadius: radii.md },
   copy: { flex: 1, minWidth: 0 },
   name: { ...typography.label, color: colors.text, fontSize: 14 },
   meta: { ...typography.body, color: colors.textDim, fontSize: 10, marginTop: 3 },

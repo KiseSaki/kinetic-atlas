@@ -2,6 +2,7 @@ import { useRouter } from 'expo-router';
 import { ArrowLeft, ChevronDown, Plus, Sparkles, X } from 'lucide-react-native';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ExerciseImage } from '@/components/ExerciseImage';
 import { ExercisePickerModal } from '@/components/ExercisePickerModal';
 import { Screen } from '@/components/Screen';
 import { exerciseById } from '@/data';
@@ -208,9 +209,13 @@ export default function CreatePlanScreen() {
 
 function ExerciseRow({ exercise, exerciseName, onRemove, onUpdate }: { exercise: DraftExercise; exerciseName: string; onRemove: () => void; onUpdate: (prescription: ExercisePrescription) => void }) {
   const prescription = exercise.prescription;
+  const fullExercise = exerciseById.get(exercise.exerciseId);
   return (
     <View style={styles.exerciseRow}>
       <View style={styles.exerciseHeader}>
+        {fullExercise ? (
+          <ExerciseImage containerStyle={styles.rowThumbnail} exercise={fullExercise} fallbackIconSize={16} />
+        ) : null}
         <Text style={styles.exerciseName}>{exerciseName}</Text>
         <Pressable accessibilityLabel="移除动作" hitSlop={8} onPress={onRemove}><X color={colors.textDim} size={17} /></Pressable>
       </View>
@@ -269,6 +274,7 @@ const styles = StyleSheet.create({
   addButtonText: { ...typography.label, color: colors.signal, fontSize: 12 },
   exerciseRow: { marginTop: spacing.sm, borderRadius: radii.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.ink, padding: spacing.md },
   exerciseHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.sm },
+  rowThumbnail: { width: 40, height: 40, borderRadius: radii.sm },
   exerciseName: { ...typography.label, color: colors.text, fontSize: 14, flex: 1 },
   prescriptionRow: { flexDirection: 'row', gap: spacing.md, marginTop: spacing.md, flexWrap: 'wrap' },
   numberField: { gap: spacing.xs },
