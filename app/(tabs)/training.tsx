@@ -1,15 +1,15 @@
-import { useRouter } from 'expo-router';
-import { BarChart3, Bot, ClipboardCheck, Flame, ListChecks, Sparkles } from 'lucide-react-native';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Screen } from '@/components/Screen';
 import { MenuRow } from '@/components/shared/MenuRow';
 import { SummaryStat } from '@/components/shared/SummaryStat';
 import { VolumeTrendChart, formatVolume } from '@/components/shared/VolumeTrendChart';
-import { Screen } from '@/components/Screen';
 import { MonthCalendar } from '@/components/training/MonthCalendar';
 import { toLocalDateKey } from '@/services/calendar-service';
 import { computeCurrentStreak, computeCycleStats, computeExerciseFrequency, computeTrainingVolume, computeVolumeTrend, countWorkoutFrequency } from '@/services/statistics-service';
 import { useUserStore } from '@/stores/user-store';
 import { colors, radii, spacing, typography } from '@/theme/tokens';
+import { useRouter } from 'expo-router';
+import { BarChart3, Bot, ClipboardCheck, Flame, ListChecks, Sparkles } from 'lucide-react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 export default function TrainingScreen() {
   const router = useRouter();
@@ -38,8 +38,10 @@ export default function TrainingScreen() {
   const maxTrendSets = Math.max(...volumeTrend.map((point) => point.totalSets), 1);
 
   const beginWorkout = () => {
-    if (!activePlan) return;
-    startWorkout(activePlan.id);
+    if (!activeWorkout) {
+      if (!activePlan) return;
+      startWorkout(activePlan.id);
+    }
     router.push('/workout/active');
   };
 

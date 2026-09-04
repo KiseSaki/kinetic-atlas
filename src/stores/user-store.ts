@@ -1,23 +1,23 @@
+import { exerciseById } from '@/data';
+import { checkAchievements } from '@/services/achievement-service';
+import { exportBackup, parseBackup, summarizeBackup, type BackupSummary } from '@/services/backup-service';
+import { toLocalDateKey } from '@/services/calendar-service';
+import { adjustCurrentSession, advanceCycleIndex, clonePlan, computeExerciseSummary, createInitialSets, createSkipRecord, createWorkoutLog, hasAtLeastOneCompleted, normalizeExerciseSets, recallLastSets, totalRestSeconds } from '@/services/training-cycle-service';
+import type { AchievementId } from '@/types/achievements';
+import type { AISettings, ChatRole, ChatSession } from '@/types/ai';
+import { defaultAISettings } from '@/types/ai';
+import type { BodyWeightRecord, WeightSource } from '@/types/body-weight';
+import type { UserProfile } from '@/types/profile';
+import type { PlanSession, SplitCount, TrainingPlan, WorkoutDraft, WorkoutExerciseResult, WorkoutSet, WorkoutSetPatch, WorkoutSetType } from '@/types/training';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import {
-  defaultProfile,
-  migratePersistedState,
-  partializeUserState,
-  type PersistedUserState,
+    defaultProfile,
+    migratePersistedState,
+    partializeUserState,
+    type PersistedUserState,
 } from './user-persistence';
-import { exerciseById } from '@/data';
-import { advanceCycleIndex, adjustCurrentSession, clonePlan, computeExerciseSummary, createInitialSets, createSkipRecord, createWorkoutLog, hasAtLeastOneCompleted, normalizeExerciseSets, recallLastSets, totalRestSeconds } from '@/services/training-cycle-service';
-import { checkAchievements } from '@/services/achievement-service';
-import { exportBackup, parseBackup, summarizeBackup, type BackupSummary } from '@/services/backup-service';
-import { toLocalDateKey } from '@/services/calendar-service';
-import type { PlanSession, SplitCount, TrainingPlan, WorkoutDraft, WorkoutExerciseResult, WorkoutSet, WorkoutSetPatch, WorkoutSetType } from '@/types/training';
-import type { UserProfile } from '@/types/profile';
-import type { AchievementId } from '@/types/achievements';
-import type { BodyWeightRecord, WeightSource } from '@/types/body-weight';
-import type { AISettings, ChatRole, ChatSession } from '@/types/ai';
-import { defaultAISettings } from '@/types/ai';
 
 const CURRENT_VERSION = 10;
 
@@ -338,6 +338,13 @@ export const useUserStore = create<UserState>()(
         if (!plan) return;
         const session = plan.sessions[plan.currentSessionIndex];
         if (!session) return;
+        // 已有该计划当前训练单元的进行中草稿，保持计时与组数据，不重复重置
+        if (state.activeWorkout && state.activeWorkout.planId === plan.id && state.activeWorkout.planSessionId === session.id) {
+          if (state.activePlanId !== plan.id) {
+            set({ activePlanId: plan.id });
+          }
+          return;
+        }
         const now = new Date().toISOString();
         const exercises = session.exercises
           .slice()
@@ -554,8 +561,8 @@ export const useUserStore = create<UserState>()(
 );
 
 export {
-  defaultProfile,
-  migratePersistedState,
-  partializeUserState,
-  type PersistedUserState,
+    defaultProfile,
+    migratePersistedState,
+    partializeUserState,
+    type PersistedUserState
 } from './user-persistence';

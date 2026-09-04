@@ -1,7 +1,7 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { exerciseById } from '@/data';
 import { useUserStore } from '@/stores/user-store';
 import type { TrainingPlan } from '@/types/training';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const storage = new Map<string, string>();
 
@@ -70,6 +70,22 @@ describe('训练打卡闭环', () => {
 
     useUserStore.getState().updateWorkoutExercise(draft.exercises[0]!.planExerciseId, { completed: true });
     expect(useUserStore.getState().plans[0]!.currentSessionIndex).toBe(0);
+  });
+
+  it('已有进行中草稿时再次调用 startWorkout 保留原 startedAt 与动作数据', () => {
+    const { plan } = makePlan();
+    useUserStore.getState().activatePlan(plan.id);
+    useUserStore.getState().startWorkout(plan.id);
+    const originalDraft = useUserStore.getState().activeWorkout!;
+    const originalStartedAt = originalDraft.startedAt;
+    useUserStore.getState().updateWorkoutExercise(originalDraft.exercises[0]!.planExerciseId, { completed: true });
+
+    // 再次调用 startWorkout（模拟点击继续训练或重复进入）
+    useUserStore.getState().startWorkout(plan.id);
+    const currentDraft = useUserStore.getState().activeWorkout!;
+    expect(currentDraft.id).toBe(originalDraft.id);
+    expect(currentDraft.startedAt).toBe(originalStartedAt);
+    expect(currentDraft.exercises[0]!.completed).toBe(true);
   });
 
   it('完成打卡生成日志并推进周期，同一草稿不能完成两次', () => {
