@@ -102,7 +102,7 @@ export function completedCount(exercises: WorkoutExerciseResult[]): number {
   return exercises.filter((item) => item.completed).length;
 }
 
-/** 由目标组次生成初始逐组行：至少一行，第一行按计划组数，其余行留空待填充。 */
+/** 由目标组次生成初始逐组行：至少一行，所有计划组均带入目标次数作为默认值。 */
 export function createInitialSets(planExercise: Pick<PlanExercise, 'prescription'>): WorkoutSet[] {
   const prescription = planExercise.prescription;
   const planned = prescription.sets >= 1 ? prescription.sets : 1;
@@ -118,15 +118,11 @@ function createEmptySet(index: number, planned: number, prescription: ExercisePr
       ...(typeof prescription.durationSeconds === 'number' ? { durationSeconds: prescription.durationSeconds } : {}),
     };
   }
-  // 仅第一行带出目标次数作为提示，其余行留空待实际填写
-  if (index === 0 && typeof prescription.repMin === 'number') {
-    return {
-      id: `ws-${index}-${Date.now().toString(36)}`,
-      type: 'working',
-      reps: prescription.repMin,
-    };
-  }
-  return { id: `ws-${index}-${Date.now().toString(36)}`, type: 'working' };
+  return {
+    id: `ws-${index}-${Date.now().toString(36)}`,
+    type: 'working',
+    ...(typeof prescription.repMin === 'number' ? { reps: prescription.repMin } : {}),
+  };
 }
 
 /** 从某动作最近一次完成的记录中，带出上一次的逐组数据作为参考；返回可供修改的副本。 */

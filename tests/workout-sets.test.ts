@@ -57,12 +57,12 @@ function startDraft() {
 }
 
 describe('逐组数据纯函数', () => {
-  it('按目标组数生成初始组行，第一行带目标次数', () => {
+  it('按目标组数生成初始组行，所有行均带入目标次数', () => {
     const sets = createInitialSets({ prescription: { sets: 3, repMin: 8, repMax: 12 } });
     expect(sets).toHaveLength(3);
     expect(sets[0]).toMatchObject({ type: 'working', reps: 8 });
-    expect(sets[1]).toMatchObject({ type: 'working' });
-    expect(sets[1]!.reps).toBeUndefined();
+    expect(sets[1]).toMatchObject({ type: 'working', reps: 8 });
+    expect(sets[2]).toMatchObject({ type: 'working', reps: 8 });
   });
 
   it('计时动作初始组行标记为计时并带目标时长', () => {
@@ -91,6 +91,8 @@ describe('逐组数据纯函数', () => {
     const recalled = recallLastSets(undefined, 3, fallback);
     expect(recalled).toHaveLength(3);
     expect(recalled[0]).toMatchObject({ reps: 8 });
+    expect(recalled[1]).toMatchObject({ reps: 8 });
+    expect(recalled[2]).toMatchObject({ reps: 8 });
   });
 
   it('聚合字段只统计正式与递减组，重量取最大，次数取最重组对应次数', () => {
