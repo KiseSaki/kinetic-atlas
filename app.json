@@ -2,7 +2,7 @@
   "expo": {
     "name": "力迹",
     "slug": "kinetic-atlas",
-    "version": "2.2.10",
+    "version": "2.2.11",
     "icon": "./assets/icon.png",
     "orientation": "portrait",
     "userInterfaceStyle": "automatic",
@@ -35,7 +35,7 @@
     },
     "android": {
       "package": "io.github.kisesaki.kineticatlas",
-      "versionCode": 20292,
+      "versionCode": 20293,
       "blockedPermissions": [
         "android.permission.SYSTEM_ALERT_WINDOW",
         "android.permission.READ_EXTERNAL_STORAGE",

@@ -76,7 +76,7 @@ function startsWith(bytes: Uint8Array, header: readonly number[], at = 0): boole
   return header.every((byte, index) => bytes[index + at] === byte);
 }
 
-function hasImageSignature(bytes: Uint8Array, mime: TeachingMediaMime): boolean {
+export function hasImageSignature(bytes: Uint8Array, mime: TeachingMediaMime): boolean {
   switch (mime) {
     case 'image/png': return startsWith(bytes, [137, 80, 78, 71, 13, 10, 26, 10]);
     case 'image/jpeg': return startsWith(bytes, [0xff, 0xd8, 0xff]) && startsWith(bytes, [0xff, 0xd9], bytes.length - 2);

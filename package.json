@@ -1,6 +1,6 @@
 {
   "name": "kinetic-atlas",
-  "version": "2.2.10",
+  "version": "2.2.11",
   "private": true,
   "main": "expo-router/entry",
   "scripts": {
@@ -11,6 +11,7 @@
     "web:clear": "expo start --web --clear",
     "dev:all": "node scripts/dev-all.mjs",
     "media": "node scripts/serve-dataset.mjs",
+    "media:prepare-personal": "node scripts/prepare-personal-media.mjs",
     "data:import": "node scripts/import-dataset.mjs",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",

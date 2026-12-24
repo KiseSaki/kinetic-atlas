@@ -1,5 +1,5 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { ArrowLeft, Bookmark, ChevronDown, ChevronRight, HardDrive, History, Scale, TriangleAlert } from 'lucide-react-native';
+import { ArrowLeft, Bookmark, ChevronDown, ChevronRight, HardDrive, History, RefreshCw, Scale, TriangleAlert } from 'lucide-react-native';
 import { useEffect, useMemo, useState, type PropsWithChildren, type ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { Chip } from '@/components/Chip';
@@ -10,6 +10,7 @@ import { MuscleMap } from '@/components/MuscleMap';
 import { OfflineMediaSaveDialog } from '@/components/OfflineTeachingMedia';
 import { PlanFeedback } from '@/components/plans/PlanPage';
 import { Screen } from '@/components/Screen';
+import { PersonalMediaCheckDialog } from '@/components/settings/PersonalMediaControls';
 import { ActionButton } from '@/components/shared/ActionButton';
 import { SimpleMenuRow } from '@/components/shared/SimpleMenuRow';
 import { SurfaceGroup } from '@/components/shared/SurfaceGroup';
@@ -21,6 +22,7 @@ import { useExerciseWorkoutEntry } from '@/hooks/use-workout-entry';
 import { MAX_COMPARE_EXERCISES } from '@/services/compare-selection';
 import { alternativeCategories, exerciseAlternatives, type AlternativeCategory } from '@/services/exercise-service';
 import { exerciseMuscleMap } from '@/services/muscle-map-service';
+import { isPersonalMediaBuild } from '@/services/personal-media';
 import { useUserStore } from '@/stores/user-store';
 import { useAppearance } from '@/theme/appearance-context';
 import { appearanceTokens } from '@/theme/tokens';
@@ -180,6 +182,7 @@ function ExerciseDetails({ exercise, mediaHeight, compareCount, onOpenHistory, r
   const [showOffline, setShowOffline] = useState(false);
   const showTeaching = !conflict || showOriginal;
   const hasSteps = showTeaching && teaching.steps.values.length > 0;
+  const media = <ExerciseTeachingMedia exercise={exercise} height={mediaHeight} />;
   return (
     <>
       <View style={styles.identity}>
@@ -208,6 +211,12 @@ function ExerciseDetails({ exercise, mediaHeight, compareCount, onOpenHistory, r
         </View>
       )}
       {record && <View style={styles.record}>{record}</View>}
+      {isPersonalMediaBuild ? (
+        <View style={styles.group}>
+          {media}
+          <ActionButton icon={RefreshCw} style={styles.mediaCheck} onPress={() => setShowOffline(true)}>检查本动作更新</ActionButton>
+        </View>
+      ) : null}
       {hasSteps && (
         <DetailSection title={conflict ? '原始动作步骤（待复核）' : '动作步骤'}>
           <SourceLabel>{teaching.steps.language === 'zh' ? '基础说明 · 原始数据' : '基础说明 · 原始英文'}</SourceLabel>
@@ -219,14 +228,16 @@ function ExerciseDetails({ exercise, mediaHeight, compareCount, onOpenHistory, r
           ))}
         </DetailSection>
       )}
-      <ExerciseTeachingMedia exercise={exercise} height={mediaHeight} />
+      {!isPersonalMediaBuild ? media : null}
       <SurfaceGroup>
-        <SimpleMenuRow label="动作历史" icon={History} onPress={onOpenHistory} />
-        <SimpleMenuRow label="离线媒体" icon={HardDrive} onPress={() => setShowOffline(true)} last={!compareCount} />
+        <SimpleMenuRow label="动作历史" icon={History} onPress={onOpenHistory} last={isPersonalMediaBuild && !compareCount} />
+        {!isPersonalMediaBuild ? <SimpleMenuRow label="离线媒体" icon={HardDrive} onPress={() => setShowOffline(true)} last={!compareCount} /> : null}
         {compareCount > 0 && <SimpleMenuRow label="比较已选动作" icon={Scale} value={`${compareCount} / ${MAX_COMPARE_EXERCISES}`}
           onPress={() => router.push('/compare')} last />}
       </SurfaceGroup>
-      {showOffline ? <OfflineMediaSaveDialog name={exercise.chineseName} exerciseIds={[exercise.id]} onClose={() => setShowOffline(false)} /> : null}
+      {showOffline && (isPersonalMediaBuild
+        ? <PersonalMediaCheckDialog name={exercise.chineseName} exerciseId={exercise.id} onClose={() => setShowOffline(false)} />
+        : <OfflineMediaSaveDialog name={exercise.chineseName} exerciseIds={[exercise.id]} onClose={() => setShowOffline(false)} />)}
       {showTeaching && <TeachingNotes teaching={teaching} />}
       <TrainingTargets exercise={exercise} />
       {teaching.cautions.length > 0 && (
@@ -403,6 +414,7 @@ const styles = StyleSheet.create({
   iconAction: { width: touchTargets.android, height: touchTargets.android, alignItems: 'center', justifyContent: 'center', borderRadius: radii.control },
   identity: { gap: spacing.xs },
   record: { paddingVertical: spacing.xs },
+  mediaCheck: { alignSelf: 'flex-start' },
   pressed: { opacity: 0.76 },
   sourceConflict: { gap: spacing.sm, paddingHorizontal: spacing.lg, paddingTop: spacing.md, borderRadius: radii.control, marginBottom: spacing.md },
   sourceConflictTitle: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: spacing.xs },

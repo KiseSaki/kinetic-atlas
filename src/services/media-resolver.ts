@@ -9,6 +9,7 @@ import {
 import { createTeachingMediaCache } from './media-cache-service';
 import { mediaCacheStorage } from './media-cache-storage';
 import type { MediaCacheKind } from './media-cache-types';
+import { isPersonalMediaBuild, personalMedia } from './personal-media';
 import type { NormalizedExercise } from '@/types/exercise';
 
 export type { MediaCacheEntry, MediaCacheKind, MediaCacheUri } from './media-cache-types';
@@ -31,11 +32,13 @@ function getDefaultBaseUrl(): string {
 }
 
 export function resolveImageUrl(exercise: NormalizedExercise): string | null {
+  if (isPersonalMediaBuild) return personalMedia.bundledUri(exercise.id, 'image');
   const resource = authorizedTeachingMedia(exercise.id, 'image');
   return resource?.remoteUrl ?? (mediaBaseUrl && exercise.imagePath ? resolveImageUrlWithBase(exercise, mediaBaseUrl) : null);
 }
 
 export function resolveGifUrl(exercise: NormalizedExercise): string | null {
+  if (isPersonalMediaBuild) return personalMedia.bundledUri(exercise.id, 'gif');
   const resource = authorizedTeachingMedia(exercise.id, 'gif');
   return resource?.remoteUrl ?? (mediaBaseUrl && exercise.gifPath ? resolveGifUrlWithBase(exercise, mediaBaseUrl) : null);
 }

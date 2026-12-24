@@ -19,6 +19,7 @@ import { usePlanEditorForm } from '@/hooks/use-plan-editor-form';
 import { confirmPlanAction, usePlanEditorNavigation } from '@/hooks/use-plan-editor-navigation';
 import { useWorkoutEntry } from '@/hooks/use-workout-entry';
 import { planReminderSettings, supportsPlanReminders } from '@/services/notification-service';
+import { isPersonalMediaBuild } from '@/services/personal-media';
 import { hasPlanEditChanges, previewPlanEdit, type PlanEditPreview } from '@/services/plan-editor-service';
 import { sharePlanFile } from '@/services/plan-file-io';
 import { exportPlanFile } from '@/services/plan-file-service';
@@ -362,8 +363,8 @@ export default function PlanDetailScreen() {
                     onPress={() => void exportFile()}
                   />
                   {fileFeedback ? <View style={styles.notice}><PlanFeedback message={fileFeedback.message} error={Boolean(fileFeedback.error)} /></View> : null}
-                  <SimpleMenuRow icon={HardDrive} label="计划离线媒体"
-                    onPress={() => setShowOffline(true)} />
+                  {!isPersonalMediaBuild ? <SimpleMenuRow icon={HardDrive} label="计划离线媒体"
+                    onPress={() => setShowOffline(true)} /> : null}
                   {!archived ? <SimpleMenuRow icon={Archive} label="归档计划" onPress={() => {
                     confirmPlanAction('归档计划？', '归档后会从当前安排中移除，已完成的训练记录会保留。', '归档', () => changePlan((draftId) => {
                       useUserStore.getState().archivePlan(plan.id, draftId);

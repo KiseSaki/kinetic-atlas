@@ -6,6 +6,7 @@ import { TrainingVenueDialog } from '@/components/ai/TrainingVenueDialog';
 import { PageHeader } from '@/components/PageHeader';
 import { Screen } from '@/components/Screen';
 import { SimpleMenuRow } from '@/components/shared/SimpleMenuRow';
+import { isPersonalMediaBuild } from '@/services/personal-media';
 import { appearanceThemes } from '@/theme/appearance';
 import { useAppearance, useScreenTheme } from '@/theme/appearance-context';
 import { appearanceTokens } from '@/theme/tokens';
@@ -47,7 +48,8 @@ export default function SettingsScreen() {
       <SettingsGroup title="数据管理">
         <SimpleMenuRow icon={Database} label="数据备份" onPress={() => router.push('/settings/backup')} />
         <SimpleMenuRow icon={Cloud} label="远程同步" onPress={() => router.push('/settings/sync')} />
-        <SimpleMenuRow icon={HardDrive} label="离线媒体存储" onPress={() => router.push('/settings/offline-media')} last />
+        <SimpleMenuRow icon={HardDrive} label={isPersonalMediaBuild ? '动作媒体' : '离线媒体存储'}
+          onPress={() => router.push('/settings/offline-media')} last />
       </SettingsGroup>
 
       <View style={styles.section}>

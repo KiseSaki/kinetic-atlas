@@ -11,7 +11,9 @@ import { AchievementToast } from '@/components/AchievementToast';
 import { StatePanel } from '@/components/StatePanel';
 import { PlanReminderListener } from '@/components/training/PlanReminderListener';
 import { WorkoutSaveNotice } from '@/components/training/WorkoutSaveNotice';
+import { useAutomaticPersonalMedia } from '@/hooks/use-personal-media';
 import { playWorkoutRestFeedback, reconcileWorkoutRestNotification, supportsWorkoutRestFeedback, supportsWorkoutRestNotifications } from '@/services/notification-service';
+import { isPersonalMediaBuild } from '@/services/personal-media';
 import { createWorkoutRestFeedback, workoutRestNotification, workoutRestReminderPreference } from '@/services/workout-rest-reminders';
 import { USER_STATE_STORAGE_KEY } from '@/stores/user-persistence';
 import { useUserStore } from '@/stores/user-store';
@@ -38,6 +40,11 @@ function subscribeToHydration(notify: () => void) {
     unsubscribeStart();
     unsubscribeFinish();
   };
+}
+
+function PersonalMediaListener({ ready }: { ready: boolean }) {
+  useAutomaticPersonalMedia(ready);
+  return null;
 }
 
 /** 根部观察休息段，离开训练页及冷启动后仍与系统通知对齐。 */
@@ -200,6 +207,7 @@ export default function RootLayout() {
               <StatusBar style={theme.scheme === 'light' ? 'dark' : 'light'} />
               <WorkoutRestReminderListener ready={isHydrated && !persistenceError} failed={persistenceError !== null} />
               <PlanReminderListener ready={isHydrated && !persistenceError} />
+              {isPersonalMediaBuild ? <PersonalMediaListener ready={isHydrated && !persistenceError} /> : null}
               {persistenceError ? (
                 <View style={styles.restore}>
                   <StatePanel kind="error" title={browserStorageConflict ? '训练数据已在另一标签页更新' : '无法恢复训练数据'}

@@ -22,6 +22,8 @@
 
 [迁移、校验与验收说明](docs/v2.2/2.2.10.md#b118) · [GitHub 发布页](https://github.com/KiseSaki/kinetic-atlas/releases/tag/v2.2.10)
 
+2.2.11 源码支持使用自备素材构建 Android 自用版。公开安装包仍为上方的 2.2.10。[自用构建方式](#android-自用版) · [2.2.11 变更与验收](docs/v2.2/2.2.11.md)
+
 ## 🖼️ 界面预览
 
 第一行是晴岚主题，第二行是暗紫主题。截图中的训练与身体数据均为合成示例。
@@ -192,7 +194,15 @@ pnpm web
 
 备齐有授权的本地素材后，可用 `pnpm dev:all` 同时启动 Expo 和媒体服务，或用 `pnpm media` 单独启动媒体服务。开发模式下，Web 使用本机媒体服务，Android 模拟器使用宿主机地址。真机调试时，可复制 `.env.example` 为 `.env`，再设置 `EXPO_PUBLIC_EXERCISE_ASSET_BASE_URL` 为手机能访问的已授权媒体服务地址。
 
-独立部署预览若需授权媒体，可明确设置 `EXPO_PUBLIC_ENABLE_EXERCISE_MEDIA=1`，并配置 `EXPO_PUBLIC_EXERCISE_ASSET_BASE_URL` 或 `EXPO_PUBLIC_AUTHORIZED_MEDIA_MANIFEST`。正式 APK 使用文字教学与肌群图谱，关闭图片与 GIF 请求。
+独立部署预览若需授权媒体，可明确设置 `EXPO_PUBLIC_ENABLE_EXERCISE_MEDIA=1`，并配置 `EXPO_PUBLIC_EXERCISE_ASSET_BASE_URL` 或 `EXPO_PUBLIC_AUTHORIZED_MEDIA_MANIFEST`。公开 2.2.10 APK 使用文字教学与肌群图谱，关闭图片与 GIF 请求。
+
+### Android 自用版
+
+1. 按标准动作数据的 `imagePath` 和 `gifPath`，将有权使用的素材分别放入源码目录中的 `dataset/images` 和 `dataset/videos`。更新源需通过 HTTPS 提供同样的相对路径。把无凭据、查询参数和片段的基准地址填写到源码目录本地 `.env` 的 `EXPO_PUBLIC_EXERCISE_ASSET_BASE_URL`。
+2. 在源码仓库外准备一份独立的非 Git 构建副本，安装依赖并在副本中运行 `pnpm exec expo prebuild --platform android`。回到源码目录运行 `pnpm media:prepare-personal --project <构建副本目录>`。脚本在副本中写入 Android 内置素材与匹配的媒体配置。使用自己的 Android 签名配置，在副本中构建安装包。更换内置素材或更新源时，重新运行准备脚本再构建。
+3. 更新源应支持条件 GET，返回 `304` 表示内容未变。新对象需提供与内容相符的强 ETag（32 位十六进制 MD5）、`Content-Length` 和 `image/jpeg` 或 `image/gif`，直接返回原始文件。自用构建副本、素材、来源配置、签名及安装包应留在本地。
+
+安装后在「我的 → 设置 → 动作媒体」检查下一练、收藏或全库，也可从动作详情检查单个动作。下一练自动检查默认开启，最多每 24 小时一次，且默认在未计费 Wi‑Fi 上运行。媒体请求按资源路径检查版本，媒体源可据此识别对应的动作。训练记录、体重和密钥不会随媒体请求发送。
 
 ## 🧭 导航与使用说明
 
@@ -319,7 +329,7 @@ kinetic-atlas/
 
 ### ⚠️ 媒体文件限制 (Gym visual)
 
-正式 APK 随附 1,324 个动作的文字资料和肌群图谱。正式配置关闭图片与 GIF 的远程来源。单独部署使用第三方媒体时须取得使用与分发许可，离线缓存按授权清单接收资产。[教学审校记录](docs/v2/teaching-content.md)
+公开 2.2.10 APK 随附 1,324 个动作的文字资料和肌群图谱，关闭图片与 GIF 的远程来源。单独部署使用第三方媒体时须取得使用与分发许可，离线缓存按授权清单接收资产。Android 自用版仅使用构建者自备的素材和配置。[教学审校记录](docs/v2/teaching-content.md)
 
 `dataset` 中的 Gym visual 动作缩略图与动图需单独授权。公开仓库和正式 APK 均排除这些资产。[Gym visual 使用条款](https://gymvisual.com/content/3-terms-and-conditions-of-use)
 

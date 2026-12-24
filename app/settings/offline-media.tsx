@@ -6,16 +6,22 @@ import { formatMediaBytes, OfflineMediaTask, useTeachingMediaCache } from '@/com
 import { PageHeader } from '@/components/PageHeader';
 import { PlanAction, PlanFeedback } from '@/components/plans/PlanPage';
 import { Screen } from '@/components/Screen';
+import { PersonalMediaSettings } from '@/components/settings/PersonalMediaSettings';
 import { SurfaceGroup } from '@/components/shared/SurfaceGroup';
 import { useExerciseCatalog } from '@/hooks/use-exercise-catalog';
 import { confirmPlanAction } from '@/hooks/use-plan-editor-navigation';
 import { authorizedTeachingMedia, teachingMediaCache } from '@/services/media-resolver';
+import { isPersonalMediaBuild } from '@/services/personal-media';
 import { useAppearance } from '@/theme/appearance-context';
 import { appearanceTokens } from '@/theme/tokens';
 
 const { spacing, touchTargets, typography } = appearanceTokens;
 
 export default function OfflineMediaStorageScreen() {
+  return isPersonalMediaBuild ? <PersonalMediaSettings /> : <AuthorizedMediaStorage />;
+}
+
+function AuthorizedMediaStorage() {
   const router = useRouter();
   const { theme: { colors } } = useAppearance();
   const { byId } = useExerciseCatalog();
