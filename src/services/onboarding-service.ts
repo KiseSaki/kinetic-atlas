@@ -52,7 +52,7 @@ export function shouldShowOnboarding(state: { onboardingCompleted: boolean }): b
   return !state.onboardingCompleted;
 }
 
-/** 创建引导各步骤的默认值；跳过的步骤使用此默认值 */
+/** 表单初始值。欢迎页直接进入训练、模板或首页时不提交。 */
 export function getOnboardingDefaults(): OnboardingState {
   return {
     goal: defaultProfile.goal,
@@ -60,8 +60,13 @@ export function getOnboardingDefaults(): OnboardingState {
     availableEquipment: [...defaultProfile.availableEquipment],
     location: defaultProfile.location,
     preferredSplitCount: defaultProfile.preferredSplitCount,
-    preferredSessionDurationMin: 60,
   };
+}
+
+/** 只有走到偏好设置末页才提交，返回欢迎页后保留在表单里的内容仍是草稿。 */
+export function onboardingSubmission(step: OnboardingStepId, state: OnboardingState) {
+  if (step !== 'create-plan') return;
+  return { profile: onboardingStateToProfilePatch(state), weightKg: state.weightKg };
 }
 
 /**
@@ -90,13 +95,13 @@ export function validateOnboardingStep(step: string, value: unknown): boolean {
         if (typeof body.gender !== 'string' || !VALID_GENDERS.includes(body.gender as 'male' | 'female')) return false;
       }
       if (body.age !== undefined) {
-        if (typeof body.age !== 'number' || body.age < 10 || body.age > 100) return false;
+        if (typeof body.age !== 'number' || !Number.isInteger(body.age) || body.age < 10 || body.age > 100) return false;
       }
       if (body.heightCm !== undefined) {
-        if (typeof body.heightCm !== 'number' || body.heightCm < 100 || body.heightCm > 250) return false;
+        if (typeof body.heightCm !== 'number' || !Number.isFinite(body.heightCm) || body.heightCm < 100 || body.heightCm > 250) return false;
       }
       if (body.weightKg !== undefined) {
-        if (typeof body.weightKg !== 'number' || body.weightKg < 20 || body.weightKg > 300) return false;
+        if (typeof body.weightKg !== 'number' || !Number.isFinite(body.weightKg) || body.weightKg < 20 || body.weightKg > 300) return false;
       }
       return true;
     }
@@ -104,10 +109,10 @@ export function validateOnboardingStep(step: string, value: unknown): boolean {
       if (typeof value !== 'object' || value === null) return false;
       const freq = value as Record<string, unknown>;
       if (freq.preferredSplitCount !== undefined) {
-        if (typeof freq.preferredSplitCount !== 'number' || freq.preferredSplitCount < 3 || freq.preferredSplitCount > 7) return false;
+        if (typeof freq.preferredSplitCount !== 'number' || !Number.isInteger(freq.preferredSplitCount) || freq.preferredSplitCount < 3 || freq.preferredSplitCount > 7) return false;
       }
       if (freq.preferredSessionDurationMin !== undefined) {
-        if (typeof freq.preferredSessionDurationMin !== 'number' || freq.preferredSessionDurationMin < 15 || freq.preferredSessionDurationMin > 120) return false;
+        if (typeof freq.preferredSessionDurationMin !== 'number' || !Number.isInteger(freq.preferredSessionDurationMin) || freq.preferredSessionDurationMin < 15 || freq.preferredSessionDurationMin > 120) return false;
       }
       return true;
     }

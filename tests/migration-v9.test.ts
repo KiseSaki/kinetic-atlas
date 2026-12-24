@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { defaultProfile, migratePersistedState, partializeUserState } from '@/stores/user-persistence';
+import { defaultProfile, migratePersistedState, partializeUserState, USER_STATE_VERSION } from '@/stores/user-persistence';
 import { defaultAISettings } from '@/types/ai';
 import type { SplitCount } from '@/types/training';
 
@@ -119,7 +119,7 @@ describe('持久化迁移 v8 -> v9（训练轮次偏好）', () => {
       updatedAt: '2026-01-02T00:00:00.000Z',
     }];
     legacy.activePlanId = 'plan-1';
-    legacy.workoutLogs = [{
+    const legacyLogs = [{
       id: 'log-1',
       sourceDraftId: 'wd-1',
       planId: 'plan-1',
@@ -134,7 +134,7 @@ describe('持久化迁移 v8 -> v9（训练轮次偏好）', () => {
       exercises: [],
       completedCycle: false,
     }];
-    legacy.activeWorkout = {
+    const legacyDraft = {
       id: 'wd-1',
       planId: 'plan-1',
       planSessionId: 's1',
@@ -143,13 +143,15 @@ describe('持久化迁移 v8 -> v9（训练轮次偏好）', () => {
       updatedAt: '2026-08-05T10:30:00.000Z',
       exercises: [],
     };
+    legacy.workoutLogs = legacyLogs;
+    legacy.activeWorkout = legacyDraft;
 
     const migrated = migratePersistedState(legacy);
     expect(migrated.plans[0]!.splitCount).toBe(3);
     expect(migrated.plans[0]!.currentSessionIndex).toBe(1);
     expect(migrated.plans[0]!.cycleNumber).toBe(2);
-    expect(migrated.activeWorkout).toBe(legacy.activeWorkout);
-    expect(migrated.workoutLogs).toEqual(legacy.workoutLogs);
+    expect(migrated.activeWorkout).toEqual({ ...legacyDraft, source: 'plan' });
+    expect(migrated.workoutLogs).toEqual(legacyLogs.map((log) => ({ ...log, source: 'plan' })));
   });
 
   it('迁移保留收藏、AI 设置和引导完成状态', () => {
@@ -161,7 +163,7 @@ describe('持久化迁移 v8 -> v9（训练轮次偏好）', () => {
 
     const migrated = migratePersistedState(legacy);
     expect(migrated.favorites).toEqual(['0025']);
-    expect(migrated.aiSettings.apiKey).toBe('sk-test');
+    expect(migrated.aiSettings.apiKey).toBe('');
     expect(migrated.aiSettings.consentAccepted).toBe(true);
     expect(migrated.aiSettings.enabled).toBe(false);
     expect(migrated.chatSessions).toHaveLength(1);
@@ -181,7 +183,7 @@ describe('持久化迁移 v8 -> v9（训练轮次偏好）', () => {
       updatedAt: '2026-08-01T00:00:00.000Z',
     }];
     legacy.activePlanId = 'plan-v8';
-    legacy.activeWorkout = {
+    const legacyDraft = {
       id: 'draft-v8',
       planId: 'plan-v8',
       planSessionId: 'session-v8',
@@ -190,7 +192,7 @@ describe('持久化迁移 v8 -> v9（训练轮次偏好）', () => {
       updatedAt: '2026-08-05T10:10:00.000Z',
       exercises: [],
     };
-    legacy.workoutLogs = [{
+    const legacyLogs = [{
       id: 'log-v8',
       sourceDraftId: 'draft-v8',
       planId: 'plan-v8',
@@ -205,12 +207,15 @@ describe('持久化迁移 v8 -> v9（训练轮次偏好）', () => {
       exercises: [],
       completedCycle: false,
     }];
-    legacy.bodyWeightRecords = [{
+    legacy.activeWorkout = legacyDraft;
+    legacy.workoutLogs = legacyLogs;
+    const legacyWeight = {
       id: 'weight-v8',
       weightKg: 72.4,
       recordedAt: '2026-08-05T08:00:00.000Z',
       source: 'manual',
-    }];
+    };
+    legacy.bodyWeightRecords = [legacyWeight];
     legacy.chatSessions = [{
       id: 'chat-v8',
       title: '旧对话',
@@ -228,11 +233,12 @@ describe('持久化迁移 v8 -> v9（训练轮次偏好）', () => {
     const migrated = migratePersistedState(legacy);
     expect(migrated.favorites).toEqual(['0025']);
     expect(migrated.plans).toEqual(legacy.plans);
-    expect(migrated.activeWorkout).toEqual(legacy.activeWorkout);
-    expect(migrated.workoutLogs).toEqual(legacy.workoutLogs);
-    expect(migrated.bodyWeightRecords).toEqual(legacy.bodyWeightRecords);
+    expect(migrated.activeWorkout).toEqual({ ...legacyDraft, source: 'plan' });
+    expect(migrated.workoutLogs).toEqual(legacyLogs.map((log) => ({ ...log, source: 'plan' })));
+    expect(migrated.bodyWeightRecords).toEqual([{ ...legacyWeight, localDate: '2026-08-05', dateFromTimestamp: true }]);
+    expect(migratePersistedState(migrated, USER_STATE_VERSION).bodyWeightRecords).toEqual(migrated.bodyWeightRecords);
     expect(migrated.chatSessions).toEqual(legacy.chatSessions);
-    expect(migrated.aiSettings).toEqual(legacy.aiSettings);
+    expect(migrated.aiSettings).toEqual({ apiKey: '', consentAccepted: true, enabled: false, selectedModelId: 'deepseek-v4-pro' });
     expect(migrated.profile.preferredSplitCount).toBe(4);
   });
 });

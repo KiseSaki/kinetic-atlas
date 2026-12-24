@@ -1,6 +1,6 @@
 import { Fragment } from 'react';
 import { Text, type TextProps } from 'react-native';
-import { colors } from '@/theme/tokens';
+import { useScreenTheme } from '@/theme/appearance-context';
 
 interface HighlightedTextProps extends TextProps {
   value: string;
@@ -8,6 +8,7 @@ interface HighlightedTextProps extends TextProps {
 }
 
 export function HighlightedText({ value, query = '', ...props }: HighlightedTextProps) {
+  const highlight = useScreenTheme().colors.actionPrimary;
   const normalized = query.trim();
   if (!normalized) return <Text {...props}>{value}</Text>;
   const index = value.toLowerCase().indexOf(normalized.toLowerCase());
@@ -15,7 +16,7 @@ export function HighlightedText({ value, query = '', ...props }: HighlightedText
   return (
     <Text {...props}>
       {value.slice(0, index)}
-      <Text style={{ color: colors.signal }}>{value.slice(index, index + normalized.length)}</Text>
+      <Text style={{ color: highlight }}>{value.slice(index, index + normalized.length)}</Text>
       <Fragment>{value.slice(index + normalized.length)}</Fragment>
     </Text>
   );

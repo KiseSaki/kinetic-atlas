@@ -48,6 +48,43 @@ export interface NormalizedExercise {
   searchText: string;
 }
 
+export interface CustomExerciseInput {
+  chineseName: string;
+  englishName?: string;
+  exerciseType: ExerciseType;
+  muscleId: string;
+  equipment: string;
+  laterality: Laterality;
+  note?: string;
+}
+
+export interface CustomExercise extends CustomExerciseInput {
+  id: string;
+  createdAt: string;
+  updatedAt: string;
+  archivedAt?: string;
+}
+
+export interface CustomExerciseCatalogItem extends Pick<NormalizedExercise,
+  'id' | 'name' | 'chineseName' | 'category' | 'bodyPart' | 'equipment' | 'target' | 'muscleGroup' | 'secondaryMuscles' |
+  'createdAt' | 'movementPatterns' | 'exerciseType' | 'laterality' | 'environment' | 'searchText'> {
+  source: 'custom';
+  muscleId: string;
+  muscleName: string;
+  archivedAt?: string;
+  instructions?: never;
+  instructionSteps?: never;
+  imagePath?: never;
+  gifPath?: never;
+  attribution?: never;
+  mediaId?: never;
+  difficulty?: never;
+  isBeginnerFriendly?: never;
+  confidence?: never;
+}
+
+export type CatalogExercise = NormalizedExercise | CustomExerciseCatalogItem;
+
 export interface CommonMistake {
   mistake: string;
   reason: string;
@@ -88,7 +125,25 @@ export type ExerciseEnrichmentPatch = Pick<
   ExerciseEnrichment,
   'exerciseId' | 'chineseName' | 'confidence'
 > &
-  Partial<Omit<ExerciseEnrichment, 'exerciseId' | 'chineseName' | 'confidence'>>;
+  Partial<Omit<ExerciseEnrichment, 'exerciseId' | 'chineseName' | 'confidence'>> & {
+    /** 仅记录名称出处。既有目录缺省不代表已复核。 */
+    nameOrigin?: 'rule-derived' | 'legacy-override';
+  };
+
+export type ExerciseTeachingItem<T> = { value: T; source: 'exercise-specific' | 'generic' };
+
+/** 展示层使用字段来源，不从整条数据的推荐置信度推断复核状态。 */
+export interface ExerciseTeaching {
+  nameSource: 'naming-catalog' | 'rule-derived' | 'original';
+  steps: { source: 'original'; language: 'zh' | 'en'; values: string[] };
+  coachingCues: ExerciseTeachingItem<string>[];
+  commonMistakes: ExerciseTeachingItem<CommonMistake>[];
+  breathing?: ExerciseTeachingItem<string>;
+  tempo?: ExerciseTeachingItem<string>;
+  cautions: ExerciseTeachingItem<string>[];
+  regressions: string[];
+  progressions: string[];
+}
 
 export interface ExerciseFilters {
   bodyParts: string[];

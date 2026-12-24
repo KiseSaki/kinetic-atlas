@@ -1,30 +1,28 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { createHash } from 'node:crypto';
 import { translateChineseName } from './chinese-name-translator.mjs';
+import { defaultCatalog, defaultDataset, pathsFromArgs, projectRoot, readJson, uniqueById, writeJson } from './dataset-files.mjs';
 
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const sourcePath = path.join(root, 'dataset', 'data', 'exercises.json');
-const schemaPath = path.join(root, 'dataset', 'data', 'exercises.schema.json');
-const enrichmentPath = path.join(
-  root,
-  'src',
-  'data',
-  'enrichment',
-  'exercise-enrichment.zh-CN.json',
-);
-const aliasesPath = path.join(root, 'src', 'data', 'enrichment', 'muscle-aliases.json');
-const equipmentPath = path.join(root, 'src', 'data', 'enrichment', 'equipment-taxonomy.json');
-const outputDir = path.join(root, 'src', 'data', 'normalized');
+const inputs = pathsFromArgs({
+  'dataset-dir': defaultDataset, enrichment: defaultCatalog, 'output-dir': path.join(projectRoot, 'src/data/normalized'),
+});
+const datasetDir = inputs['dataset-dir'];
+const sourcePath = path.join(datasetDir, 'data', 'exercises.json');
+const schemaPath = path.join(datasetDir, 'data', 'exercises.schema.json');
+const aliasesPath = path.join(projectRoot, 'src/data/enrichment/muscle-aliases.json');
+const equipmentPath = path.join(projectRoot, 'src/data/enrichment/equipment-taxonomy.json');
+const outputDir = inputs['output-dir'];
 const outputPath = path.join(outputDir, 'exercises.normalized.json');
 const reportPath = path.join(outputDir, 'dataset-audit.json');
 
-const raw = JSON.parse(fs.readFileSync(sourcePath, 'utf8'));
-const schema = JSON.parse(fs.readFileSync(schemaPath, 'utf8'));
-const curated = JSON.parse(fs.readFileSync(enrichmentPath, 'utf8'));
-const muscleAliases = JSON.parse(fs.readFileSync(aliasesPath, 'utf8'));
-const equipmentTaxonomy = JSON.parse(fs.readFileSync(equipmentPath, 'utf8'));
-const curatedById = new Map(curated.map((entry) => [entry.exerciseId, entry]));
+const rawSource = fs.readFileSync(sourcePath, 'utf8');
+const rawById = uniqueById(JSON.parse(rawSource), 'id', '原始动作');
+const raw = [...rawById.values()];
+const schema = readJson(schemaPath);
+const muscleAliases = readJson(aliasesPath);
+const equipmentTaxonomy = readJson(equipmentPath);
+const curatedById = uniqueById(readJson(inputs.enrichment), 'exerciseId', '中文名称与教学目录');
 
 const targetZh = {
   abs: '腹肌',
@@ -56,8 +54,7 @@ function list(value) {
   return Array.isArray(value) ? value.filter((item) => typeof item === 'string') : [];
 }
 
-function inferChineseName(exercise) {
-  const curatedEntry = curatedById.get(exercise.id);
+function inferChineseName(exercise, curatedEntry) {
   if (curatedEntry?.chineseName) return curatedEntry.chineseName;
   // 无策展名称时回退到数据驱动的翻译器（最长词组优先，见 chinese-name-translator.mjs）
   return translateChineseName({ name: exercise.name, equipment: exercise.equipment }).chineseName;
@@ -121,13 +118,13 @@ function inferEnvironment(equipment) {
   return meta?.home ? ['home', 'gym'] : ['gym'];
 }
 
-const normalized = raw.map((exercise) => {
-  const curatedEntry = curatedById.get(exercise.id);
+const normalized = [...rawById].map(([id, exercise]) => {
+  const curatedEntry = curatedById.get(id);
   const inferredPatterns = inferPatterns(exercise.name, exercise.target);
   const difficulty = curatedEntry?.difficulty ?? inferDifficulty(exercise);
   const patterns = curatedEntry?.movementPatterns ?? inferredPatterns;
   const environment = curatedEntry?.environment ?? inferEnvironment(exercise.equipment);
-  const chineseName = inferChineseName(exercise);
+  const chineseName = inferChineseName(exercise, curatedEntry);
   const aliases = muscleAliases[exercise.target] ?? [];
   const englishSteps = list(exercise.instruction_steps?.en);
   const chineseSteps = list(exercise.instruction_steps?.zh);
@@ -135,7 +132,7 @@ const normalized = raw.map((exercise) => {
   const chineseInstructions = compact(exercise.instructions?.zh);
 
   return {
-    id: String(exercise.id ?? ''),
+    id,
     name: compact(exercise.name) || `Exercise ${exercise.id}`,
     chineseName,
     category: compact(exercise.category) || 'unknown',
@@ -160,7 +157,7 @@ const normalized = raw.map((exercise) => {
     laterality: curatedEntry?.laterality ?? inferLaterality(exercise.name),
     environment,
     isBeginnerFriendly: difficulty === 'beginner',
-    confidence: curatedEntry ? 'curated' : 'rule-derived',
+    confidence: curatedEntry?.confidence ?? 'rule-derived',
     searchText: [
       exercise.name,
       chineseName,
@@ -181,8 +178,8 @@ const normalized = raw.map((exercise) => {
   };
 });
 
-const imageFiles = fs.readdirSync(path.join(root, 'dataset', 'images')).filter((file) => /\.jpg$/i.test(file));
-const gifFiles = fs.readdirSync(path.join(root, 'dataset', 'videos')).filter((file) => /\.gif$/i.test(file));
+const imageFiles = fs.readdirSync(path.join(datasetDir, 'images')).filter((file) => /\.jpg$/i.test(file));
+const gifFiles = fs.readdirSync(path.join(datasetDir, 'videos')).filter((file) => /\.gif$/i.test(file));
 const fields = [...new Set(raw.flatMap((exercise) => Object.keys(exercise)))];
 const missingByField = Object.fromEntries(
   fields.map((field) => [
@@ -193,7 +190,7 @@ const missingByField = Object.fromEntries(
 );
 
 const report = {
-  generatedAt: new Date().toISOString(),
+  sourceSha256: createHash('sha256').update(rawSource, 'utf8').digest('hex'),
   source: 'hasaneyldrm/exercises-dataset',
   recordCount: raw.length,
   fields,
@@ -203,18 +200,17 @@ const report = {
   imageFiles: imageFiles.length,
   gifFiles: gifFiles.length,
   missingImages: raw.filter(
-    (exercise) => !exercise.image || !fs.existsSync(path.join(root, 'dataset', exercise.image)),
+    (exercise) => !exercise.image || !fs.existsSync(path.join(datasetDir, exercise.image)),
   ).length,
   missingGifs: raw.filter(
-    (exercise) => !exercise.gif_url || !fs.existsSync(path.join(root, 'dataset', exercise.gif_url)),
+    (exercise) => !exercise.gif_url || !fs.existsSync(path.join(datasetDir, exercise.gif_url)),
   ).length,
   missingByField,
   curatedCount: normalized.filter((exercise) => exercise.confidence === 'curated').length,
   derivedCount: normalized.filter((exercise) => exercise.confidence === 'rule-derived').length,
 };
 
-fs.mkdirSync(outputDir, { recursive: true });
-fs.writeFileSync(outputPath, `${JSON.stringify(normalized, null, 2)}\n`, 'utf8');
-fs.writeFileSync(reportPath, `${JSON.stringify(report, null, 2)}\n`, 'utf8');
-console.log(`已标准化 ${normalized.length} 条动作，输出：${path.relative(root, outputPath)}`);
+writeJson(outputPath, normalized);
+writeJson(reportPath, report);
+console.log(`已标准化 ${normalized.length} 条动作，输出：${path.relative(projectRoot, outputPath)}`);
 console.log(JSON.stringify(report, null, 2));

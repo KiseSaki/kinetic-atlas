@@ -1,231 +1,87 @@
-import { useRouter } from 'expo-router';
-import { Check, RefreshCw, ShieldAlert, Sparkles } from 'lucide-react-native';
-import { useMemo, useState } from 'react';
-import { Alert as RNAlert, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
-import { Screen } from '@/components/Screen';
+import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
+import { ChevronRight } from 'lucide-react-native';
+import { useCallback, useMemo, useRef, useState } from 'react';
+import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { PageHeader } from '@/components/PageHeader';
-import { exercises } from '@/data';
+import { Screen } from '@/components/Screen';
+import { SurfaceGroup } from '@/components/shared/SurfaceGroup';
+import { filterTemplatesByGoal, PLAN_TEMPLATES, type TemplateGoal } from '@/services/template-service';
 import { useUserStore } from '@/stores/user-store';
-import { filterTemplatesByGoal, generateFromTemplate, PLAN_TEMPLATES, type PlanTemplate, type TemplateGenerationResult, type TemplateGoal } from '@/services/template-service';
-import { colors, radii, spacing, typography } from '@/theme/tokens';
-import type { TrainingGoal } from '@/types/exercise';
+import { useAppearance } from '@/theme/appearance-context';
+import { appearanceTokens } from '@/theme/tokens';
 
-function confirmWeb(title: string, message: string, onConfirm: () => void): void {  if (Platform.OS === 'web' && typeof window !== 'undefined') {
-    if (window.confirm(`${title}\n\n${message}`)) onConfirm();
-    return;
-  }
-  RNAlert.alert(title, message, [
-    { text: '取消', style: 'cancel' },
-    { text: '确认', onPress: onConfirm },
-  ]);
-}
+const { layout, radii, spacing, touchTargets, typography } = appearanceTokens;
+const goals = [{ id: 'hypertrophy', label: '增肌' }, { id: 'strength', label: '力量' }, { id: 'beginner', label: '新手' }] as const;
 
 export default function TemplatesScreen() {
   const router = useRouter();
+  const { goal, templateId } = useLocalSearchParams<{ goal?: string; templateId?: string }>();
+  const { theme: { colors } } = useAppearance();
   const profile = useUserStore((state) => state.profile);
-  const createPlan = useUserStore((state) => state.createPlan);
-  const activatePlan = useUserStore((state) => state.activatePlan);
-  const [selectedGoal, setSelectedGoal] = useState<TemplateGoal>(() => mapGoal(profile.goal));
-  const [selectedTemplate, setSelectedTemplate] = useState<PlanTemplate | null>(null);
-  const [result, setResult] = useState<TemplateGenerationResult | null>(null);
-  const [saveError, setSaveError] = useState<string | null>(null);
+  const [selectedGoal, setSelectedGoal] = useState<TemplateGoal>(() => {
+    if (goal === 'hypertrophy' || goal === 'strength' || goal === 'beginner') return goal;
+    return profile.goal === 'strength' || profile.goal === 'beginner' ? profile.goal : 'hypertrophy';
+  });
+  const [selectedTemplate, setSelectedTemplate] = useState<string | undefined>(templateId);
+  const selectedCard = useRef<View>(null);
+  useFocusEffect(useCallback(() => {
+    if (Platform.OS !== 'web') return;
+    const frame = requestAnimationFrame(() => selectedCard.current?.focus());
+    return () => cancelAnimationFrame(frame);
+  }, []));
 
-  const filteredTemplates = useMemo(
-    () => filterTemplatesByGoal(PLAN_TEMPLATES, selectedGoal),
-    [selectedGoal],
-  );
-
-  const selectGoal = (goal: TemplateGoal) => {
-    setSelectedGoal(goal);
-    setSelectedTemplate(null);
-    setResult(null);
-    setSaveError(null);
-  };
-
-  const generate = (template: PlanTemplate) => {
-    setSelectedTemplate(template);
-    setSaveError(null);
-    setResult(generateFromTemplate(template, exercises, profile, selectedGoal));
-  };
-
-  const confirmSave = () => {
-    if (!result || !selectedTemplate) return;
-    const sessionsWithExercises = result.sessions
-      .map((session) => ({
-        name: session.name,
-        exercises: session.exercises.map((choice, index) => ({
-          id: `pe-${selectedTemplate.id}-${session.name}-${index}`,
-          exerciseId: choice.exercise.id,
-          order: index,
-          prescription: choice.prescription,
-        })),
-      }))
-      .filter((session) => session.exercises.length > 0);
-    if (!sessionsWithExercises.length) {
-      setSaveError('当前筛选条件下没有可保存的动作，请调整偏好后重试。');
-      return;
-    }
-    const onConfirm = () => {
-      const plan = createPlan({
-        name: `${selectedTemplate.name}计划`,
-        splitCount: selectedTemplate.splitCount as 3 | 4 | 5 | 6 | 7,
-        sessions: sessionsWithExercises,
-      });
-      activatePlan(plan.id);
-      router.replace('/plans');
-    };
-    confirmWeb(
-      '保存模板计划',
-      '将按当前推荐生成并启用一份新计划。已完成的训练历史不受影响，确定保存吗？',
-      onConfirm,
-    );
-  };
+  const templates = useMemo(() => filterTemplatesByGoal(PLAN_TEMPLATES, selectedGoal).sort((left, right) =>
+    Number(right.splitCount === profile.preferredSplitCount) - Number(left.splitCount === profile.preferredSplitCount)),
+  [profile.preferredSplitCount, selectedGoal]);
 
   return (
-    <Screen scroll contentStyle={styles.content}>
-      <PageHeader title="计划模板" onBack={() => router.back()} />
-
-      <Text style={styles.eyebrow}>SMART TEMPLATES</Text>
-      <Text style={styles.title}>从模板开始</Text>
-      <Text style={styles.intro}>模板只提供训练骨架，动作会按你的目标、经验、地点与器械自动推荐，并说明理由与限制。生成结果需你确认后才保存。</Text>
-
-      <View style={styles.field}>
-        <Text style={styles.label}>训练目标</Text>
+    <Screen scroll layout="standard" contentStyle={styles.content}>
+      <PageHeader title="计划模板" onBack={() => { if (router.canGoBack()) router.back(); else router.replace('/plans'); }} style={styles.heading} />
+      <View style={styles.goalPicker}>
+        <Text style={[typography.supporting, { color: colors.textSecondary }]}>训练目标 · 偏好每轮 {profile.preferredSplitCount} 练</Text>
         <View style={styles.chips}>
-          {(['hypertrophy', 'strength', 'beginner'] as TemplateGoal[]).map((goal) => (
-            <Pressable
-              accessibilityRole="button"
-              accessibilityState={{ selected: selectedGoal === goal }}
-              key={goal}
-              onPress={() => selectGoal(goal)}
-              style={[styles.goalChip, selectedGoal === goal && styles.goalChipOn]}
-            >
-              <Text style={[styles.goalChipText, selectedGoal === goal && styles.goalChipTextOn]}>{goalLabel(goal)}</Text>
-            </Pressable>
-          ))}
+          {goals.map(({ id, label }) => {
+            const selected = selectedGoal === id;
+            return <Pressable key={id} accessibilityRole="radio" accessibilityState={{ checked: selected }} aria-checked={selected} onPress={() => {
+              if (selected) return;
+              setSelectedGoal(id);
+              setSelectedTemplate(undefined);
+            }} style={[styles.chip, { backgroundColor: selected ? colors.actionPrimary : colors.surfaceRaised }]}>
+              <Text style={[typography.label, { color: selected ? colors.onActionPrimary : colors.textSecondary }]}>{label}</Text>
+            </Pressable>;
+          })}
         </View>
       </View>
-
-      <View style={styles.list}>
-        {filteredTemplates.map((template) => (
-          <Pressable
-            accessibilityRole="button"
-            key={template.id}
-            onPress={() => generate(template)}
-            style={[styles.templateCard, selectedTemplate?.id === template.id && styles.templateCardOn]}
-          >
-            <View style={styles.templateHeader}>
-              <Text style={styles.templateName}>{template.name}</Text>
-              <Text style={styles.templateBadge}>{template.splitCount} 分化</Text>
+      <SurfaceGroup>
+        {templates.map((template, index) => {
+          const selected = selectedTemplate === template.id;
+          return <Pressable ref={selected ? selectedCard : undefined} key={template.id} accessibilityRole="button" accessibilityState={{ selected }}
+            onPress={() => {
+              setSelectedTemplate(template.id);
+              router.push({ pathname: '/templates/preview', params: { templateId: template.id, goal: selectedGoal, from: 'templates' } });
+            }} style={({ pressed }) => [styles.row, index > 0 && styles.divided, { borderColor: colors.divider },
+              (selected || pressed) && { backgroundColor: colors.surfaceInset }]}>
+            <View style={styles.copy}>
+              <Text style={[typography.body, styles.name, { color: colors.textPrimary }]}>{template.name}</Text>
+              <Text style={[typography.supporting, { color: colors.textSecondary }]}>{template.splitCount} 分化 · {template.sessions.map(({ name }) => name).join(' · ')}</Text>
+              <Text style={[typography.supporting, { color: colors.textSecondary }]}>{template.description}</Text>
             </View>
-            <Text style={styles.templateDesc}>{template.description}</Text>
-            <Text style={styles.templateUnits}>{template.sessions.map((session) => session.name).join(' · ')}</Text>
-          </Pressable>
-        ))}
-      </View>
-
-      {result ? (
-        <View style={styles.resultWrap}>
-          <View style={styles.resultHeader}>
-            <Sparkles color={colors.signal} size={16} />
-            <Text style={styles.resultTitle}>推荐结果</Text>
-            <Pressable accessibilityLabel="重新生成" onPress={() => generate(result.template)} style={styles.regenerate}><RefreshCw color={colors.textMuted} size={16} /></Pressable>
-          </View>
-          {result.note ? (
-            <View style={styles.notice}><ShieldAlert color={colors.signal} size={15} /><Text style={styles.noticeText}>{result.note}</Text></View>
-          ) : null}
-          {result.sessions.map((session, sessionIndex) => (
-            <View key={session.name} style={styles.sessionCard}>
-              <Text style={styles.sessionName}>第 {sessionIndex + 1} 练 · {session.name}</Text>
-              {session.exercises.length ? session.exercises.map((choice) => (
-                <View key={choice.exercise.id} style={styles.choiceRow}>
-                  <View style={styles.choiceIcon}><Check color={colors.ink} size={14} /></View>
-                  <View style={styles.choiceCopy}>
-                    <Text style={styles.choiceName}>{choice.exercise.chineseName}</Text>
-                    <Text style={styles.choiceMeta}>{choice.exercise.name} · {equipmentLabel(choice.exercise.equipment)} · {choice.prescription.sets} 组 × {choice.prescription.repMin ?? '—'}–{choice.prescription.repMax ?? '—'} 次</Text>
-                    <Text style={styles.choiceReason}>推荐：{choice.reason}</Text>
-                    {choice.limitation ? <Text style={styles.choiceLimit}>限制：{choice.limitation}</Text> : null}
-                  </View>
-                </View>
-              )) : <Text style={styles.choiceEmpty}>该训练单元暂无可用动作。</Text>}
-            </View>
-          ))}
-          {saveError ? <Text style={styles.error}>{saveError}</Text> : null}
-          <Pressable accessibilityRole="button" onPress={confirmSave} style={styles.saveButton}>
-            <Text style={styles.saveButtonText}>保存并启用计划</Text>
-          </Pressable>
-          <Text style={styles.disclaimer}>模板与推荐不针对伤病设计，无法保证适合所有人；训练中出现疼痛请停止并寻求专业帮助。</Text>
-        </View>
-      ) : (
-        <Text style={styles.hint}>选择一个模板生成推荐。</Text>
-      )}
+            <ChevronRight size={18} color={colors.textTertiary} accessible={false} />
+          </Pressable>;
+        })}
+      </SurfaceGroup>
     </Screen>
   );
 }
 
-function goalLabel(goal: TemplateGoal): string {
-  if (goal === 'hypertrophy') return '增肌';
-  if (goal === 'strength') return '力量';
-  return '新手';
-}
-
-function mapGoal(goal: TrainingGoal): TemplateGoal {
-  if (goal === 'strength' || goal === 'beginner') return goal;
-  return 'hypertrophy';
-}
-
-function equipmentLabel(value: string): string {
-  const map: Record<string, string> = {
-    'body weight': '徒手',
-    dumbbell: '哑铃',
-    barbell: '杠铃',
-    cable: '绳索',
-    band: '弹力带',
-    'leverage machine': '固定器械',
-    'medicine ball': '药球',
-  };
-  return map[value] ?? value;
-}
-
 const styles = StyleSheet.create({
-  content: { paddingHorizontal: spacing.lg, paddingTop: spacing.sm },
-  eyebrow: { ...typography.data, color: colors.signal, fontSize: 10 },
-  title: { ...typography.display, color: colors.text, fontSize: 31, marginTop: 4 },
-  intro: { ...typography.body, color: colors.textMuted, fontSize: 13, lineHeight: 20, marginTop: spacing.sm, maxWidth: 520 },
-  field: { marginTop: spacing.xl },
-  label: { ...typography.label, color: colors.textMuted, fontSize: 12, marginBottom: spacing.sm },
-  chips: { flexDirection: 'row', gap: spacing.sm, flexWrap: 'wrap' },
-  goalChip: { paddingHorizontal: spacing.lg, height: 36, borderRadius: radii.pill, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
-  goalChipOn: { backgroundColor: colors.signal, borderColor: colors.signal },
-  goalChipText: { ...typography.label, color: colors.textMuted, fontSize: 12 },
-  goalChipTextOn: { color: colors.ink },
-  list: { marginTop: spacing.lg, gap: spacing.md },
-  templateCard: { padding: spacing.lg, borderRadius: radii.lg, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface },
-  templateCardOn: { borderColor: colors.signal },
-  templateHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  templateName: { ...typography.title, color: colors.text, fontSize: 16 },
-  templateBadge: { paddingHorizontal: spacing.sm, paddingVertical: 3, borderRadius: radii.pill, backgroundColor: colors.signalSoft, ...typography.label, color: colors.signal, fontSize: 10 },
-  templateDesc: { ...typography.body, color: colors.textMuted, fontSize: 12, lineHeight: 18, marginTop: spacing.sm },
-  templateUnits: { ...typography.body, color: colors.textDim, fontSize: 11, marginTop: spacing.sm },
-  resultWrap: { marginTop: spacing.xxl },
-  resultHeader: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  resultTitle: { ...typography.title, color: colors.text, fontSize: 18, flex: 1 },
-  regenerate: { width: 34, height: 34, borderRadius: 12, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, alignItems: 'center', justifyContent: 'center' },
-  notice: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginTop: spacing.md, padding: spacing.md, borderRadius: radii.md, backgroundColor: colors.signalSoft },
-  noticeText: { ...typography.body, color: colors.textMuted, fontSize: 11, flex: 1 },
-  sessionCard: { marginTop: spacing.md, borderRadius: radii.lg, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface, padding: spacing.md },
-  sessionName: { ...typography.title, color: colors.text, fontSize: 15, marginBottom: spacing.md },
-  choiceRow: { flexDirection: 'row', gap: spacing.md, paddingVertical: spacing.sm, borderTopWidth: 1, borderTopColor: colors.border },
-  choiceIcon: { width: 26, height: 26, borderRadius: 9, backgroundColor: colors.signal, alignItems: 'center', justifyContent: 'center', marginTop: 2 },
-  choiceCopy: { flex: 1, minWidth: 0 },
-  choiceName: { ...typography.label, color: colors.text, fontSize: 14 },
-  choiceMeta: { ...typography.body, color: colors.textDim, fontSize: 10, marginTop: 2 },
-  choiceReason: { ...typography.body, color: colors.signal, fontSize: 11, marginTop: spacing.sm },
-  choiceLimit: { ...typography.body, color: colors.textDim, fontSize: 11, marginTop: 2 },
-  choiceEmpty: { ...typography.body, color: colors.textDim, fontSize: 12 },
-  error: { ...typography.body, color: colors.danger, fontSize: 12, marginTop: spacing.md },
-  saveButton: { marginTop: spacing.lg, height: 50, borderRadius: radii.pill, backgroundColor: colors.signal, alignItems: 'center', justifyContent: 'center' },
-  saveButtonText: { ...typography.label, color: colors.ink, fontSize: 14 },
-  disclaimer: { ...typography.body, color: colors.textDim, fontSize: 10, lineHeight: 15, textAlign: 'center', marginTop: spacing.md },
-  hint: { ...typography.body, color: colors.textDim, fontSize: 12, marginTop: spacing.xl, textAlign: 'center' },
+  content: { gap: spacing.lg },
+  heading: { marginBottom: 0 },
+  goalPicker: { gap: spacing.sm },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
+  chip: { minHeight: touchTargets.android, borderRadius: radii.control, paddingHorizontal: spacing.lg, justifyContent: 'center' },
+  row: { minHeight: layout.menuRowHeight, padding: spacing.lg, gap: spacing.md, flexDirection: 'row', alignItems: 'center' },
+  divided: { borderTopWidth: StyleSheet.hairlineWidth },
+  copy: { flex: 1, minWidth: 0, gap: spacing.xs },
+  name: { fontWeight: '600' },
 });

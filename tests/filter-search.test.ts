@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { exercises } from '@/data';
-import { emptyFilters, filterExercises, filtersFromRouteParams, matchesSearch } from '@/services/filter-service';
+import { countActiveFilters, emptyFilters, filterExercises, filtersFromRouteParams, libraryQuickFilters, matchesSearch } from '@/services/filter-service';
 import { muscleAliases } from '@/utils/labels';
 
 describe('搜索与组合筛选', () => {
@@ -38,15 +38,17 @@ describe('搜索与组合筛选', () => {
     expect(result.every((item) => item.equipment === 'kettlebell')).toBe(true);
   });
 
-  it('首页快捷入口参数能转换为完整筛选状态', () => {
-    const equipment = filtersFromRouteParams({ equipment: 'dumbbell' });
-    expect(equipment.equipment).toEqual(['dumbbell']);
-    expect(filterExercises(exercises, '', equipment).every((item) => item.equipment === 'dumbbell')).toBe(true);
+  it.each(libraryQuickFilters)('$label 保留原地址条件，并筛出真实动作', ({ params }) => {
+    const filters = filtersFromRouteParams(params);
+    const result = filterExercises(exercises, '', filters);
+    expect(countActiveFilters(filters)).toBe(1);
+    expect(result.length).toBeGreaterThan(0);
+    expect(result.length).toBeLessThan(exercises.length);
+    expect(result.every((item) => 'equipment' in params ? item.equipment === params.equipment
+      : 'type' in params ? item.exerciseType === params.type : item.isBeginnerFriendly)).toBe(true);
+  });
 
-    const beginner = filtersFromRouteParams({ beginner: '1' });
-    expect(filterExercises(exercises, '', beginner).every((item) => item.isBeginnerFriendly)).toBe(true);
-
-    const compound = filtersFromRouteParams({ type: 'compound' });
-    expect(filterExercises(exercises, '', compound).every((item) => item.exerciseType === 'compound')).toBe(true);
+  it('清空组合条件和搜索词后恢复完整动作库', () => {
+    expect(filterExercises(exercises, '', emptyFilters)).toEqual(exercises);
   });
 });

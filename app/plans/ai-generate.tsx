@@ -1,632 +1,717 @@
-import { useRouter } from 'expo-router';
-import {
-  ArrowLeft,
-  Bot,
-  Check,
-  ChevronDown,
-  Plus,
-  RefreshCw,
-  Search,
-  Sparkles,
-  TriangleAlert,
-  X,
-} from 'lucide-react-native';
-import { useMemo, useState } from 'react';
-import {
-  ActivityIndicator,
-  Alert as RNAlert,
-  FlatList,
-  Modal,
-  Platform,
-  Pressable,
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
-} from 'react-native';
-import { Screen } from '@/components/Screen';
-import { StatePanel } from '@/components/StatePanel';
+import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
+import { ChevronDown, ChevronRight, ChevronUp, ListRestart, Pencil, Sparkles } from 'lucide-react-native';
+import { useCallback, useRef, useState } from 'react';
+import { BackHandler, Keyboard, Platform, Pressable, StyleSheet, Text, TextInput, useWindowDimensions, View, type GestureResponderEvent, type ScrollView } from 'react-native';
 import { AIConsentModal } from '@/components/ai/AIConsentModal';
-import { exercises as allExercises, exerciseById } from '@/data';
-import { generateAndMatchPlan, aiPlanToCreateInput } from '@/services/ai-service';
+import { TrainingAdjustmentReview } from '@/components/ai/TrainingAdjustmentReview';
+import { TrainingAdjustmentSuggestions } from '@/components/ai/TrainingAdjustmentSuggestions';
+import { AdjustmentChoice, TrainingConditionsEditor } from '@/components/ai/TrainingConditionFields';
+import { TrainingIntentEditor } from '@/components/ai/TrainingIntentEditor';
+import { TrainingVenueDialog } from '@/components/ai/TrainingVenueDialog';
+import { TrainingShortStrategyChoice } from '@/components/ai/TrainingShortStrategyChoice';
+import { TrainingShortPresetPanel } from '@/components/ai/TrainingShortPresetPanel';
+import { readTemplateTimeHandoff } from '@/components/ai/template-time-handoff';
+import { PageHeader } from '@/components/PageHeader';
+import { PlanAction, PlanFeedback } from '@/components/plans/PlanPage';
+import { PlanSessionOverview } from '@/components/plans/PlanSessionOverview';
+import { Screen } from '@/components/Screen';
+import { SimpleMenuRow } from '@/components/shared/SimpleMenuRow';
+import { SurfaceGroup } from '@/components/shared/SurfaceGroup';
+import { TodayTrainingDecision } from '@/components/training/TodayTrainingDecision';
+import { useWorkoutFooterTap } from '@/components/training/use-workout-footer-tap';
+import { useWorkoutKeyboardInset } from '@/components/training/use-workout-position';
+import { useWorkoutReferenceTime } from '@/components/training/use-workout-reference-time';
+import { conditionChanges, conditionSummary, trainingMinutes } from '@/components/training/workout-condition-display';
+import { exerciseById, exercises as allExercises } from '@/data';
+import { currentAISettings, useActiveAISettings } from '@/hooks/use-ai-credential';
+import { useAIRequestPreview } from '@/hooks/use-ai-request-preview';
 import { buildAIContext } from '@/services/ai-prompt-builder';
-import { latestWeight } from '@/services/body-weight-service';
-import { matchesSearch } from '@/services/filter-service';
-import { useUserStore } from '@/stores/user-store';
-import { colors, radii, spacing, typography } from '@/theme/tokens';
-import type { AIGeneratedPlanPreview, ExerciseMatchResult } from '@/types/ai';
-import type { SplitCount } from '@/types/training';
-import { equipmentLabel, goalLabels, targetLabel } from '@/utils/labels';
+import { isAIScenarioAuthorized } from '@/services/ai-service';
+import { requiredExerciseFacilities } from '@/services/exercise-facility-service';
+import { PLAN_TEMPLATES } from '@/services/template-service';
+import { todayTrainingFacts } from '@/services/today-training-decision-service';
+import {
+  buildOriginalTrainingAdjustment, buildTrainingAdjustment, chooseTrainingAdjustmentExercise, trainingAdjustmentSuggestions, type TrainingAdjustmentPreview,
+} from '@/services/training-adjustment-service';
+import { trainingAdjustmentCoverage, type TrainingIntentForm } from '@/services/training-adjustment-intent';
+import type { ShortStrategy } from '@/services/training-time-service';
+import { isTrainingShortPresetSelectionCurrent, useTrainingShortPresetStore, type TrainingShortPresetSelection } from '@/stores/training-short-preset-store';
+import { isTrainingVenueCurrent, useTrainingVenueStore, type TrainingVenue } from '@/stores/training-venue-store';
+import { isTrainingAdjustmentCurrent, selectWorkoutLogHistory, useUserStore } from '@/stores/user-store';
+import { selectWorkoutTargetRule, useWorkoutTargetRules, workoutTargetRuleSource } from '@/stores/workout-target-rules';
+import { useAppearance } from '@/theme/appearance-context';
+import { appearanceTokens } from '@/theme/tokens';
+import type { WorkoutConditions } from '@/types/training';
 
-type SplitChoice = SplitCount | 'auto';
-
-const SPLIT_OPTIONS: SplitChoice[] = ['auto', 3, 4, 5, 6, 7];
-
-function confirmWeb(title: string, message: string, onConfirm: () => void): void {
-  if (Platform.OS === 'web' && typeof window !== 'undefined') {
-    if (window.confirm(`${title}\n\n${message}`)) onConfirm();
-    return;
-  }
-  RNAlert.alert(title, message, [
-    { text: '取消', style: 'cancel' },
-    { text: '确认', onPress: onConfirm },
-  ]);
-}
+const { layout, radii, spacing, typography, touchTargets } = appearanceTokens;
+const quickMinutes = ['15', '30', '45'];
 
 export default function AIGeneratePlanScreen() {
   const router = useRouter();
-  const profile = useUserStore((s) => s.profile);
-  const workoutLogs = useUserStore((s) => s.workoutLogs);
-  const bodyWeightRecords = useUserStore((s) => s.bodyWeightRecords);
-  const aiSettings = useUserStore((s) => s.aiSettings);
-  const setAIConsent = useUserStore((s) => s.setAIConsent);
-  const createPlan = useUserStore((s) => s.createPlan);
-  const activatePlan = useUserStore((s) => s.activatePlan);
-
-  const [splitChoice, setSplitChoice] = useState<SplitChoice>('auto');
-  const [loading, setLoading] = useState(false);
+  const { planId, templateId, templateHandoff, view } = useLocalSearchParams<{ planId?: string; templateId?: string; templateHandoff?: string; view?: string }>();
+  const { theme: { colors, scheme } } = useAppearance();
+  const { width } = useWindowDimensions();
+  const keyboardInset = useWorkoutKeyboardInset();
+  const { now: referenceTime } = useWorkoutReferenceTime();
+  const footerTap = useWorkoutFooterTap();
+  const profile = useUserStore((state) => state.profile);
+  const customExercises = useUserStore((state) => state.customExercises);
+  const aiSettings = useActiveAISettings();
+  const plan = useUserStore((state) => state.plans.find((item) => item.id === state.activePlanId && !item.archivedAt));
+  const activeWorkout = useUserStore((state) => state.activeWorkout);
+  const pendingSave = useUserStore((state) => !!state.pendingWorkoutSave);
+  const hasDraft = !!activeWorkout || pendingSave;
+  const history = useUserStore(selectWorkoutLogHistory);
+  const fromTemplate = templateHandoff !== undefined;
+  const directSession = !!planId && !fromTemplate;
+  const decisionEntry = directSession && view === 'today';
+  const [choicePage, setChoicePage] = useState(decisionEntry);
+  const [todayMinutes, setTodayMinutes] = useState<number>();
+  const [scope, setScope] = useState<'session' | 'template'>(planId && !fromTemplate ? 'session' : 'template');
+  const [minutesText, setMinutesText] = useState(profile.preferredSessionDurationMin?.toString() ?? '');
+  const [strategy, setStrategy] = useState<ShortStrategy>('priority');
+  const [minutesFocused, setMinutesFocused] = useState(false);
+  const [customTime, setCustomTime] = useState(!!minutesText && !quickMinutes.includes(minutesText));
+  const [timeError, setTimeError] = useState(false);
+  const [venue, setVenue] = useState<TrainingVenue | null>(null);
+  const [shortPreset, setShortPreset] = useState<TrainingShortPresetSelection>();
+  const venueExpired = useTrainingVenueStore((state) => !!venue && (state.editing === venue || !state.venues.includes(venue)));
+  const presetExpired = useTrainingShortPresetStore(() => !!shortPreset && !isTrainingShortPresetSelectionCurrent(shortPreset));
+  const expired = venueExpired || presetExpired;
+  const preference = { location: profile.location, equipment: profile.availableEquipment, facilities: {} };
+  const [conditions, setConditions] = useState<WorkoutConditions>(preference);
+  const [dialog, setDialog] = useState<'venue' | 'conditions' | 'intent'>();
+  const [sentence, setSentence] = useState('');
+  const [keepCount, setKeepCount] = useState<number>();
+  const [undoIntent, setUndoIntent] = useState<TrainingIntentForm>();
+  const [acceptedPreview, setAcceptedPreview] = useState<TrainingAdjustmentPreview>();
+  const sentenceTrigger = useRef<View>(null);
+  const venueTrigger = useRef<View>(null);
+  const conditionsTrigger = useRef<View>(null);
+  const changes = conditionChanges(venue ?? preference, conditions, true);
+  const timeChanged = minutesText !== ((venue?.minutes ?? profile.preferredSessionDurationMin)?.toString() ?? '');
+  const [lockedRowIds, setLockedRowIds] = useState<string[]>([]);
+  const [choosingTemplate, setChoosingTemplate] = useState(false);
+  const [templateChoice, setTemplateChoice] = useState(() => {
+    const entry = PLAN_TEMPLATES.find(({ id }) => id === templateId);
+    const transfer = entry && typeof templateHandoff === 'string' ? readTemplateTimeHandoff(templateHandoff, entry.id) : undefined;
+    const handoff = entry && transfer && entry.goals.includes(transfer.templateGoal) ? transfer : undefined;
+    const template = entry ?? PLAN_TEMPLATES.find((item) => item.splitCount === profile.preferredSplitCount) ?? PLAN_TEMPLATES[0]!;
+    return { template, handoff, expired: fromTemplate && !handoff, reset: false };
+  });
+  const { template, handoff } = templateChoice;
+  const session = plan && (!planId || plan.id === planId) ? plan.sessions[plan.currentSessionIndex] : undefined;
+  const source = scope === 'session' ? session : template;
+  const manualChoices = useRef<{ source: typeof source; choices: Record<string, string> } | null>(null);
+  const [preview, setPreview] = useState<TrainingAdjustmentPreview | null>(null);
+  const [originalPreview, setOriginalPreview] = useState(false);
+  const [suggestion, setSuggestion] = useState<{
+    status: 'checking' | 'adopted' | 'restored';
+    base: TrainingAdjustmentPreview;
+    proposed: TrainingAdjustmentPreview;
+    explanation: string;
+    settings: typeof aiSettings;
+    credentialRevision: number;
+    previous: typeof manualChoices.current;
+    count: number;
+  }>();
   const [error, setError] = useState<string | null>(null);
-  const [preview, setPreview] = useState<AIGeneratedPlanPreview | null>(null);
-  const [consentVisible, setConsentVisible] = useState(false);
-  const [picker, setPicker] = useState<{ sessionIndex: number; exerciseIndex: number } | null>(null);
-  const [pickerQuery, setPickerQuery] = useState('');
-  const [creating, setCreating] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const savingRef = useRef(false);
+  const focusedRef = useRef(false);
+  const scrollRef = useRef<ScrollView>(null);
+  const heading = useRef<View>(null);
+  const minutesInput = useRef<TextInput>(null);
+  const request = useAIRequestPreview(setError);
+  const { loading, cancelPending } = request;
+  const canUseAI = aiSettings.enabled && request.credential.available && preview?.sessions.some(({ rows }) =>
+    rows.some(({ exerciseId }) => exerciseById.has(exerciseId)));
+  const priority = dialog ? (scope === 'session' ? session?.exercises.map(({ exerciseId }) => exerciseId) ?? []
+    : Object.values(handoff?.preferredChoices ?? {})).flatMap((id) => {
+    const exercise = exerciseById.get(id);
+    return exercise ? requiredExerciseFacilities(exercise) : [];
+  }) : [];
 
-  const weight = useMemo(() => latestWeight(bodyWeightRecords), [bodyWeightRecords]);
-
-  // 检查 AI 功能是否可用
-  const apiKeyReady = aiSettings.apiKey.trim().length > 0;
-  const aiEnabled = aiSettings.enabled;
-  const consentAccepted = aiSettings.consentAccepted;
-
-  /** 生成计划 */
-  const handleGenerate = async () => {
-    if (!apiKeyReady || !aiEnabled) return;
-
-    // 首次使用需弹窗同意
-    if (!consentAccepted) {
-      setConsentVisible(true);
-      return;
-    }
-
-    setLoading(true);
-    setError(null);
-    setPreview(null);
-
-    try {
-      const context = buildAIContext(profile, weight, workoutLogs, allExercises);
-      const splitCount = splitChoice === 'auto' ? undefined : splitChoice;
-      const result = await generateAndMatchPlan(aiSettings.apiKey, aiSettings.selectedModelId, context, allExercises, splitCount);
-      setPreview(result);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : '生成计划时出错，请重试');
-    } finally {
-      setLoading(false);
-    }
+  const closeDialog = () => {
+    const trigger = dialog === 'venue' ? venueTrigger : dialog === 'intent' ? sentenceTrigger : conditionsTrigger;
+    setDialog(undefined);
+    requestAnimationFrame(() => trigger.current?.focus());
   };
 
-  /** 同意隐私条款后继续生成 */
-  const handleConsentAccept = () => {
-    setAIConsent(true);
-    setConsentVisible(false);
-    // 同意后自动触发生成
-    setLoading(true);
+  const selectVenue = (target: TrainingVenue | null) => {
+    if (target && !isTrainingVenueCurrent(target)) return;
+    setShortPreset(undefined);
+    setUndoIntent(undefined);
+    setVenue(target);
+    // 只复制这次训练需要的条件，名称和标识只用于选择场地和失效检查。
+    const { location, equipment, facilities } = target ?? preference;
+    setConditions({ location, equipment, facilities });
+    const time = (target?.minutes ?? profile.preferredSessionDurationMin)?.toString() ?? '';
+    setTodayMinutes(target?.minutes);
+    setMinutesText(time);
+    setCustomTime(!!time && !quickMinutes.includes(time));
+    setTimeError(false);
     setError(null);
-    setPreview(null);
-    (async () => {
-      try {
-        const context = buildAIContext(profile, weight, workoutLogs, allExercises);
-        const splitCount = splitChoice === 'auto' ? undefined : splitChoice;
-        const result = await generateAndMatchPlan(aiSettings.apiKey, aiSettings.selectedModelId, context, allExercises, splitCount);
-        setPreview(result);
-      } catch (err) {
-        setError(err instanceof Error ? err.message : '生成计划时出错，请重试');
-      } finally {
-        setLoading(false);
-      }
-    })();
+    closeDialog();
   };
 
-  /** 替换动作 */
-  const handleReplaceExercise = (exerciseId: string) => {
-    if (!picker || !preview) return;
-    const { sessionIndex, exerciseIndex } = picker;
-    const exercise = exerciseById.get(exerciseId);
-    if (!exercise) return;
+  useFocusEffect(useCallback(() => {
+    focusedRef.current = true;
+    return () => { focusedRef.current = false; };
+  }, []));
 
-    const newMatch: ExerciseMatchResult = {
-      exerciseId,
-      exerciseName: exercise.chineseName,
-      matched: true,
-      confidence: 'exact',
-      normalizedName: exercise,
-    };
+  const showTop = useCallback(() => {
+    scrollRef.current?.scrollTo({ y: 0, animated: false });
+    if (Platform.OS === 'web') heading.current?.focus();
+  }, []);
 
-    const newMatches = preview.matches.map((session, si) =>
-      si === sessionIndex
-        ? session.map((m, ei) => (ei === exerciseIndex ? newMatch : m))
-        : session,
-    );
+  const closeSuggestions = useCallback(() => {
+    setSuggestion(undefined);
+    requestAnimationFrame(showTop);
+  }, [showTop]);
 
-    const unmatchedCount = newMatches.flat().filter((m) => !m.matched).length;
-    const warnings: string[] = [];
-    newMatches.forEach((session, si) => {
-      session.forEach((m, ei) => {
-        if (!m.matched) {
-          warnings.push(`「${preview.plan.sessions[si]!.name}」中的「${preview.plan.sessions[si]!.exercises[ei]!.exerciseName}」未匹配到动作库`);
-        }
-      });
+  const returnToForm = useCallback(() => {
+    setPreview(null);
+    setOriginalPreview(false);
+    setAcceptedPreview(undefined);
+    setSuggestion(undefined);
+    setError(null);
+    showTop();
+  }, [showTop, setError]);
+
+  useFocusEffect(useCallback(() => {
+    if (!preview) return;
+    const listener = BackHandler.addEventListener('hardwareBackPress', () => {
+      if (loading) cancelPending();
+      else if (suggestion?.status === 'checking') closeSuggestions();
+      else if (!savingRef.current) returnToForm();
+      return true;
     });
+    return () => listener.remove();
+  }, [preview, loading, cancelPending, returnToForm, suggestion?.status, closeSuggestions]));
 
-    setPreview({ ...preview, matches: newMatches, unmatchedCount, warnings });
-    setPicker(null);
-    setPickerQuery('');
+  const returnToTemplate = () => {
+    if (savingRef.current || loading) return;
+    if (router.canGoBack()) router.back();
+    else router.replace('/templates');
   };
 
-  /** 删除未匹配动作 */
-  const handleDeleteExercise = (sessionIndex: number, exerciseIndex: number) => {
-    if (!preview) return;
-    confirmWeb(
-      '删除动作',
-      '确定从训练单元中删除此动作？',
-      () => {
-        const newPlan = {
-          ...preview.plan,
-          sessions: preview.plan.sessions.map((s, si) =>
-            si === sessionIndex
-              ? { ...s, exercises: s.exercises.filter((_, ei) => ei !== exerciseIndex) }
-              : s,
-          ),
-        };
-        const newMatches = preview.matches.map((s, si) =>
-          si === sessionIndex
-            ? s.filter((_, ei) => ei !== exerciseIndex)
-            : s,
-        );
-        const unmatchedCount = newMatches.flat().filter((m) => !m.matched).length;
-        const warnings: string[] = [];
-        newMatches.forEach((session, si) => {
-          session.forEach((m, ei) => {
-            if (!m.matched) {
-              warnings.push(`「${newPlan.sessions[si]!.name}」中的「${newPlan.sessions[si]!.exercises[ei]!.exerciseName}」未匹配到动作库`);
-            }
-          });
-        });
-        setPreview({ ...preview, plan: newPlan, matches: newMatches, unmatchedCount, warnings });
-      },
-    );
+  const goBack = () => {
+    if (savingRef.current) return;
+    if (loading) cancelPending();
+    else if (preview) returnToForm();
+    else if (decisionEntry && !choicePage) { setChoicePage(true); setError(null); showTop(); }
+    else if (fromTemplate) returnToTemplate();
+    else if (router.canGoBack()) router.back();
+    else router.replace('/plans');
   };
 
-  /** 确认创建计划 */
-  const handleConfirmCreate = () => {
-    if (!preview) return;
-    const input = aiPlanToCreateInput(preview);
-    if (!input) {
-      setError('没有可创建的动作，请替换未匹配动作或重新生成');
+  const previewLocally = (chosenStrategy = strategy, scrollToTop = true) => {
+    if (scope === 'template' && templateChoice.expired) return;
+    if ((venue && !isTrainingVenueCurrent(venue)) || (shortPreset && !isTrainingShortPresetSelectionCurrent(shortPreset))) return;
+    if (scope === 'session' && hasDraft) return;
+    const minutes = trainingMinutes(minutesText);
+    if (!minutes) {
+      setCustomTime(true);
+      setTimeError(true);
+      requestAnimationFrame(() => minutesInput.current?.focus());
       return;
     }
-    // 检查是否有空训练单元
-    for (const session of input.sessions) {
-      if (session.exercises.length === 0) {
-        setError(`训练单元「${session.name}」没有有效动作，请替换或删除未匹配动作`);
-        return;
-      }
+    if (scope === 'session' && (!plan || !session)) {
+      setError('当前计划的下一练已变化，请重新进入本次训练。');
+      return;
     }
-    setCreating(true);
+    Keyboard.dismiss();
+    setError(null);
+    setSuggestion(undefined);
+    const { logs, byLog } = selectWorkoutLogHistory(useUserStore.getState());
+    // 仅保留用户指定的动作。切换取舍时即使该项暂时省略，放宽时间后也能再次选回。
+    const selected = manualChoices.current;
+    const preferredChoices = selected && selected.source === source
+      ? { ...handoff?.preferredChoices, ...selected.choices } : handoff?.preferredChoices;
     try {
-      const plan = createPlan(input);
-      activatePlan(plan.id);
-      router.replace('/plans');
-    } catch {
-      setError('创建计划时出错，请重试');
-    } finally {
-      setCreating(false);
+      setPreview(buildTrainingAdjustment({
+        scope, profile, minutes, ...conditions, ...(venue ? { venue } : {}), strategy: chosenStrategy, customExercises, logs, byLog,
+        ruleFor: (basis) => selectWorkoutTargetRule(useWorkoutTargetRules.getState(), workoutTargetRuleSource(useUserStore.getState().plans, basis)),
+        ...(preferredChoices ? { preferredChoices } : {}),
+        ...(scope === 'session' && plan ? { plan, lockedRowIds } : {
+          template, ...(handoff ? { templateGoal: handoff.templateGoal, lockedChoices: handoff.lockedChoices, originalChoices: handoff.preferredChoices } : {}),
+        }),
+      }));
+      setOriginalPreview(false);
+      setAcceptedPreview(undefined);
+      if (chosenStrategy !== strategy) { setUndoIntent(undefined); setShortPreset(undefined); }
+      setStrategy(chosenStrategy);
+      if (scrollToTop) showTop();
+    } catch (issue) {
+      setError(issue instanceof Error ? issue.message : '暂时无法预览训练方案。');
     }
   };
 
-  const pickerCandidates = useMemo(() => {
-    if (!picker) return [];
-    return allExercises
-      .filter((ex) => matchesSearch(ex, pickerQuery))
-      .slice(0, 60);
-  }, [picker, pickerQuery]);
+  const openOriginalPreview = (availableMinutes?: number) => {
+    if (!plan || !session || hasDraft || expired) return;
+    Keyboard.dismiss();
+    try {
+      const built = buildOriginalTrainingAdjustment({ plan, profile, customExercises, ...conditions,
+        availableMinutes, ...(venue ? { venue } : {}) });
+      setTodayMinutes(availableMinutes);
+      setPreview(built);
+      setOriginalPreview(true);
+      setSuggestion(undefined);
+      setAcceptedPreview(undefined);
+      setError(null);
+      showTop();
+    } catch (issue) {
+      setError(issue instanceof Error ? issue.message : '暂时无法预览原计划。');
+    }
+  };
 
-  // AI 功能不可用时的引导
-  if (!apiKeyReady || !aiEnabled) {
-    return (
-      <Screen contentStyle={styles.screen}>
-        <NavRow title="AI 智能生成" onBack={() => router.back()} />
-        <View style={styles.body}>
-          <StatePanel
-            kind="empty"
-            title="AI 功能未启用"
-            message={
-              !apiKeyReady
-                ? '请先在设置中填写 DeepSeek API Key，才能使用 AI 生成计划。'
-                : 'AI 功能已关闭，请在设置中开启后再使用。'
-            }
-            actionLabel="前往 AI 设置"
-            onAction={() => router.push('/settings/ai')}
-          />
-        </View>
-      </Screen>
-    );
+  const openShortForm = (minutes?: number) => {
+    if (minutes !== undefined && minutes !== trainingMinutes(minutesText)) {
+      setShortPreset(undefined);
+      setMinutesText(String(minutes));
+      setCustomTime(!quickMinutes.includes(String(minutes)));
+    }
+    setTodayMinutes(minutes);
+    setChoicePage(false);
+    setTimeError(false);
+    setError(null);
+    showTop();
+  };
+
+  const askAI = () => {
+    if (!preview?.canApply || !canUseAI || savingRef.current || !isTrainingAdjustmentCurrent(preview)) return;
+    setSuggestion(undefined);
+    setError(null);
+    const context = buildAIContext(profile, null, [], allExercises);
+    request.open({ scenario: 'plan', context, adjustment: preview });
+  };
+
+  const handleConfirmSend = async () => {
+    const response = await request.confirm();
+    if (!focusedRef.current || response?.result.scenario !== 'plan' || response.result.mode !== 'adjustment') return;
+    const { base, preview: proposed, explanation } = response.result;
+    const settings = currentAISettings();
+    if (base !== preview || !isTrainingAdjustmentCurrent(base) || !isAIScenarioAuthorized(settings, 'plan')
+      || !trainingAdjustmentSuggestions(base, proposed)) {
+      setError('方案或授权已变化，请重新预览。');
+      return;
+    }
+    setSuggestion({ status: 'checking', base, proposed, explanation, settings, credentialRevision: response.credentialRevision, previous: manualChoices.current, count: 0 });
+  };
+
+  const adopt = (chosen: TrainingAdjustmentPreview, slots: readonly string[], event?: GestureResponderEvent) => {
+    if (!suggestion || suggestion.status !== 'checking' || preview !== suggestion.base || !slots.length
+      || suggestion.credentialRevision !== request.credential.revision
+      || !trainingAdjustmentSuggestions(suggestion.base, suggestion.proposed) || suggestion.settings !== currentAISettings()
+      || !isTrainingAdjustmentCurrent(suggestion.base) || !isTrainingAdjustmentCurrent(chosen)) {
+      return '训练条件或授权已变化，请重新预览。';
+    }
+    // 采用后底栏会切换为保存或开练，第二次物理点按不应触发新的动作。
+    void footerTap.hold(event);
+    const previous = suggestion.previous;
+    const choices = { ...(previous && previous.source === source ? previous.choices : {}) };
+    for (const { rows } of chosen.sessions) {
+      for (const row of rows) if (slots.includes(row.slotId)) choices[row.slotId] = row.exerciseId;
+    }
+    manualChoices.current = { source, choices };
+    setSuggestion({ ...suggestion, status: 'adopted', count: slots.length });
+    setPreview(chosen);
+    setAcceptedPreview(undefined);
+    setError(null);
+    requestAnimationFrame(showTop);
+    return undefined;
+  };
+
+  const coverage = preview && !originalPreview && trainingAdjustmentCoverage(preview, keepCount);
+  const needsAcceptance = !!coverage && !coverage.met && acceptedPreview !== preview;
+  const persistPreview = async (event?: GestureResponderEvent) => {
+    if (!preview?.canApply || savingRef.current || loading || needsAcceptance || (event && footerTap.isRepeat(event))) return;
+    if (shortPreset && !isTrainingShortPresetSelectionCurrent(shortPreset)) {
+      setError('短练预设或其场地已变化，请重新选择或改为手动设置。');
+      return;
+    }
+    savingRef.current = true;
+    // 写入与防连点同时开始，避免第二下落到下一页的确认组或动作上。
+    const tapReleased = footerTap.hold(event);
+    setSaving(true);
+    setError(null);
+    try {
+      const store = useUserStore.getState();
+      if (preview.kind === 'session') {
+        const result = await store.startAdjustedWorkout(preview);
+        if (result.status === 'blocked') setError(result.message);
+        else {
+          await tapReleased;
+          if (focusedRef.current) router.replace('/workout/active');
+        }
+      } else {
+        const result = await store.saveAdjustedPlan(preview, preview.name);
+        if (result.status === 'blocked') setError(result.message);
+        else {
+          await tapReleased;
+          if (focusedRef.current) router.replace({ pathname: '/plans/[id]', params: { id: result.plan.id } });
+        }
+      }
+    } catch (issue) {
+      setError(issue instanceof Error ? issue.message : '保存失败，请重试。');
+    } finally {
+      savingRef.current = false;
+      setSaving(false);
+    }
+  };
+
+  const busy = loading || saving;
+  const venueTitle = venue?.name ?? '沿用训练偏好';
+  const sessionName = session ? session.name.trim() || `第 ${session.order + 1} 练` : '';
+  const lockCount = scope === 'session' ? lockedRowIds.length : Object.keys(handoff?.lockedChoices ?? {}).length;
+  const chooseTemplate = (item: typeof template) => {
+    setChoosingTemplate(false);
+    if (item.id === template.id && !templateChoice.expired) return;
+    const reset = !!handoff || manualChoices.current?.source === template;
+    manualChoices.current = null;
+    setTemplateChoice({ template: item, handoff: undefined, expired: false, reset });
+    setError(null);
+  };
+  const conflict = scope === 'session' && hasDraft && !saving;
+  const outdated = !!preview?.canApply && !saving && !conflict && !expired && !isTrainingAdjustmentCurrent(preview);
+  const controlsDisabled = busy || expired || outdated || conflict;
+  if (!conflict && suggestion?.status === 'checking') {
+    return <TrainingAdjustmentSuggestions base={suggestion.base} proposed={suggestion.proposed} explanation={suggestion.explanation}
+      stale={suggestion.base !== preview || conflict || expired || outdated || aiSettings !== suggestion.settings || suggestion.credentialRevision !== request.credential.revision}
+      onClose={(event) => { void footerTap.hold(event); closeSuggestions(); }} onAdopt={adopt} />;
+  }
+  const currentForm: TrainingIntentForm = { conditions, minutesText, strategy, lockedRowIds, ...(keepCount ? { keepCount } : {}) };
+  const fillForm = (form: TrainingIntentForm) => {
+    setShortPreset(undefined);
+    if (form.minutesText !== minutesText) setTodayMinutes(trainingMinutes(form.minutesText) || undefined);
+    setConditions(form.conditions);
+    setMinutesText(form.minutesText);
+    setCustomTime(!!form.minutesText && !quickMinutes.includes(form.minutesText));
+    setStrategy(form.strategy);
+    setLockedRowIds([...form.lockedRowIds]);
+    setKeepCount(form.keepCount);
+    setTimeError(false);
+    setError(null);
+  };
+  const useShortPreset = (selection: TrainingShortPresetSelection) => {
+    if (!session || hasDraft || !isTrainingShortPresetSelectionCurrent(selection)) return '短练预设或其场地已变化，请重新选择。';
+    returnToForm();
+    manualChoices.current = null;
+    setSentence('');
+    setUndoIntent(undefined);
+    setVenue(selection.venue);
+    fillForm({ conditions: selection.conditions, strategy: selection.strategy, minutesText: String(selection.minutes),
+      lockedRowIds: lockedRowIds.filter((id) => session.exercises.some((row) => row.id === id)) });
+    setTodayMinutes(selection.minutes);
+    setShortPreset(selection);
+  };
+  const useManualConditions = () => {
+    returnToForm();
+    setShortPreset(undefined);
+    if (venueExpired) selectVenue(null);
+    setChoicePage(false);
+  };
+  const openPlanManagement = (manage: 'next' | 'edit') => {
+    if (plan && session && !hasDraft) router.push({ pathname: '/plans/[id]', params: { id: plan.id, manage } });
+  };
+  if (!conflict && dialog === 'intent' && session && plan) {
+    return <TrainingIntentEditor session={session} plan={plan} now={referenceTime} venue={venue} initial={currentForm} priority={priority}
+      text={sentence} onChangeText={setSentence} onCancel={closeDialog} onConfirm={(value) => {
+        setUndoIntent(currentForm);
+        fillForm(value);
+        closeDialog();
+      }} />;
   }
 
+  const footer = conflict ? (
+    <PlanAction tone="primary" disabled={busy} onPress={() => router.replace('/workout/active')}>{pendingSave ? '处理待保存的打卡' : '继续原训练'}</PlanAction>
+  ) : preview ? (
+    <PlanAction tone="primary" disabled={controlsDisabled || needsAcceptance || !preview.canApply} onPress={persistPreview}>
+      {saving ? '正在保存…' : originalPreview ? '确认按原计划开练' : preview.kind === 'session' ? '应用本次并开练' : '另存计划'}
+    </PlanAction>
+  ) : !choicePage && (scope === 'template' || session) ? (
+    <PlanAction tone="primary" disabled={expired || (scope === 'template' && templateChoice.expired)}
+      onPress={() => previewLocally()}>{scope === 'session' ? '预览本次' : '预览本地方案'}</PlanAction>
+  ) : null;
+  const originalPlan = originalPreview ? preview?.basePlan : undefined;
+  const originalSession = originalPlan?.sessions[originalPlan.currentSessionIndex];
+  const originalNotice = originalPreview && preview?.sessions[0];
+  const originalTooLong = !!originalNotice && todayMinutes !== undefined && originalNotice.originalSeconds > todayMinutes * 60;
+  const pageTitle = originalPreview ? '原计划预览' : preview ? '训练方案预览' : choicePage ? '今日训练'
+    : directSession && sessionName ? `只改本次 · ${sessionName}` : scope === 'session' ? '调整本次训练' : fromTemplate ? '按时间调整模板' : '生成训练计划';
+
   return (
-    <Screen scroll contentStyle={styles.screen}>
-      <NavRow title="AI 智能生成" onBack={() => router.back()} />
-
-      <Text style={styles.eyebrow}>AI PLAN GENERATOR</Text>
-      <Text style={styles.title}>AI 智能生成计划</Text>
-      <Text style={styles.intro}>
-        根据你的训练偏好、身体数据和动作库，AI 自动生成一份完整的循环训练计划。生成后可预览和调整，确认后自动创建。
-      </Text>
-
-      {/* 当前条件摘要 */}
-      <View style={styles.conditionsCard}>
-        <Text style={styles.conditionsTitle}>当前条件</Text>
-        <View style={styles.conditionsGrid}>
-          <ConditionItem label="训练目标" value={goalLabels[profile.goal]} />
-          <ConditionItem label="训练经验" value={profile.experience === 'beginner' ? '初级' : profile.experience === 'intermediate' ? '中级' : '高级'} />
-          <ConditionItem label="训练地点" value={profile.location === 'home' ? '居家' : profile.location === 'gym' ? '健身房' : '户外'} />
-          <ConditionItem label="可用器械" value={profile.availableEquipment.map((e) => equipmentLabel(e)).join('、') || '无'} />
-          {profile.preferredSplitCount ? <ConditionItem label="偏好每轮" value={`${profile.preferredSplitCount} 练`} /> : null}
-          {profile.preferredSessionDurationMin ? <ConditionItem label="每次时长" value={`${profile.preferredSessionDurationMin} 分钟`} /> : null}
-          {weight ? <ConditionItem label="最近体重" value={`${weight.weightKg} kg`} /> : null}
-        </View>
-        <Pressable accessibilityRole="button" onPress={() => router.push('/personalization')} style={styles.adjustButton}>
-          <Text style={styles.adjustText}>调整条件</Text>
-        </Pressable>
+    <Screen scroll layout="standard" scrollRef={scrollRef} style={{ marginBottom: keyboardInset }} contentStyle={styles.content}
+      footer={footer ? <View style={[styles.footer, { backgroundColor: colors.page, borderColor: colors.divider,
+        paddingHorizontal: width <= layout.compactWidth ? spacing.lg : spacing.page }]}>
+        {conflict ? <PlanFeedback error message="已有训练草稿，请先继续原训练或处理待保存的打卡。" /> : null}
+        {error ? <PlanFeedback error message={error} /> : null}
+        {footer}
+      </View> : null}>
+      <View ref={heading} tabIndex={Platform.OS === 'web' ? -1 : undefined}>
+        <PageHeader style={styles.heading} title={pageTitle} onBack={goBack} />
       </View>
-
-      {/* 分化数选择 */}
-      <View style={styles.field}>
-        <Text style={styles.label}>分化数</Text>
-        <View style={styles.chips}>
-          {SPLIT_OPTIONS.map((option) => (
-            <Pressable
-              accessibilityRole="button"
-              accessibilityState={{ selected: splitChoice === option }}
-              key={String(option)}
-              onPress={() => setSplitChoice(option)}
-              style={[styles.splitChip, splitChoice === option && styles.splitChipOn]}
-            >
-              <Text style={[styles.splitNumber, splitChoice === option && styles.splitNumberOn]}>
-                {option === 'auto' ? 'AI 推荐' : option}
-              </Text>
+      {!footer && error ? <PlanFeedback error message={error} /> : null}
+      {!conflict && (expired ? <>
+        <PlanFeedback error message={venueExpired ? '场地已修改或删除，请重新选择场地并预览。' : '短练预设或关联场地已变化，请重新选择或手动设置。'} />
+        <PlanAction disabled={busy} onPress={useManualConditions}>改为手动设置</PlanAction>
+      </> : outdated ? <PlanFeedback error message="原计划或可用条件已变化，请返回修改并重新预览。" /> : null)}
+      {conflict ? null : originalPlan && originalSession && preview ? (
+        <>
+          <View style={styles.field}>
+            <View style={styles.flex}>
+              <Text style={[typography.supporting, { color: colors.textPrimary }]}>{shortPreset ? `${shortPreset.preset.name} · ` : ''}{venueTitle}</Text>
+              <Text style={[typography.supporting, { color: colors.textSecondary }]}>{conditionSummary(preview)}</Text>
+              {!!originalNotice && <Text style={[typography.supporting, { color: colors.textSecondary }]}>
+                预计约 {Math.ceil(originalNotice.originalSeconds / 60)} 分钟{todayMinutes !== undefined ? ` · 本次可用 ${todayMinutes} 分钟` : ''}
+              </Text>}
+            </View>
+            <Pressable accessibilityRole="button" disabled={busy} onPress={returnToForm} style={styles.edit}>
+              <Text style={[typography.supporting, { color: colors.actionPrimary }]}>返回今日选择</Text>
             </Pressable>
-          ))}
-        </View>
-      </View>
-
-      {/* 生成按钮 */}
-      {!preview && (
-        <Pressable
-          accessibilityRole="button"
-          disabled={loading}
-          onPress={handleGenerate}
-          style={[styles.generateButton, loading && styles.buttonDisabled]}
-        >
-          {loading ? (
-            <ActivityIndicator color={colors.ink} size="small" />
-          ) : (
-            <Sparkles color={colors.ink} size={18} />
-          )}
-          <Text style={styles.generateButtonText}>
-            {loading ? 'AI 正在生成...' : '生成计划'}
-          </Text>
-        </Pressable>
-      )}
-
-      {/* 加载状态提示 */}
-      {loading && (
-        <View style={styles.loadingHint}>
-          <Bot color={colors.cyan} size={20} />
-          <Text style={styles.loadingHintText}>
-            AI 正在根据你的信息设计训练计划，通常需要 10-30 秒，请耐心等待...
-          </Text>
-        </View>
-      )}
-
-      {/* 错误提示 */}
-      {error && (
-        <View style={styles.errorCard}>
-          <TriangleAlert color={colors.danger} size={16} />
-          <Text style={styles.errorText}>{error}</Text>
-        </View>
-      )}
-
-      {/* 计划预览 */}
-      {preview && (
-        <View style={styles.previewSection}>
-          <View style={styles.previewHeader}>
-            <View style={styles.previewHeaderLeft}>
-              <Text style={styles.previewEyebrow}>生成结果</Text>
-              <Text style={styles.previewName}>{preview.plan.name}</Text>
-              <Text style={styles.previewMeta}>
-                {preview.plan.splitCount} 分化 · {preview.plan.sessions.length} 个训练单元
-                {preview.unmatchedCount > 0 ? ` · ${preview.unmatchedCount} 个未匹配` : ' · 全部匹配'}
-              </Text>
-            </View>
           </View>
-
-          {/* 未匹配警告 */}
-          {preview.warnings.length > 0 && (
-            <View style={styles.warningsCard}>
-              <View style={styles.warningsHeader}>
-                <TriangleAlert color={colors.danger} size={15} />
-                <Text style={styles.warningsTitle}>{preview.unmatchedCount} 个动作未匹配到动作库</Text>
-              </View>
-              <Text style={styles.warningsDesc}>点击未匹配动作手动选择替换，或删除不需要的动作。</Text>
+          <PlanSessionOverview sessions={originalPlan.sessions} nextIndex={originalPlan.currentSessionIndex} visibleSessionIds={[originalSession.id]} />
+          {originalTooLong ? <PlanFeedback error message="原计划超过本次可用时间，请改选短练或稍后再练。" /> : null}
+          {!preview.canApply && !originalTooLong ? <>
+            <PlanFeedback error message="原动作或器械尚不满足本次条件。请核对实际场地和器械，或选择短练。" />
+            {originalNotice && originalNotice.omittedRows.map(({ slotId, label, reason }) => (
+              <Text key={slotId} style={[typography.supporting, { color: colors.textSecondary }]}>{label} · {reason}</Text>
+            ))}
+            <PlanAction disabled={busy || expired} onPress={() => { returnToForm(); setChoicePage(false); setDialog('conditions'); }}>核对本次场地和器械</PlanAction>
+          </> : null}
+          {preview.canApply ? preview.sessions[0]?.rows.filter(({ notice }) => notice).map(({ slotId, exerciseId, notice }) => (
+            <Text key={slotId} style={[typography.supporting, { color: colors.textSecondary }]}>{exerciseById.get(exerciseId)?.chineseName ?? '自建动作'} · {notice}</Text>
+          )) : null}
+          <PlanAction disabled={busy} onPress={() => { returnToForm(); openShortForm(todayMinutes); }}>改为短练</PlanAction>
+        </>
+      ) : preview ? (
+        <>
+          <View style={styles.field}>
+            <View style={styles.flex}>
+              <Text style={[typography.supporting, { color: colors.textPrimary }]}>{venueTitle}</Text>
+              <Text style={[typography.supporting, { color: colors.textSecondary }]}>{conditionSummary(preview)}</Text>
             </View>
-          )}
-
-          {/* 训练单元列表 */}
-          {preview.plan.sessions.map((session, sessionIndex) => {
-            const sessionMatches = preview.matches[sessionIndex] ?? [];
-            return (
-              <View key={sessionIndex} style={styles.sessionCard}>
-                <View style={styles.sessionHeader}>
-                  <ChevronDown color={colors.textMuted} size={16} />
-                  <Text style={styles.sessionTitle}>{session.name}</Text>
-                  <Text style={styles.sessionCount}>{session.exercises.length} 个动作</Text>
-                </View>
-                {session.exercises.map((exercise, exerciseIndex) => {
-                  const match = sessionMatches[exerciseIndex];
-                  return (
-                    <ExercisePreviewRow
-                      key={exerciseIndex}
-                      exercise={exercise}
-                      match={match}
-                      onReplace={() => setPicker({ sessionIndex, exerciseIndex })}
-                      onDelete={() => handleDeleteExercise(sessionIndex, exerciseIndex)}
-                    />
-                  );
-                })}
-              </View>
-            );
-          })}
-
-          {/* 确认/重新生成按钮 */}
-          <View style={styles.actionsRow}>
-            <Pressable
-              accessibilityRole="button"
-              disabled={creating || loading}
-              onPress={() => {
-                setPreview(null);
+            <Pressable accessibilityRole="button" accessibilityState={{ disabled: busy }} disabled={busy} onPress={returnToForm} style={styles.edit}>
+              <Text style={[typography.supporting, { color: busy ? colors.textDisabled : colors.actionPrimary }]}>返回修改</Text>
+            </Pressable>
+          </View>
+          {suggestion?.status === 'adopted' ? <View style={styles.field}>
+            <Text accessibilityLiveRegion="polite" style={[typography.supporting, styles.flex, { color: colors.textPrimary }]}>
+              已采用 {suggestion.count} 项建议 · 仅更新预览
+            </Text>
+            <Pressable accessibilityRole="button" accessibilityState={{ disabled: controlsDisabled }} disabled={controlsDisabled}
+              style={styles.edit} onPress={() => {
+                manualChoices.current = suggestion.previous;
+                setPreview(suggestion.base);
+                setSuggestion({ ...suggestion, status: 'restored' });
+                setAcceptedPreview(undefined);
                 setError(null);
-                handleGenerate();
-              }}
-              style={[styles.secondaryAction, (creating || loading) && styles.buttonDisabled]}
-            >
-              <RefreshCw color={colors.cyan} size={16} />
-              <Text style={styles.secondaryActionText}>重新生成</Text>
+              }}>
+              <Text style={[typography.supporting, { color: colors.actionPrimary }]}>撤销采用</Text>
             </Pressable>
-            <Pressable
-              accessibilityRole="button"
-              disabled={creating}
-              onPress={handleConfirmCreate}
-              style={[styles.confirmButton, creating && styles.buttonDisabled]}
-            >
-              {creating ? <ActivityIndicator color={colors.ink} size="small" /> : <Check color={colors.ink} size={16} />}
-              <Text style={styles.confirmButtonText}>确认创建</Text>
-            </Pressable>
-          </View>
-        </View>
-      )}
-
-      {/* 动作选择弹窗 */}
-      <Modal visible={picker !== null} transparent animationType="fade" onRequestClose={() => { setPicker(null); setPickerQuery(''); }}>
-        <View style={styles.pickerOverlay}>
-          <View style={styles.pickerCard}>
-            <View style={styles.pickerNav}>
-              <Text style={styles.pickerTitle}>选择替换动作</Text>
-              <Pressable accessibilityLabel="关闭" onPress={() => { setPicker(null); setPickerQuery(''); }} style={styles.pickerClose}>
-                <X color={colors.textMuted} size={18} />
-              </Pressable>
+          </View> : suggestion?.status === 'restored' ? <View style={styles.field}>
+            <Text accessibilityLiveRegion="polite" style={[typography.supporting, styles.flex, { color: colors.textPrimary }]}>已恢复我的选择</Text>
+            {suggestion.settings === aiSettings && suggestion.credentialRevision === request.credential.revision ? <Pressable accessibilityRole="button" disabled={controlsDisabled} style={styles.edit}
+              onPress={() => setSuggestion({ ...suggestion, status: 'checking' })}>
+              <Text style={[typography.supporting, { color: colors.actionPrimary }]}>查看 AI 建议</Text>
+            </Pressable> : null}
+          </View> : null}
+          <TrainingShortStrategyChoice value={preview.strategy} disabled={controlsDisabled}
+            onChange={(next) => { if (next !== preview.strategy) previewLocally(next, false); }} />
+          {coverage ? <View accessibilityLiveRegion="polite" style={[styles.coverage, { backgroundColor: colors.surfaceInset }]}>
+            <Text style={[typography.body, { color: colors.textPrimary }]}>
+              想保留 {coverage.requested} 项 · 实际安排 {coverage.actual} 项
+            </Text>
+            {coverage.reasons.map((reason, index) => <Text key={index} style={[typography.supporting, { color: colors.textSecondary }]}>{reason}</Text>)}
+            {!coverage.met && preview.canApply ? (needsAcceptance ? <>
+              <Text style={[typography.supporting, { color: colors.textSecondary }]}>可改时间、器械或取舍，也可以接受当前项数。</Text>
+              <PlanAction disabled={controlsDisabled} onPress={() => setAcceptedPreview(preview)}>{`接受保留 ${coverage.actual} 项`}</PlanAction>
+            </> : <PlanFeedback message={`已接受保留 ${coverage.actual} 项。`} />) : null}
+          </View> : null}
+          <TrainingAdjustmentReview key={preview.strategy} preview={preview} disabled={controlsDisabled}
+            now={preview.canApply && !expired && !outdated && !conflict ? referenceTime : undefined} onChoose={(slotId, exerciseId) => {
+            const updated = chooseTrainingAdjustmentExercise(preview, slotId, exerciseId);
+            if (updated === preview) return '该候选与当前条件不符，请选其他动作。';
+            const previous = manualChoices.current;
+            manualChoices.current = { source, choices: { ...(previous && previous.source === source ? previous.choices : {}), [slotId]: exerciseId } };
+            setPreview(updated);
+            setSuggestion(undefined);
+            setError(null);
+            return undefined;
+          }} />
+          {loading ? <PlanAction onPress={cancelPending}>取消 AI 调整</PlanAction>
+            : preview.canApply && canUseAI && !expired && !outdated ? <PlanAction disabled={busy} icon={Sparkles} onPress={askAI}>请 AI 调整候选</PlanAction> : null}
+          {fromTemplate ? <PlanAction disabled={busy} onPress={returnToTemplate}>返回原模板预览</PlanAction> : null}
+        </>
+      ) : choicePage && session && plan ? (
+        <>
+          <TodayTrainingDecision facts={todayTrainingFacts({ history, plan, session, now: referenceTime, activeWorkout, pendingSave })}
+            availableMinutes={todayMinutes} onChooseOriginal={openOriginalPreview} onChooseShort={openShortForm}
+            onChooseLater={() => { if (!savingRef.current) router.dismissTo('/'); }} />
+          <SurfaceGroup>
+            <SimpleMenuRow icon={ListRestart} label="调整下一练" onPress={() => openPlanManagement('next')} />
+            <SimpleMenuRow icon={Pencil} label="编辑原计划" onPress={() => openPlanManagement('edit')} last />
+          </SurfaceGroup>
+        </>
+      ) : (
+        <>
+          {!directSession && !fromTemplate && (session || scope === 'session') ? (
+            <View style={styles.choices}>
+              {session ? (
+                <AdjustmentChoice role="radio" checked={scope === 'session'} onPress={() => { setScope('session'); setError(null); }}>本次训练</AdjustmentChoice>
+              ) : null}
+              <AdjustmentChoice role="radio" checked={scope === 'template'} onPress={() => { setScope('template'); setError(null); }}>从模板建计划</AdjustmentChoice>
             </View>
-            <View style={styles.pickerSearchWrap}>
-              <Search color={colors.textMuted} size={18} strokeWidth={2.2} />
-              <TextInput
-                accessibilityLabel="搜索动作"
-                autoCapitalize="none"
-                autoCorrect={false}
-                onChangeText={setPickerQuery}
-                placeholder="搜索动作名称或器械"
-                placeholderTextColor={colors.textDim}
-                style={styles.pickerSearchInput}
-                value={pickerQuery}
-              />
-            </View>
-            <FlatList
-              contentContainerStyle={styles.pickerList}
-              data={pickerCandidates}
-              keyExtractor={(item) => item.id}
-              ListEmptyComponent={<Text style={styles.pickerEmpty}>没有匹配动作</Text>}
-              renderItem={({ item }) => (
-                <Pressable
-                  accessibilityRole="button"
-                  onPress={() => handleReplaceExercise(item.id)}
-                  style={styles.pickerRow}
-                >
-                  <View style={styles.pickerCopy}>
-                    <Text style={styles.pickerName}>{item.chineseName}</Text>
-                    <Text style={styles.pickerMeta}>{item.name} · {targetLabel(item.target)} · {equipmentLabel(item.equipment)}</Text>
-                  </View>
-                  <Plus color={colors.signal} size={16} />
-                </Pressable>
+          ) : null}
+          {scope === 'session' && !session ? (
+            <PlanFeedback error message="当前计划的下一练不可用，请返回并重新选择训练。" />
+          ) : (
+            <>
+              {scope === 'session' ? (
+                <View style={styles.field}>
+                  <Text style={[typography.supporting, styles.flex, { color: colors.textSecondary }]}>
+                    {directSession ? '不改原计划和训练偏好' : `${plan?.name} · ${sessionName}`}{session?.isDeload ? ' · 减量' : ''}
+                  </Text>
+                  <Pressable ref={sentenceTrigger} accessibilityRole="button" accessibilityState={{ disabled: expired || conflict }} disabled={expired || conflict}
+                    onPress={() => { Keyboard.dismiss(); setDialog('intent'); }} style={[styles.sentence, { backgroundColor: colors.surfaceInset }]}>
+                    <Text style={[typography.body, { color: expired || conflict ? colors.textDisabled : colors.actionPrimary }]}>用一句话</Text>
+                  </Pressable>
+                </View>
+              ) : (
+                <View style={styles.section}>
+                  <Pressable accessibilityRole="button" accessibilityState={{ expanded: choosingTemplate }} aria-expanded={choosingTemplate}
+                    accessibilityLabel={`选择本地模板，当前是${template.name}`}
+                    onPress={() => setChoosingTemplate(!choosingTemplate)}
+                    style={[styles.templateButton, { backgroundColor: colors.surfaceRaised }]}>
+                    <View style={styles.flex}>
+                      <Text style={[typography.supporting, { color: colors.textSecondary }]}>本地模板</Text>
+                      <Text style={[typography.body, { color: colors.textPrimary }]}>{template.name}</Text>
+                    </View>
+                    {choosingTemplate ? <ChevronUp color={colors.actionPrimary} size={18} /> : <ChevronDown color={colors.actionPrimary} size={18} />}
+                  </Pressable>
+                  {choosingTemplate ? (
+                    <View style={styles.choices}>
+                      {PLAN_TEMPLATES.map((item) => (
+                        <AdjustmentChoice key={item.id} role="radio" checked={item.id === template.id} onPress={() => chooseTemplate(item)}>{item.name}</AdjustmentChoice>
+                      ))}
+                    </View>
+                  ) : null}
+                  {handoff ? <Text style={[typography.supporting, { color: colors.textSecondary }]}>
+                    沿用模板预览的动作{lockCount ? `，已锁定 ${lockCount} 项` : ''}。
+                  </Text> : null}
+                  {templateChoice.reset ? <Text style={[typography.supporting, { color: colors.textSecondary }]}>已清除上一个模板的手选和锁定。</Text> : null}
+                  {templateChoice.expired ? <>
+                    <PlanFeedback error message="原模板的本次手选和锁定已失效。请返回模板预览重开，或从当前模板重新估算。" />
+                    <PlanAction onPress={returnToTemplate}>返回原模板预览</PlanAction>
+                    <PlanAction onPress={() => chooseTemplate(template)}>从当前模板重新估算</PlanAction>
+                  </> : null}
+                </View>
               )}
-            />
-          </View>
-        </View>
-      </Modal>
-
-      {/* 隐私同意弹窗 */}
-      <AIConsentModal
-        visible={consentVisible}
-        onAccept={handleConsentAccept}
-        onDecline={() => setConsentVisible(false)}
-      />
+              {decisionEntry && <Pressable accessibilityRole="button" onPress={() => { setChoicePage(true); setError(null); showTop(); }} style={styles.edit}>
+                <Text style={[typography.supporting, { color: colors.actionPrimary }]}>返回今日选择</Text>
+              </Pressable>}
+              {scope === 'session' && (undoIntent || keepCount) ? <View style={styles.field}>
+                <Text accessibilityLiveRegion="polite" style={[typography.supporting, styles.flex, { color: colors.textPrimary }]}>
+                  {undoIntent ? '已填入本次' : '本次'}{keepCount ? ` · 想保留 ${keepCount} 项` : ''}
+                </Text>
+                <Pressable accessibilityRole="button" style={styles.edit} onPress={() => {
+                  if (undoIntent) { fillForm(undoIntent); setUndoIntent(undefined); }
+                  else setKeepCount(undefined);
+                }}>
+                  <Text style={[typography.supporting, { color: colors.actionPrimary }]}>{undoIntent ? '撤销填入' : '取消项数要求'}</Text>
+                </Pressable>
+              </View> : null}
+              <SurfaceGroup style={styles.timeGroup}>
+                <Text style={[typography.section, { color: colors.textPrimary }]}>{scope === 'session' ? '本次可用时间' : '每练可用时间'}</Text>
+                <View style={styles.field}>
+                  {quickMinutes.map((minutes) => <AdjustmentChoice compact key={minutes} role="radio"
+                    accessibilityLabel={`${minutes} 分钟`} checked={!customTime && minutesText === minutes} onPress={() => {
+                      Keyboard.dismiss(); setShortPreset(undefined); setUndoIntent(undefined); setCustomTime(false);
+                      setMinutesText(minutes); setTodayMinutes(Number(minutes)); setTimeError(false); setError(null);
+                    }}>
+                    {`${minutes} 分钟`}
+                  </AdjustmentChoice>)}
+                  <AdjustmentChoice compact role="radio" checked={customTime} onPress={() => {
+                    setCustomTime(true);
+                    requestAnimationFrame(() => minutesInput.current?.focus());
+                  }}>自填</AdjustmentChoice>
+                </View>
+                {customTime ? <View style={styles.field}>
+                  <TextInput ref={minutesInput} accessibilityLabel="可用时间（分钟）" inputMode="numeric" keyboardAppearance={scheme}
+                    onSubmitEditing={() => { if (!conflict) previewLocally(); }} selectTextOnFocus
+                    placeholder="1–240" placeholderTextColor={colors.textTertiary} value={minutesText}
+                    onBlur={() => setMinutesFocused(false)} onFocus={() => setMinutesFocused(true)}
+                    selectionColor={colors.actionPrimary} onChangeText={(value) => {
+                      setShortPreset(undefined); setUndoIntent(undefined); setMinutesText(value);
+                      setTodayMinutes(trainingMinutes(value) || undefined); setTimeError(false); setError(null);
+                    }}
+                    style={[styles.input, { backgroundColor: colors.surfaceRaised,
+                      borderColor: timeError ? colors.danger : minutesFocused ? colors.focusRing : colors.controlBorder, color: colors.textPrimary }]} />
+                  <Text style={[typography.body, { color: colors.textSecondary }]}>分钟</Text>
+                </View> : null}
+                {timeError ? <PlanFeedback error message="请填写 1–240 的整数分钟。" /> : null}
+              </SurfaceGroup>
+              <SurfaceGroup>
+                <Pressable ref={venueTrigger} accessibilityRole="button" accessibilityLabel={`选择场地，当前${venueTitle}`}
+                  onPress={() => { Keyboard.dismiss(); setDialog('venue'); }} style={styles.templateButton}>
+                  <View style={styles.flex}>
+                    <Text style={[typography.body, { color: colors.textPrimary }]}>选择场地</Text>
+                    <Text style={[typography.supporting, { color: colors.textSecondary }]}>{venueTitle}</Text>
+                  </View>
+                  <ChevronRight color={colors.textTertiary} size={18} accessible={false} />
+                </Pressable>
+                <Pressable ref={conditionsTrigger} accessibilityRole="button"
+                  onPress={() => { Keyboard.dismiss(); setDialog('conditions'); }}
+                  style={[styles.templateButton, styles.divided, { borderColor: colors.divider }]}>
+                  <View style={styles.flex}>
+                    <Text style={[typography.body, { color: colors.textPrimary }]}>{scope === 'session' ? '器械与锁定' : '可用器械'}</Text>
+                    <Text style={[typography.supporting, { color: colors.textSecondary }]}>
+                      {conditionSummary(conditions)}{lockCount ? ` · 锁定 ${lockCount} 项` : ''}
+                    </Text>
+                  </View>
+                  <ChevronRight color={colors.textTertiary} size={18} accessible={false} />
+                </Pressable>
+              </SurfaceGroup>
+              {changes.length ? <Text accessibilityLiveRegion="polite" style={[typography.supporting, { color: colors.actionPrimary }]}>
+                {changes.join(' · ')}
+              </Text> : null}
+              {scope === 'session' && <TrainingShortPresetPanel minutesText={minutesText} strategy={strategy} conditions={conditions}
+                venue={venue} lockedCount={lockedRowIds.length} disabled={busy || conflict} onUse={useShortPreset} />}
+            </>
+          )}
+        </>
+      )}
+      {!conflict && dialog === 'venue' ? <TrainingVenueDialog priority={priority} onClose={closeDialog} selection={{
+        venue, conditions, minutes: minutesText, changed: timeChanged || changes.length > 0, onSelect: selectVenue,
+      }} /> : null}
+      {!conflict && dialog === 'conditions' ? <TrainingConditionsEditor initial={conditions} baseline={venue ?? preference} priority={priority}
+        now={referenceTime} plan={plan}
+        session={scope === 'session' ? session : undefined} lockedRowIds={lockedRowIds} onClose={closeDialog}
+        onSave={(next, locked) => {
+          setShortPreset(undefined); setUndoIntent(undefined); setConditions(next); setLockedRowIds(locked); setError(null); closeDialog();
+        }} /> : null}
+      {!conflict && request.review ? (
+        <AIConsentModal {...request.review} onAccept={handleConfirmSend} onDecline={request.cancel} />
+      ) : null}
     </Screen>
   );
 }
 
-function NavRow({ title, onBack }: { title: string; onBack: () => void }) {
-  return (
-    <View style={styles.nav}>
-      <Pressable accessibilityLabel="返回" onPress={onBack} style={styles.navButton}>
-        <ArrowLeft color={colors.text} size={21} />
-      </Pressable>
-      <Text style={styles.navTitle}>{title}</Text>
-      <View style={styles.navSpace} />
-    </View>
-  );
-}
-
-function ConditionItem({ label, value }: { label: string; value: string }) {
-  return (
-    <View style={styles.conditionItem}>
-      <Text style={styles.conditionLabel}>{label}</Text>
-      <Text style={styles.conditionValue}>{value}</Text>
-    </View>
-  );
-}
-
-function ExercisePreviewRow({
-  exercise,
-  match,
-  onReplace,
-  onDelete,
-}: {
-  exercise: { exerciseName: string; sets: number; repMin?: number; repMax?: number; restSeconds?: number; note?: string };
-  match: ExerciseMatchResult | undefined;
-  onReplace: () => void;
-  onDelete: () => void;
-}) {
-  const matched = match?.matched ?? false;
-  const exerciseName = match?.normalizedName?.chineseName ?? exercise.exerciseName;
-  const repsText = exercise.repMin && exercise.repMax
-    ? `${exercise.repMin}-${exercise.repMax} 次`
-    : exercise.repMin
-      ? `${exercise.repMin} 次`
-      : '';
-  const restText = exercise.restSeconds ? `休息 ${exercise.restSeconds}s` : '';
-
-  return (
-    <View style={[styles.exRow, !matched && styles.exRowUnmatched]}>
-      <View style={styles.exHeader}>
-        <View style={styles.exNameWrap}>
-          {matched ? (
-            <Check color={colors.signal} size={14} />
-          ) : (
-            <TriangleAlert color={colors.danger} size={14} />
-          )}
-          <Text style={styles.exName}>{exerciseName}</Text>
-        </View>
-        <View style={styles.exActions}>
-          <Pressable accessibilityLabel="替换动作" hitSlop={8} onPress={onReplace}>
-            <RefreshCw color={colors.textMuted} size={14} />
-          </Pressable>
-          <Pressable accessibilityLabel="删除动作" hitSlop={8} onPress={onDelete}>
-            <X color={colors.textDim} size={14} />
-          </Pressable>
-        </View>
-      </View>
-      <View style={styles.exMeta}>
-        <Text style={styles.exMetaText}>{exercise.sets} 组</Text>
-        {repsText ? <Text style={styles.exMetaText}>· {repsText}</Text> : null}
-        {restText ? <Text style={styles.exMetaText}>· {restText}</Text> : null}
-        {!matched ? <Text style={styles.exMetaWarn}>· 未匹配</Text> : null}
-      </View>
-      {exercise.note ? <Text style={styles.exNote}>{exercise.note}</Text> : null}
-    </View>
-  );
-}
-
 const styles = StyleSheet.create({
-  screen: { paddingHorizontal: spacing.lg, paddingTop: spacing.sm },
-  nav: { height: 46, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: spacing.md },
-  navButton: { width: 42, height: 42, borderRadius: 14, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
-  navTitle: { ...typography.label, color: colors.textMuted, fontSize: 13 },
-  navSpace: { width: 42 },
-  eyebrow: { ...typography.data, color: colors.signal, fontSize: 10 },
-  title: { ...typography.display, color: colors.text, fontSize: 28, marginTop: 4 },
-  intro: { ...typography.body, color: colors.textMuted, fontSize: 13, lineHeight: 20, marginTop: spacing.sm, maxWidth: 520 },
-  body: { flex: 1 },
-  // 条件卡片
-  conditionsCard: { marginTop: spacing.xl, borderRadius: radii.lg, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface, padding: spacing.lg },
-  conditionsTitle: { ...typography.label, color: colors.text, fontSize: 14, marginBottom: spacing.md },
-  conditionsGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md },
-  conditionItem: { minWidth: '45%', flexBasis: '45%' },
-  conditionLabel: { ...typography.body, color: colors.textDim, fontSize: 10 },
-  conditionValue: { ...typography.label, color: colors.text, fontSize: 13, marginTop: 2 },
-  adjustButton: { marginTop: spacing.md, alignSelf: 'flex-start', height: 34, paddingHorizontal: spacing.lg, borderRadius: radii.pill, borderWidth: 1, borderColor: colors.border, alignItems: 'center', justifyContent: 'center' },
-  adjustText: { ...typography.label, color: colors.textMuted, fontSize: 12 },
-  // 分化数
-  field: { marginTop: spacing.xl },
-  label: { ...typography.label, color: colors.textMuted, fontSize: 12, marginBottom: spacing.sm },
-  chips: { flexDirection: 'row', gap: spacing.sm, flexWrap: 'wrap' },
-  splitChip: { minWidth: 56, paddingHorizontal: spacing.md, paddingVertical: spacing.md, borderRadius: radii.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface, alignItems: 'center' },
-  splitChipOn: { borderColor: colors.signal, backgroundColor: colors.signalSoft },
-  splitNumber: { ...typography.data, color: colors.text, fontSize: 16 },
-  splitNumberOn: { color: colors.signal },
-  // 生成按钮
-  generateButton: { marginTop: spacing.xxl, height: 52, borderRadius: radii.pill, backgroundColor: colors.signal, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: spacing.sm },
-  generateButtonText: { ...typography.label, color: colors.ink, fontSize: 15 },
-  buttonDisabled: { opacity: 0.5 },
-  // 加载提示
-  loadingHint: { marginTop: spacing.lg, flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm, padding: spacing.md, borderRadius: radii.md, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
-  loadingHintText: { ...typography.body, color: colors.textMuted, fontSize: 12, lineHeight: 18, flex: 1 },
-  // 错误提示
-  errorCard: { marginTop: spacing.lg, flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm, padding: spacing.md, borderRadius: radii.md, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.danger },
-  errorText: { ...typography.body, color: colors.danger, fontSize: 12, lineHeight: 18, flex: 1 },
-  // 预览
-  previewSection: { marginTop: spacing.xxl },
-  previewHeader: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: spacing.md },
-  previewHeaderLeft: { flex: 1 },
-  previewEyebrow: { ...typography.data, color: colors.cyan, fontSize: 10 },
-  previewName: { ...typography.title, color: colors.text, fontSize: 20, marginTop: 4 },
-  previewMeta: { ...typography.body, color: colors.textMuted, fontSize: 12, marginTop: 4 },
-  // 警告
-  warningsCard: { padding: spacing.md, borderRadius: radii.md, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.danger, marginBottom: spacing.md },
-  warningsHeader: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
-  warningsTitle: { ...typography.label, color: colors.danger, fontSize: 13 },
-  warningsDesc: { ...typography.body, color: colors.textMuted, fontSize: 11, marginTop: spacing.xs, lineHeight: 16 },
-  // 训练单元
-  sessionCard: { marginTop: spacing.md, borderRadius: radii.lg, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface, padding: spacing.md },
-  sessionHeader: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginBottom: spacing.sm },
-  sessionTitle: { ...typography.title, color: colors.text, fontSize: 15, flexShrink: 1 },
-  sessionCount: { ...typography.body, color: colors.textDim, fontSize: 11, marginLeft: 'auto' },
-  // 动作行
-  exRow: { marginTop: spacing.xs, borderRadius: radii.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.ink, padding: spacing.md },
-  exRowUnmatched: { borderColor: colors.danger, backgroundColor: colors.surface },
-  exHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.sm },
-  exNameWrap: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, flex: 1 },
-  exName: { ...typography.label, color: colors.text, fontSize: 13, flexShrink: 1 },
-  exActions: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
-  exMeta: { flexDirection: 'row', gap: spacing.xs, marginTop: spacing.xs, flexWrap: 'wrap' },
-  exMetaText: { ...typography.body, color: colors.textDim, fontSize: 10 },
-  exMetaWarn: { ...typography.body, color: colors.danger, fontSize: 10 },
-  exNote: { ...typography.body, color: colors.textMuted, fontSize: 10, marginTop: spacing.xs, lineHeight: 15 },
-  // 操作按钮
-  actionsRow: { flexDirection: 'row', gap: spacing.md, marginTop: spacing.xl, paddingBottom: spacing.xxl },
-  secondaryAction: { flex: 1, height: 48, borderRadius: radii.pill, borderWidth: 1, borderColor: colors.cyan, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: spacing.sm },
-  secondaryActionText: { ...typography.label, color: colors.cyan, fontSize: 13 },
-  confirmButton: { flex: 1, height: 48, borderRadius: radii.pill, backgroundColor: colors.signal, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: spacing.sm },
-  confirmButtonText: { ...typography.label, color: colors.ink, fontSize: 14 },
-  // 动作选择弹窗
-  pickerOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.7)', justifyContent: 'center', alignItems: 'center', padding: spacing.lg },
-  pickerCard: { width: '100%', maxWidth: 460, maxHeight: '85%', borderRadius: radii.lg, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, overflow: 'hidden' },
-  pickerNav: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: spacing.lg, borderBottomWidth: 1, borderBottomColor: colors.border },
-  pickerTitle: { ...typography.title, color: colors.text, fontSize: 15 },
-  pickerClose: { width: 32, height: 32, borderRadius: 10, backgroundColor: colors.surfaceMuted, alignItems: 'center', justifyContent: 'center' },
-  pickerSearchWrap: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, margin: spacing.lg, minHeight: 46, borderRadius: radii.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.ink, paddingHorizontal: spacing.md },
-  pickerSearchInput: { ...typography.body, flex: 1, color: colors.text, fontSize: 14, minWidth: 0 },
-  pickerList: { paddingHorizontal: spacing.lg, paddingBottom: spacing.lg },
-  pickerEmpty: { ...typography.body, color: colors.textDim, fontSize: 12, textAlign: 'center', paddingVertical: spacing.xl },
-  pickerRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: spacing.md, borderBottomWidth: 1, borderBottomColor: colors.border },
-  pickerCopy: { flex: 1 },
-  pickerName: { ...typography.label, color: colors.text, fontSize: 13 },
-  pickerMeta: { ...typography.body, color: colors.textDim, fontSize: 10, marginTop: 3 },
+  heading: { marginBottom: 0 },
+  content: { gap: spacing.md },
+  footer: { width: '100%', maxWidth: layout.contentWidth, alignSelf: 'center', gap: spacing.xs, borderTopWidth: StyleSheet.hairlineWidth, paddingVertical: spacing.sm },
+  section: { gap: spacing.sm },
+  timeGroup: { gap: spacing.sm, padding: spacing.lg },
+  flex: { flex: 1, minWidth: 0 },
+  field: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  choices: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
+  edit: { minHeight: touchTargets.minimum, justifyContent: 'center', paddingHorizontal: spacing.xs },
+  sentence: { minHeight: touchTargets.minimum, justifyContent: 'center', paddingHorizontal: spacing.md, borderRadius: radii.control },
+  coverage: { gap: spacing.sm, padding: spacing.md, borderRadius: radii.control },
+  templateButton: { minHeight: layout.menuRowHeight, flexDirection: 'row', alignItems: 'center', gap: spacing.sm,
+    paddingHorizontal: spacing.lg, paddingVertical: spacing.sm, borderRadius: radii.panel },
+  divided: { borderTopWidth: StyleSheet.hairlineWidth, borderRadius: 0 },
+  input: { ...typography.body, flex: 1, minHeight: touchTargets.android, borderRadius: radii.control, borderWidth: 1, paddingHorizontal: spacing.md },
 });

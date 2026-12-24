@@ -1,22 +1,4 @@
-export const colors = {
-  ink: '#0A0C0E',
-  surface: '#12161A',
-  surfaceRaised: '#191E23',
-  surfaceMuted: '#22282E',
-  border: '#2C333A',
-  text: '#F4F7F5',
-  textMuted: '#98A29C',
-  textDim: '#69736D',
-  signal: '#F2D15C',
-  signalSoft: '#3C361F',
-  cyan: '#65D6D1',
-  danger: '#FF716C',
-  primaryMuscle: '#F2D15C',
-  secondaryMuscle: '#65D6D1',
-  stabilizerMuscle: '#7D8A82',
-  white: '#FFFFFF',
-  black: '#000000',
-} as const;
+import type { TextStyle } from 'react-native';
 
 export const spacing = {
   xs: 4,
@@ -50,5 +32,27 @@ export const shadows = {
     shadowOpacity: 0.25,
     shadowRadius: 24,
     elevation: 8,
+  },
+} as const;
+
+const tabularNumbers: NonNullable<TextStyle['fontVariant']> = ['tabular-nums'];
+
+// 力迹界面规范中的间距、字号与点击区域。
+export const appearanceTokens = {
+  spacing: { ...spacing, page: 20 },
+  layout: { compactWidth: 344, contentWidth: 640, menuRowHeight: 54 },
+  radii: { small: 8, control: 12, button: 16, panel: 20, modal: 24, pill: 999 },
+  iconSizes: { inline: 16, navigation: 20, action: 24 },
+  touchTargets: { minimum: 44, android: 48 },
+  motion: { press: 120, transition: 200, navigationSnap: 240 },
+  typography: {
+    nextWorkout: { fontSize: 40, lineHeight: 48, fontWeight: '800' },
+    title: { fontSize: 28, lineHeight: 36, fontWeight: '700' },
+    section: { fontSize: 18, lineHeight: 26, fontWeight: '600' },
+    body: { fontSize: 16, lineHeight: 24, fontWeight: '400' },
+    supporting: { fontSize: 14, lineHeight: 20, fontWeight: '400' },
+    label: { fontSize: 12, lineHeight: 18, fontWeight: '500' },
+    metric: { fontSize: 28, lineHeight: 36, fontWeight: '700', fontVariant: tabularNumbers },
+    navigation: { fontSize: 12, lineHeight: 14, fontWeight: '600' },
   },
 } as const;

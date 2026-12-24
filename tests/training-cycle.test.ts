@@ -8,6 +8,7 @@ import {
 } from '@/services/training-cycle-service';
 import {
   buildMonthGrid,
+  calendarOpeningDate,
   countLogsByDate,
   daysInMonth,
   isLeapYear,
@@ -16,6 +17,14 @@ import {
   toLocalDateKey,
 } from '@/services/calendar-service';
 import { migratePersistedState, defaultProfile } from '@/stores/user-persistence';
+
+it('按链接中的有效日期打开训练日历并拒绝不存在的日期', () => {
+  const today = '2026-08-05';
+  expect(calendarOpeningDate('2024-02-29', today)).toBe('2024-02-29');
+  expect(calendarOpeningDate('2026-02-29', today)).toBe(today);
+  expect(calendarOpeningDate(['2024-02-29', '2026-08-01'], today)).toBe(today);
+  expect(calendarOpeningDate(undefined, today)).toBe(today);
+});
 
 describe('周期推进', () => {
   it('未到周期末尾时推进到下一练且不改变周期号', () => {
@@ -51,6 +60,23 @@ describe('训练校验', () => {
     expect(validatePrescription({ sets: 3, repMin: 8, repMax: 12 }).valid).toBe(true);
     expect(validatePrescription({ sets: 3, durationSeconds: 30 }).valid).toBe(true);
     expect(validatePrescription({ sets: 3 }).valid).toBe(false);
+  });
+
+  it('有效次数无法掩盖非法秒数，明确的零休息合法', () => {
+    const reps = { sets: 3, repMin: 8, repMax: 12 };
+    for (const durationSeconds of [-1, 0, 1.5, Infinity]) {
+      expect(validatePrescription({ ...reps, durationSeconds })).toMatchObject({ valid: false, message: '时长需为正整数秒' });
+    }
+    for (const restSeconds of [-1, 1.5]) {
+      expect(validatePrescription({ ...reps, restSeconds })).toMatchObject({ valid: false, message: '组间休息需为非负整数秒' });
+    }
+    expect(validatePrescription({ ...reps, durationSeconds: 1, restSeconds: 0 }).valid).toBe(true);
+  });
+
+  it('有效时长无法掩盖残缺次数', () => {
+    const timed = { sets: 3, durationSeconds: 45 };
+    expect(validatePrescription({ ...timed, repMin: 8 }).valid).toBe(false);
+    expect(validatePrescription({ ...timed, repMax: 12 }).valid).toBe(false);
   });
 
   it('次数最小值不能大于最大值', () => {
@@ -168,7 +194,6 @@ describe('旧持久化数据迁移', () => {
     expect(migrated.profile).toEqual(defaultProfile);
     expect(migrated.plans).toEqual([]);
     expect(migrated.activeWorkout).toBeNull();
-    expect(migrated.workoutRestStartedAt).toBeNull();
   });
 
   it('v2 旧状态迁移后保留训练数据并初始化计时器字段', () => {
@@ -220,7 +245,6 @@ describe('旧持久化数据迁移', () => {
     expect(migrated.workoutLogs).toHaveLength(1);
     // 旧日志保留动作级聚合字段（无逐组数据），计时器字段初始化为 null
     expect(migrated.workoutLogs[0]!.exercises[0]!.actualSets).toBe(3);
-    expect(migrated.workoutRestStartedAt).toBeNull();
   });
 
   it('v4 旧状态迁移后初始化同步元数据字段（v5）', () => {
@@ -238,7 +262,8 @@ describe('旧持久化数据迁移', () => {
       workoutRestStartedAt: '2026-08-01T08:00:00.000Z',
     };
     const migrated = migratePersistedState(legacyV4);
-    expect(migrated.workoutRestStartedAt).toBe('2026-08-01T08:00:00.000Z');
+    // 没有训练草稿时不恢复孤立的计时器。
+    expect(migrated.activeWorkout).toBeNull();
     // 新版本同步字段初始化为 null
     expect(migrated.lastSyncedAt).toBeNull();
     expect(migrated.lastRemoteModified).toBeNull();

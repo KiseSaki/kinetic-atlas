@@ -1,20 +1,30 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
-  callDeepSeekAPI,
-  extractPlanFromResponse,
-  aiPlanToCreateInput,
   testAIConnection,
-  generatePlanWithAI,
-  chatWithAI,
-  analyzeTrainingWithAI,
+  prepareAIRequest,
+  sendAIRequest,
   listDeepSeekModels,
   type AIFetchLike,
+  type AIRequestInput,
 } from '@/services/ai-service';
+import { createAISettingsChecks } from '@/services/ai-settings-checks';
+import { callAIChatCompletions } from '@/services/deepseek-transport';
+import { DEEPSEEK_ENDPOINT } from '@/services/ai-endpoint';
 import { buildAIContext } from '@/services/ai-prompt-builder';
+import { resolveWorkoutLogHistory } from '@/services/workout-log-revision-service';
 import { defaultProfile } from '@/stores/user-persistence';
-import type { AIGeneratedPlan, AIGeneratedPlanPreview } from '@/types/ai';
+import type { AISettings } from '@/types/ai';
+import { makePartialWorkoutLog } from './fixtures/correctness-baseline';
 
 const TEST_MODEL = 'deepseek-v4-flash';
+
+function authorizedRequest(input: AIRequestInput, mockFetch: AIFetchLike) {
+  const settings: AISettings = { apiKey: 'sk-test', selectedModelId: TEST_MODEL, enabled: true, consentAccepted: false, sceneConsent: { [input.scenario]: true } };
+  const history = 'workoutHistory' in input ? input.workoutHistory : undefined;
+  return sendAIRequest(prepareAIRequest(input, settings), {
+    getSettings: () => settings, ...(history ? { getWorkoutLogHistory: () => history } : {}),
+  }, { fetchImpl: mockFetch });
+}
 
 /** 创建模拟 fetch 响应 */
 function mockFetchResponse(content: string, status = 200): Response {
@@ -38,67 +48,18 @@ function mockFetchResponseWithReasoning(content: string, reasoningContent: strin
   } as Response;
 }
 
-describe('extractPlanFromResponse', () => {
-  const validPlan = {
-    name: '测试计划',
-    splitCount: 4,
-    sessions: [
-      {
-        name: '推力日',
-        exercises: [{ exerciseName: '杠铃卧推', sets: 4, repMin: 8, repMax: 12 }],
-      },
-    ],
-  };
-
-  it('解析纯 JSON', () => {
-    const result = extractPlanFromResponse(JSON.stringify(validPlan));
-    expect(result).not.toBeNull();
-    expect(result!.name).toBe('测试计划');
-    expect(result!.splitCount).toBe(4);
-  });
-
-  it('解析 Markdown 代码块中的 JSON', () => {
-    const content = `这是计划：\n\`\`\`json\n${JSON.stringify(validPlan)}\n\`\`\``;
-    const result = extractPlanFromResponse(content);
-    expect(result).not.toBeNull();
-    expect(result!.name).toBe('测试计划');
-  });
-
-  it('解析文本中嵌入的 JSON', () => {
-    const content = `好的，这是你的计划：${JSON.stringify(validPlan)} 希望有帮助！`;
-    const result = extractPlanFromResponse(content);
-    expect(result).not.toBeNull();
-    expect(result!.name).toBe('测试计划');
-  });
-
-  it('无效 JSON 返回 null', () => {
-    expect(extractPlanFromResponse('这不是 JSON')).toBeNull();
-    expect(extractPlanFromResponse('')).toBeNull();
-  });
-
-  it('缺少必要字段返回 null', () => {
-    expect(extractPlanFromResponse('{"name":"测试"}')).toBeNull();
-    expect(extractPlanFromResponse('{"name":"测试","splitCount":4,"sessions":[]}')).toBeNull();
-  });
-
-  it('splitCount 超出范围返回 null', () => {
-    const invalid = { ...validPlan, splitCount: 8 };
-    expect(extractPlanFromResponse(JSON.stringify(invalid))).toBeNull();
-  });
-});
-
-describe('callDeepSeekAPI', () => {
+describe('DeepSeek Chat Completions', () => {
   it('空 API Key 抛出错误', async () => {
-    await expect(callDeepSeekAPI('', TEST_MODEL, [], { thinking: 'disabled' })).rejects.toThrow('API Key');
+    await expect(callAIChatCompletions(DEEPSEEK_ENDPOINT, '', TEST_MODEL, [], { thinking: 'disabled' })).rejects.toThrow('API Key');
   });
 
   it('空模型 ID 抛出错误', async () => {
-    await expect(callDeepSeekAPI('sk-test', '', [], { thinking: 'disabled' })).rejects.toThrow('模型');
+    await expect(callAIChatCompletions(DEEPSEEK_ENDPOINT, 'sk-test', '', [], { thinking: 'disabled' })).rejects.toThrow('模型');
   });
 
   it('成功返回响应内容', async () => {
     const mockFetch = vi.fn(() => Promise.resolve(mockFetchResponse('你好！')));
-    const content = await callDeepSeekAPI('sk-test', TEST_MODEL, [{ role: 'user', content: '你好' }], { thinking: 'disabled' }, mockFetch as unknown as AIFetchLike);
+    const content = await callAIChatCompletions(DEEPSEEK_ENDPOINT, 'sk-test', TEST_MODEL, [{ role: 'user', content: '你好' }], { thinking: 'disabled' }, mockFetch as unknown as AIFetchLike);
     expect(content).toBe('你好！');
     // 验证请求包含 Authorization 头
     const callArgs = (mockFetch.mock.calls as unknown as [string, RequestInit][])[0];
@@ -108,22 +69,22 @@ describe('callDeepSeekAPI', () => {
 
   it('401 错误返回中文提示', async () => {
     const mockFetch = vi.fn(() => Promise.resolve(mockFetchResponse('', 401)));
-    await expect(callDeepSeekAPI('sk-invalid', TEST_MODEL, [{ role: 'user', content: 'hi' }], { thinking: 'disabled' }, mockFetch as unknown as AIFetchLike)).rejects.toThrow('API Key 无效');
+    await expect(callAIChatCompletions(DEEPSEEK_ENDPOINT, 'sk-invalid', TEST_MODEL, [{ role: 'user', content: 'hi' }], { thinking: 'disabled' }, mockFetch as unknown as AIFetchLike)).rejects.toThrow('API Key 无效');
   });
 
   it('429 错误返回中文提示', async () => {
     const mockFetch = vi.fn(() => Promise.resolve(mockFetchResponse('', 429)));
-    await expect(callDeepSeekAPI('sk-test', TEST_MODEL, [{ role: 'user', content: 'hi' }], { thinking: 'disabled' }, mockFetch as unknown as AIFetchLike)).rejects.toThrow('频繁');
+    await expect(callAIChatCompletions(DEEPSEEK_ENDPOINT, 'sk-test', TEST_MODEL, [{ role: 'user', content: 'hi' }], { thinking: 'disabled' }, mockFetch as unknown as AIFetchLike)).rejects.toThrow('频繁');
   });
 
   it('500 错误返回中文提示', async () => {
     const mockFetch = vi.fn(() => Promise.resolve(mockFetchResponse('', 500)));
-    await expect(callDeepSeekAPI('sk-test', TEST_MODEL, [{ role: 'user', content: 'hi' }], { thinking: 'disabled' }, mockFetch as unknown as AIFetchLike)).rejects.toThrow('服务器暂时不可用');
+    await expect(callAIChatCompletions(DEEPSEEK_ENDPOINT, 'sk-test', TEST_MODEL, [{ role: 'user', content: 'hi' }], { thinking: 'disabled' }, mockFetch as unknown as AIFetchLike)).rejects.toThrow('服务器暂时不可用');
   });
 
   it('网络错误返回中文提示', async () => {
     const mockFetch = vi.fn(() => Promise.reject(new TypeError('network error')));
-    await expect(callDeepSeekAPI('sk-test', TEST_MODEL, [{ role: 'user', content: 'hi' }], { thinking: 'disabled' }, mockFetch as unknown as AIFetchLike)).rejects.toThrow('无法连接');
+    await expect(callAIChatCompletions(DEEPSEEK_ENDPOINT, 'sk-test', TEST_MODEL, [{ role: 'user', content: 'hi' }], { thinking: 'disabled' }, mockFetch as unknown as AIFetchLike)).rejects.toThrow('无法连接');
   });
 
   it('超时返回中文提示', async () => {
@@ -133,7 +94,7 @@ describe('callDeepSeekAPI', () => {
       });
     });
     await expect(
-      callDeepSeekAPI('sk-test', TEST_MODEL, [{ role: 'user', content: 'hi' }], { timeoutMs: 10, thinking: 'disabled' }, mockFetch as unknown as AIFetchLike),
+      callAIChatCompletions(DEEPSEEK_ENDPOINT, 'sk-test', TEST_MODEL, [{ role: 'user', content: 'hi' }], { timeoutMs: 10, thinking: 'disabled' }, mockFetch as unknown as AIFetchLike),
     ).rejects.toThrow('超时');
   });
 
@@ -143,12 +104,12 @@ describe('callDeepSeekAPI', () => {
       status: 200,
       json: () => Promise.resolve({ choices: [{ message: { role: 'assistant', content: '' }, finish_reason: 'stop' }] }),
     } as Response));
-    await expect(callDeepSeekAPI('sk-test', TEST_MODEL, [{ role: 'user', content: 'hi' }], { thinking: 'disabled' }, mockFetch as unknown as AIFetchLike)).rejects.toThrow('空内容');
+    await expect(callAIChatCompletions(DEEPSEEK_ENDPOINT, 'sk-test', TEST_MODEL, [{ role: 'user', content: 'hi' }], { thinking: 'disabled' }, mockFetch as unknown as AIFetchLike)).rejects.toThrow('空内容');
   });
 
   it('思考模式响应含 reasoning_content 时只返回 content', async () => {
     const mockFetch = vi.fn(() => Promise.resolve(mockFetchResponseWithReasoning('最终回复', '思考过程...')));
-    const content = await callDeepSeekAPI('sk-test', TEST_MODEL, [{ role: 'user', content: 'hi' }], { thinking: 'enabled', reasoningEffort: 'high' }, mockFetch as unknown as AIFetchLike);
+    const content = await callAIChatCompletions(DEEPSEEK_ENDPOINT, 'sk-test', TEST_MODEL, [{ role: 'user', content: 'hi' }], { thinking: 'enabled', reasoningEffort: 'high' }, mockFetch as unknown as AIFetchLike);
     expect(content).toBe('最终回复');
   });
 });
@@ -156,7 +117,7 @@ describe('callDeepSeekAPI', () => {
 describe('请求体模式映射', () => {
   it('非思考模式包含 thinking.disabled 且可传 temperature', async () => {
     const mockFetch = vi.fn(() => Promise.resolve(mockFetchResponse('ok')));
-    await callDeepSeekAPI('sk-test', TEST_MODEL, [{ role: 'user', content: 'hi' }], { thinking: 'disabled', temperature: 0.7 }, mockFetch as unknown as AIFetchLike);
+    await callAIChatCompletions(DEEPSEEK_ENDPOINT, 'sk-test', TEST_MODEL, [{ role: 'user', content: 'hi' }], { thinking: 'disabled', temperature: 0.7 }, mockFetch as unknown as AIFetchLike);
     const callArgs = (mockFetch.mock.calls as unknown as [string, RequestInit][])[0];
     const body = JSON.parse(callArgs![1].body as string);
     expect(body.thinking).toEqual({ type: 'disabled' });
@@ -166,7 +127,7 @@ describe('请求体模式映射', () => {
 
   it('非思考模式不传 temperature 时不包含该字段', async () => {
     const mockFetch = vi.fn(() => Promise.resolve(mockFetchResponse('ok')));
-    await callDeepSeekAPI('sk-test', TEST_MODEL, [{ role: 'user', content: 'hi' }], { thinking: 'disabled' }, mockFetch as unknown as AIFetchLike);
+    await callAIChatCompletions(DEEPSEEK_ENDPOINT, 'sk-test', TEST_MODEL, [{ role: 'user', content: 'hi' }], { thinking: 'disabled' }, mockFetch as unknown as AIFetchLike);
     const callArgs = (mockFetch.mock.calls as unknown as [string, RequestInit][])[0];
     const body = JSON.parse(callArgs![1].body as string);
     expect(body.thinking).toEqual({ type: 'disabled' });
@@ -175,7 +136,7 @@ describe('请求体模式映射', () => {
 
   it('思考模式包含 thinking.enabled 和 reasoning_effort=high，不传 temperature', async () => {
     const mockFetch = vi.fn(() => Promise.resolve(mockFetchResponse('ok')));
-    await callDeepSeekAPI('sk-test', TEST_MODEL, [{ role: 'user', content: 'hi' }], { thinking: 'enabled', reasoningEffort: 'high', temperature: 0.5 }, mockFetch as unknown as AIFetchLike);
+    await callAIChatCompletions(DEEPSEEK_ENDPOINT, 'sk-test', TEST_MODEL, [{ role: 'user', content: 'hi' }], { thinking: 'enabled', reasoningEffort: 'high', temperature: 0.5 }, mockFetch as unknown as AIFetchLike);
     const callArgs = (mockFetch.mock.calls as unknown as [string, RequestInit][])[0];
     const body = JSON.parse(callArgs![1].body as string);
     expect(body.thinking).toEqual({ type: 'enabled' });
@@ -185,7 +146,7 @@ describe('请求体模式映射', () => {
 
   it('思考模式默认 reasoning_effort 为 high', async () => {
     const mockFetch = vi.fn(() => Promise.resolve(mockFetchResponse('ok')));
-    await callDeepSeekAPI('sk-test', TEST_MODEL, [{ role: 'user', content: 'hi' }], { thinking: 'enabled' }, mockFetch as unknown as AIFetchLike);
+    await callAIChatCompletions(DEEPSEEK_ENDPOINT, 'sk-test', TEST_MODEL, [{ role: 'user', content: 'hi' }], { thinking: 'enabled' }, mockFetch as unknown as AIFetchLike);
     const callArgs = (mockFetch.mock.calls as unknown as [string, RequestInit][])[0];
     const body = JSON.parse(callArgs![1].body as string);
     expect(body.reasoning_effort).toBe('high');
@@ -193,7 +154,7 @@ describe('请求体模式映射', () => {
 
   it('JSON 模式包含 response_format', async () => {
     const mockFetch = vi.fn(() => Promise.resolve(mockFetchResponse('{}')));
-    await callDeepSeekAPI('sk-test', TEST_MODEL, [{ role: 'user', content: 'hi' }], { thinking: 'enabled', jsonMode: true }, mockFetch as unknown as AIFetchLike);
+    await callAIChatCompletions(DEEPSEEK_ENDPOINT, 'sk-test', TEST_MODEL, [{ role: 'user', content: 'hi' }], { thinking: 'enabled', jsonMode: true }, mockFetch as unknown as AIFetchLike);
     const callArgs = (mockFetch.mock.calls as unknown as [string, RequestInit][])[0];
     const body = JSON.parse(callArgs![1].body as string);
     expect(body.response_format).toEqual({ type: 'json_object' });
@@ -201,7 +162,7 @@ describe('请求体模式映射', () => {
 
   it('请求体包含用户选择的模型 ID', async () => {
     const mockFetch = vi.fn(() => Promise.resolve(mockFetchResponse('ok')));
-    await callDeepSeekAPI('sk-test', 'deepseek-v4-pro', [{ role: 'user', content: 'hi' }], { thinking: 'disabled' }, mockFetch as unknown as AIFetchLike);
+    await callAIChatCompletions(DEEPSEEK_ENDPOINT, 'sk-test', 'deepseek-v4-pro', [{ role: 'user', content: 'hi' }], { thinking: 'disabled' }, mockFetch as unknown as AIFetchLike);
     const callArgs = (mockFetch.mock.calls as unknown as [string, RequestInit][])[0];
     const body = JSON.parse(callArgs![1].body as string);
     expect(body.model).toBe('deepseek-v4-pro');
@@ -228,40 +189,12 @@ describe('testAIConnection', () => {
   });
 });
 
-describe('generatePlanWithAI', () => {
-  it('成功返回解析后的计划', async () => {
-    const planJson = {
-      name: 'AI 计划',
-      splitCount: 3,
-      sessions: [{ name: '第1练', exercises: [{ exerciseName: '杠铃卧推', sets: 4 }] }],
-    };
-    const mockFetch = vi.fn(() => Promise.resolve(mockFetchResponse(JSON.stringify(planJson))));
-    const context = buildAIContext(defaultProfile, null, [], []);
-    const plan = await generatePlanWithAI('sk-test', TEST_MODEL, context, undefined, mockFetch as unknown as AIFetchLike);
-    expect(plan.name).toBe('AI 计划');
-    expect(plan.splitCount).toBe(3);
-    // 验证使用思考模式
-    const callArgs = (mockFetch.mock.calls as unknown as [string, RequestInit][])[0];
-    const body = JSON.parse(callArgs![1].body as string);
-    expect(body.thinking).toEqual({ type: 'enabled' });
-    expect(body.reasoning_effort).toBe('high');
-    expect(body.temperature).toBeUndefined();
-    expect(body.response_format).toEqual({ type: 'json_object' });
-  });
-
-  it('返回非计划 JSON 时抛出错误', async () => {
-    const mockFetch = vi.fn(() => Promise.resolve(mockFetchResponse('{"hello":"world"}')));
-    const context = buildAIContext(defaultProfile, null, [], []);
-    await expect(generatePlanWithAI('sk-test', TEST_MODEL, context, undefined, mockFetch as unknown as AIFetchLike)).rejects.toThrow('格式异常');
-  });
-});
-
-describe('chatWithAI', () => {
+describe('问答预览发送', () => {
   it('成功返回回复', async () => {
     const mockFetch = vi.fn(() => Promise.resolve(mockFetchResponse('这是 AI 回复')));
     const context = buildAIContext(defaultProfile, null, [], []);
-    const reply = await chatWithAI('sk-test', TEST_MODEL, [], context, mockFetch as unknown as AIFetchLike);
-    expect(reply).toBe('这是 AI 回复');
+    const reply = await authorizedRequest({ scenario: 'chat', context, message: '如何安排训练？' }, mockFetch as unknown as AIFetchLike);
+    expect(reply).toEqual({ scenario: 'chat', text: '这是 AI 回复' });
     // 验证使用非思考模式
     const callArgs = (mockFetch.mock.calls as unknown as [string, RequestInit][])[0];
     const body = JSON.parse(callArgs![1].body as string);
@@ -270,12 +203,15 @@ describe('chatWithAI', () => {
   });
 });
 
-describe('analyzeTrainingWithAI', () => {
+describe('分析预览发送', () => {
   it('成功返回分析报告', async () => {
     const mockFetch = vi.fn(() => Promise.resolve(mockFetchResponse('分析报告...')));
-    const context = buildAIContext(defaultProfile, null, [], []);
-    const report = await analyzeTrainingWithAI('sk-test', TEST_MODEL, context, mockFetch as unknown as AIFetchLike);
-    expect(report).toBe('分析报告...');
+    const log = makePartialWorkoutLog();
+    const context = buildAIContext(defaultProfile, null, [log], []);
+    const report = await authorizedRequest({
+      scenario: 'analysis', context, workoutHistory: resolveWorkoutLogHistory([log], []), selectedLogIds: [log.id],
+    }, mockFetch as unknown as AIFetchLike);
+    expect(report).toEqual({ scenario: 'analysis', text: '分析报告...' });
     // 验证使用思考模式
     const callArgs = (mockFetch.mock.calls as unknown as [string, RequestInit][])[0];
     const body = JSON.parse(callArgs![1].body as string);
@@ -365,7 +301,7 @@ describe('listDeepSeekModels', () => {
 
   it('模型失效返回重新获取模型的提示', async () => {
     const mockFetch = vi.fn(() => Promise.resolve({ ok: false, status: 404, json: () => Promise.resolve({}) } as Response));
-    await expect(callDeepSeekAPI('sk-test', 'deepseek-v4-pro', [{ role: 'user', content: 'hi' }], { thinking: 'disabled' }, mockFetch as unknown as AIFetchLike)).rejects.toThrow('模型不可用');
+    await expect(callAIChatCompletions(DEEPSEEK_ENDPOINT, 'sk-test', 'deepseek-v4-pro', [{ role: 'user', content: 'hi' }], { thinking: 'disabled' }, mockFetch as unknown as AIFetchLike)).rejects.toThrow('模型不可用');
   });
 
   it('模型目录含非对象项时返回中文格式错误', async () => {
@@ -420,70 +356,100 @@ describe('listDeepSeekModels', () => {
   });
 });
 
-describe('aiPlanToCreateInput', () => {
-  const plan: AIGeneratedPlan = {
-    name: '测试计划',
-    splitCount: 3,
-    sessions: [
-      {
-        name: '推力日',
-        exercises: [
-          { exerciseName: '杠铃卧推', sets: 4, repMin: 8, repMax: 12, restSeconds: 90 },
-          { exerciseName: '未匹配动作', sets: 3 },
-        ],
-      },
-    ],
-  };
+function delayedResponse() {
+  let finish!: (value: Response) => void;
+  let signal: AbortSignal | null | undefined;
+  const network: AIFetchLike = (_url, init) => new Promise<Response>((resolve) => {
+    // 故意不监听取消，模拟迟到的网关。
+    signal = init?.signal;
+    finish = resolve;
+  });
+  return { network, aborted: () => signal?.aborted, finish: (value: Response) => finish(value) };
+}
 
-  const preview: AIGeneratedPlanPreview = {
-    plan,
-    matches: [
-      [
-        { exerciseId: '0001', exerciseName: '杠铃卧推', matched: true, confidence: 'exact', normalizedName: null },
-        { exerciseId: null, exerciseName: '未匹配动作', matched: false, confidence: 'none', normalizedName: null },
-      ],
-    ],
-    unmatchedCount: 1,
-    warnings: ['「推力日」中的「未匹配动作」未匹配到动作库'],
-  };
+function directory(...ids: string[]) {
+  return new Response(JSON.stringify({ object: 'list', data: ids.map((id) => ({ id })) }));
+}
 
-  it('包含匹配成功的动作', () => {
-    const result = aiPlanToCreateInput(preview);
-    expect(result).not.toBeNull();
-    expect(result!.sessions[0]!.exercises).toHaveLength(1);
-    expect(result!.sessions[0]!.exercises[0]!.exerciseId).toBe('0001');
-    expect(result!.sessions[0]!.exercises[0]!.prescription.sets).toBe(4);
+describe('设置页目录和连接探测', () => {
+  const first = { apiKey: 'fixture-key-a', credentialRevision: 1, selectedModelId: TEST_MODEL };
+
+  it.each(['test', 'models'] as const)('%s 取消即结束，忽略传输层迟到的响应', async (kind) => {
+    const mock = delayedResponse();
+    const controller = new AbortController();
+    const result = kind === 'models' ? listDeepSeekModels(first.apiKey, mock.network, controller.signal)
+      : testAIConnection(first.apiKey, TEST_MODEL, mock.network, controller.signal);
+    controller.abort();
+    expect(mock.aborted()).toBe(true);
+    await expect(result).rejects.toMatchObject({ name: 'AbortError' });
+    mock.finish(directory('expired-a'));
   });
 
-  it('过滤未匹配的动作', () => {
-    const result = aiPlanToCreateInput(preview);
-    expect(result!.sessions[0]!.exercises.find((ex) => ex.exerciseId === null)).toBeUndefined();
+  it('慢目录不能修改新账号的选择或结束其连接测试', async () => {
+    let current = first;
+    const checks = createAISettingsChecks(() => current);
+    const publish = vi.fn();
+    const a = delayedResponse(), b = delayedResponse();
+    const old = checks.run('models', publish, a.network);
+    current = { ...current, apiKey: 'fixture-key-b', credentialRevision: 2 };
+    const recent = checks.run('test', publish, b.network);
+    expect(a.aborted()).toBe(true);
+    a.finish(directory('expired-a'));
+    await old;
+    expect(publish).toHaveBeenCalledTimes(2);
+    expect(publish).toHaveBeenLastCalledWith({ status: 'loading', kind: 'test' });
+    b.finish(mockFetchResponse('成功'));
+    await recent;
+    expect(publish).toHaveBeenLastCalledWith({ status: 'connected' });
+    expect(publish).toHaveBeenCalledTimes(3);
   });
 
-  it('保留 prescription 中的可选字段', () => {
-    const result = aiPlanToCreateInput(preview);
-    const prescription = result!.sessions[0]!.exercises[0]!.prescription;
-    expect(prescription.repMin).toBe(8);
-    expect(prescription.repMax).toBe(12);
-    expect(prescription.restSeconds).toBe(90);
+  it('先完成的新目录不会被旧账号探测的成功提示覆盖', async () => {
+    let current = first;
+    const checks = createAISettingsChecks(() => current);
+    const publish = vi.fn();
+    const a = delayedResponse();
+    const old = checks.run('test', publish, a.network);
+    current = { ...current, apiKey: 'fixture-key-b', selectedModelId: 'gone', credentialRevision: 2 };
+    await checks.run('models', publish, async () => directory('aaa', TEST_MODEL, current.apiKey));
+    a.finish(mockFetchResponse('成功'));
+    await old;
+    expect(publish).toHaveBeenCalledTimes(3);
+    expect(publish).toHaveBeenLastCalledWith({ status: 'listed', fallback: TEST_MODEL,
+      models: [{ id: 'aaa', object: 'model', ownedBy: '' }, { id: TEST_MODEL, object: 'model', ownedBy: '' }] });
   });
 
-  it('全部未匹配时返回 null', () => {
-    const allUnmatchedPreview: AIGeneratedPlanPreview = {
-      plan,
-      matches: [[
-        { exerciseId: null, exerciseName: '杠铃卧推', matched: false, confidence: 'none', normalizedName: null },
-        { exerciseId: null, exerciseName: '未匹配动作', matched: false, confidence: 'none', normalizedName: null },
-      ]],
-      unmatchedCount: 2,
-      warnings: [],
-    };
-    expect(aiPlanToCreateInput(allUnmatchedPreview)).toBeNull();
+  it('凭据 A→B→A、编辑或离开、切模型、清空均不能发布旧结果，清空后不再发请求', async () => {
+    let current = first;
+    const checks = createAISettingsChecks(() => current);
+    for (const change of ['换回原值', '编辑或离开', '切模型', '清空']) {
+      const mock = delayedResponse();
+      const publish = vi.fn();
+      const pending = checks.run('test', publish, mock.network);
+      if (change === '换回原值') current = { ...first, credentialRevision: 3 };
+      if (change === '编辑或离开') checks.cancel();
+      if (change === '切模型') current = { ...current, selectedModelId: 'changed' };
+      if (change === '清空') current = { ...current, apiKey: '', credentialRevision: 4 };
+      mock.finish(mockFetchResponse('旧账号成功'));
+      await pending;
+      expect(publish).toHaveBeenCalledExactlyOnceWith({ status: 'loading', kind: 'test' });
+    }
+    const network = vi.fn(async () => directory('unused'));
+    await checks.run('models', vi.fn(), network);
+    expect(network).not.toHaveBeenCalled();
   });
 
-  it('正确传递计划名称和分化数', () => {
-    const result = aiPlanToCreateInput(preview);
-    expect(result!.name).toBe('测试计划');
-    expect(result!.splitCount).toBe(3);
+  it('空目录、断网和有效选择都不回退，只有成功目录明确缺失时回退到第一项', async () => {
+    const checks = createAISettingsChecks(() => first);
+    const publish = vi.fn();
+    await checks.run('models', publish, async () => directory());
+    expect(publish).toHaveBeenLastCalledWith({ status: 'listed', models: [] });
+    await checks.run('models', publish, async () => { throw new Error(first.apiKey); });
+    expect(publish).toHaveBeenLastCalledWith({ status: 'failed', kind: 'models', message: expect.stringContaining('网络') });
+    await checks.run('models', publish, async () => directory(TEST_MODEL));
+    expect(publish).toHaveBeenLastCalledWith({ status: 'listed', models: expect.any(Array) });
+    await checks.run('models', publish, async () => directory('zzz', 'aaa'));
+    expect(publish).toHaveBeenLastCalledWith({ status: 'listed', models: expect.any(Array), fallback: 'aaa' });
+    expect(JSON.stringify(publish.mock.calls)).not.toContain(first.apiKey);
   });
 });

@@ -3,6 +3,7 @@ import { exerciseById } from '@/data';
 import { adjustCurrentSession, clonePlan, createSkipRecord, toggleSessionDeload } from '@/services/training-cycle-service';
 import { migratePersistedState } from '@/stores/user-persistence';
 import { useUserStore } from '@/stores/user-store';
+import type { PlanCreationInput } from '@/types/training';
 
 const storage = new Map<string, string>();
 
@@ -34,9 +35,9 @@ function makePlan() {
           { id: 'pe2', exerciseId: squat.id, order: 1, prescription: { sets: 4, repMin: 8, repMax: 10 } },
         ],
       },
-      { name: '第 2 练', exercises: [{ id: 'pe3', exerciseId: bench.id, order: 0, prescription: { sets: 3 } }] },
-      { name: '第 3 练', exercises: [{ id: 'pe4', exerciseId: squat.id, order: 0, prescription: { sets: 3 } }] },
-      { name: '第 4 练', exercises: [{ id: 'pe5', exerciseId: bench.id, order: 0, prescription: { sets: 3 } }] },
+      { name: '第 2 练', exercises: [{ id: 'pe3', exerciseId: bench.id, order: 0, prescription: { sets: 3, repMin: 8, repMax: 12 } }] },
+      { name: '第 3 练', exercises: [{ id: 'pe4', exerciseId: squat.id, order: 0, prescription: { sets: 3, repMin: 8, repMax: 12 } }] },
+      { name: '第 4 练', exercises: [{ id: 'pe5', exerciseId: bench.id, order: 0, prescription: { sets: 3, repMin: 8, repMax: 12 } }] },
     ],
   });
   return { plan, bench, squat };
@@ -97,8 +98,9 @@ describe('减量单元', () => {
 });
 
 describe('周期调整与归档 store 闭环', () => {
-  beforeEach(() => {
+  beforeEach(async () => {
     storage.clear();
+    await useUserStore.persist.rehydrate();
     useUserStore.setState({
       favorites: [],
       recentViewed: [],
@@ -107,10 +109,53 @@ describe('周期调整与归档 store 闭环', () => {
       plans: [],
       activePlanId: null,
       activeWorkout: null,
+      pendingWorkoutSave: null,
       workoutLogs: [],
       workoutSkips: [],
-      workoutRestStartedAt: null,
     });
+  });
+
+  it.each([3, 4, 5, 6, 7] as const)('一次提交创建并启用合法的 %i 分化', (splitCount) => {
+    const session = {
+      name: '训练单元',
+      exercises: [{ id: 'exercise', exerciseId: '0025', order: 19, prescription: { sets: 3, repMin: 8, repMax: 12 } }],
+    };
+    const states: (string | null)[] = [];
+    const unsubscribe = useUserStore.subscribe(({ activePlanId }) => states.push(activePlanId));
+    const plan = useUserStore.getState().createPlan({ name: '循环', splitCount, sessions: Array(splitCount).fill(session) }, { activate: true });
+    unsubscribe();
+    expect(plan.sessions.map(({ order }) => order)).toEqual(Array.from({ length: splitCount }, (_, index) => index));
+    expect(plan.sessions[0]!.exercises[0]!.order).toBe(0);
+    expect(states).toEqual([plan.id]);
+    expect(useUserStore.getState().plans).toEqual([plan]);
+  });
+
+  it('拒绝缺练、空练、重复、未知动作和无效处方，并保留当前计划', () => {
+    const { plan } = makePlan();
+    useUserStore.getState().activatePlan(plan.id);
+    const session = plan.sessions[0]!;
+    const exercise = session.exercises[0]!;
+    const input: PlanCreationInput = { name: '无效计划', splitCount: 3, sessions: [session, session, session] };
+    const expectFailedCreation = (sessions: PlanCreationInput['sessions'], message: string) => {
+      expect(() => useUserStore.getState().createPlan({ ...input, sessions }, { activate: true })).toThrow(message);
+      expect(useUserStore.getState().plans).toEqual([plan]);
+      expect(useUserStore.getState().activePlanId).toBe(plan.id);
+    };
+    expectFailedCreation(input.sessions.slice(0, 2), '分化数一致');
+    expectFailedCreation([session, { ...session, exercises: [] }, session], '第 2 练');
+    expectFailedCreation([session, { ...session, exercises: [exercise, { ...exercise, id: 'another-row' }] }, session], '重复动作');
+    expectFailedCreation([session, { ...session, exercises: [{ ...exercise, exerciseId: 'unknown-id' }] }, session], '找不到的动作');
+    expectFailedCreation([session, { ...session, exercises: [{ ...exercise, prescription: { sets: 3 } }] }, session], '次数或时长');
+  });
+
+  it('新计划中的空白单元标题使用顺序名称', () => {
+    const { plan } = makePlan();
+    const sessions = plan.sessions.map((session, index) => ({
+      ...session,
+      name: ['   ', '\t', '  下肢  ', '核心'][index]!,
+    }));
+    const created = useUserStore.getState().createPlan({ name: plan.name, splitCount: plan.splitCount, sessions });
+    expect(created.sessions.map(({ name }) => name)).toEqual(['第 1 练', '第 2 练', '下肢', '核心']);
   });
 
   it('复制计划加入列表且不影响原计划', () => {
@@ -169,12 +214,25 @@ describe('周期调整与归档 store 闭环', () => {
     expect(useUserStore.getState().plans[0]!.currentSessionIndex).toBe(0);
   });
 
-  it('减量单元与提醒开关独立切换', () => {
+  it('减量单元与提醒开关独立切换，手动跳转后保留开练时的完整单元顺序和减量标记', async () => {
     const { plan } = makePlan();
     useUserStore.getState().toggleDeloadSession(plan.id, plan.sessions[1]!.id);
     expect(useUserStore.getState().plans[0]!.sessions[1]!.isDeload).toBe(true);
     useUserStore.getState().toggleReminder(plan.id);
     expect(useUserStore.getState().plans[0]!.reminderEnabled).toBe(true);
+    const actions = useUserStore.getState();
+    actions.setNextSession(plan.id, 1);
+    expect(actions.startWorkout(plan.id).status).toBe('started');
+    const draft = useUserStore.getState().activeWorkout!;
+    const targetSnapshot = { sessionIds: plan.sessions.map(({ id }) => id), isDeload: true, rows: [
+      { planExerciseId: plan.sessions[1]!.exercises[0]!.id, originalSets: 3, targetSets: 3, type: 'working' },
+    ] };
+    expect(draft).toMatchObject({ planSessionId: plan.sessions[1]!.id, targetSnapshot });
+    actions.updateWorkoutExercise(draft.exercises[0]!.planExerciseId, { completed: true });
+    expect(await actions.completeWorkout({ draftId: draft.id })).toMatchObject({ status: 'completed' });
+    actions.toggleDeloadSession(plan.id, plan.sessions[1]!.id);
+    expect(useUserStore.getState().plans[0]!.sessions[1]!.isDeload).toBeFalsy();
+    expect(useUserStore.getState().workoutLogs[0]).toMatchObject({ targetSnapshot });
   });
 
   it('旧数据迁移后 workoutSkips 初始化为空', () => {

@@ -1,6 +1,6 @@
 import { toLocalDateKey } from '@/services/calendar-service';
 import type { LocalDateKey } from '@/types/training';
-import type { BodyWeightRecord } from '@/types/body-weight';
+import type { BodyWeightRecord, WeightSource } from '@/types/body-weight';
 
 /**
  * 体重记录纯函数：BMI 计算、趋势生成、去重和变化计算。
@@ -11,6 +11,10 @@ export interface WeightTrendPoint {
   localDate: LocalDateKey;
   weightKg: number | null;
 }
+
+export const BODY_WEIGHT_SOURCE_LABELS: Record<WeightSource, string> = { manual: '手动', workout: '训练后', onboarding: '首次引导' };
+export const compareBodyWeightRecordedAt = (one: BodyWeightRecord, two: BodyWeightRecord) =>
+  one.recordedAt.localeCompare(two.recordedAt) || one.id.localeCompare(two.id);
 
 /** 计算 BMI，身高缺失或体重为零时返回 null；结果保留一位小数。 */
 export function calculateBMI(weightKg: number, heightCm: number | undefined): number | null {
@@ -23,13 +27,13 @@ export function calculateBMI(weightKg: number, heightCm: number | undefined): nu
 /** 从记录列表中获取最近一次体重（按记录时间降序取第一条）。 */
 export function latestWeight(records: BodyWeightRecord[]): BodyWeightRecord | null {
   if (!records.length) return null;
-  return [...records].sort((a, b) => b.recordedAt.localeCompare(a.recordedAt))[0] ?? null;
+  return [...records].sort((a, b) => compareBodyWeightRecordedAt(b, a))[0] ?? null;
 }
 
 /** 按日期去重，同一天多条记录取最新一条（按 recordedAt 降序）。 */
 export function deduplicateByDate(records: BodyWeightRecord[]): BodyWeightRecord[] {
   const byDate = new Map<LocalDateKey, BodyWeightRecord>();
-  const sorted = [...records].sort((a, b) => a.recordedAt.localeCompare(b.recordedAt));
+  const sorted = [...records].sort(compareBodyWeightRecordedAt);
   for (const record of sorted) {
     byDate.set(record.localDate, record);
   }
@@ -55,7 +59,7 @@ export function weightTrend(records: BodyWeightRecord[], days: number, now: Date
 /** 计算体重变化（最新 vs 首次记录）；列表为空返回 null，仅一条记录时变化为零。 */
 export function weightChange(records: BodyWeightRecord[]): { change: number; percent: number } | null {
   if (!records.length) return null;
-  const sorted = [...records].sort((a, b) => a.recordedAt.localeCompare(b.recordedAt));
+  const sorted = [...records].sort(compareBodyWeightRecordedAt);
   const first = sorted[0]!;
   const latest = sorted[sorted.length - 1]!;
   const change = Math.round((latest.weightKg - first.weightKg) * 10) / 10;

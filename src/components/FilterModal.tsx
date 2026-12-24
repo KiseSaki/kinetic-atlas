@@ -1,17 +1,24 @@
-import { Check, RotateCcw, X } from 'lucide-react-native';
-import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { ChevronDown, ChevronRight, X } from 'lucide-react-native';
+import { useState } from 'react';
+import { Modal, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { Chip } from './Chip';
-import { emptyFilters } from '@/services/filter-service';
-import { colors, radii, spacing, typography } from '@/theme/tokens';
+import { Screen } from './Screen';
+import { ActionButton } from '@/components/shared/ActionButton';
+import { emptyFilters, libraryQuickFilters } from '@/services/filter-service';
+import { useScreenTheme } from '@/theme/appearance-context';
+import { appearanceTokens } from '@/theme/tokens';
 import type { Difficulty, Environment, ExerciseFilters, ExerciseType, Laterality } from '@/types/exercise';
 import { bodyPartLabels, difficultyLabels, environmentLabels, equipmentLabel, exerciseTypeLabels, lateralityLabels, targetLabel } from '@/utils/labels';
+
+const { layout, radii, spacing, touchTargets, typography } = appearanceTokens;
 
 interface FilterModalProps {
   visible: boolean;
   filters: ExerciseFilters;
   onChange: (filters: ExerciseFilters) => void;
   onClose: () => void;
+  onClear?: () => void;
+  showQuickFilters?: boolean;
 }
 
 type ArrayFilterKey = 'bodyParts' | 'targets' | 'secondaryMuscles' | 'equipment' | 'difficulties' | 'exerciseTypes' | 'lateralities' | 'movementPatterns' | 'environments';
@@ -29,18 +36,27 @@ const options = {
 };
 
 const sections: { key: ArrayFilterKey; title: string; values: readonly string[]; label: (value: string) => string }[] = [
-  { key: 'bodyParts', title: '身体部位', values: options.bodyParts, label: (value) => bodyPartLabels[value] ?? value },
   { key: 'targets', title: '目标肌肉', values: options.targets, label: targetLabel },
-  { key: 'secondaryMuscles', title: '辅助肌肉', values: options.secondaryMuscles, label: targetLabel },
   { key: 'equipment', title: '器械', values: options.equipment, label: equipmentLabel },
   { key: 'difficulties', title: '难度', values: options.difficulties, label: (value) => difficultyLabels[value as Difficulty] },
+  { key: 'bodyParts', title: '身体部位', values: options.bodyParts, label: (value) => bodyPartLabels[value] ?? value },
+  { key: 'secondaryMuscles', title: '辅助肌肉', values: options.secondaryMuscles, label: targetLabel },
   { key: 'exerciseTypes', title: '动作类型', values: options.exerciseTypes, label: (value) => exerciseTypeLabels[value as ExerciseType] },
   { key: 'lateralities', title: '侧别', values: options.lateralities, label: (value) => lateralityLabels[value as Laterality] },
   { key: 'movementPatterns', title: '动作模式', values: options.movementPatterns, label: (value) => value },
   { key: 'environments', title: '训练地点', values: options.environments, label: (value) => environmentLabels[value as Environment] },
 ];
+const primaryKeys: readonly ArrayFilterKey[] = ['targets', 'equipment', 'difficulties'];
+const primarySections = sections.filter(({ key }) => primaryKeys.includes(key));
+const advancedSections = sections.filter(({ key }) => !primaryKeys.includes(key));
 
-export function FilterModal({ visible, filters, onChange, onClose }: FilterModalProps) {
+export function FilterModal({ visible, filters, onChange, onClose, onClear, showQuickFilters = false }: FilterModalProps) {
+  const { colors } = useScreenTheme();
+  const { width } = useWindowDimensions();
+  const gutter = width <= layout.compactWidth ? spacing.lg : spacing.page;
+  const [showAdvanced, setShowAdvanced] = useState(false);
+  const advancedCount = advancedSections.reduce((count, { key }) => count + filters[key].length, 0);
+  const divider = { borderBottomColor: colors.divider };
   const toggle = (key: ArrayFilterKey, value: string) => {
     const current = filters[key] as string[];
     const next = current.includes(value) ? current.filter((item) => item !== value) : [...current, value];
@@ -49,57 +65,72 @@ export function FilterModal({ visible, filters, onChange, onClose }: FilterModal
 
   return (
     <Modal animationType="slide" onRequestClose={onClose} presentationStyle="pageSheet" visible={visible}>
-      <SafeAreaView style={styles.safe}>
-        <View style={styles.header}>
-          <View>
-            <Text style={styles.eyebrow}>组合筛选</Text>
-            <Text style={styles.title}>缩小动作范围</Text>
+      <Screen
+        modal
+        scroll
+        layout="standard"
+        header={(
+          <View style={[styles.header, { paddingHorizontal: gutter }]}>
+            <Text accessibilityRole="header" style={[styles.title, { color: colors.textPrimary }]}>筛选动作</Text>
+            <Pressable accessibilityLabel="关闭筛选" accessibilityRole="button" onPress={onClose} style={styles.close}><X color={colors.textPrimary} size={22} accessible={false} /></Pressable>
           </View>
-          <Pressable accessibilityLabel="关闭筛选" accessibilityRole="button" onPress={onClose} style={styles.close}><X color={colors.text} size={22} /></Pressable>
-        </View>
-        <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-          <View style={styles.quickRow}>
-            <Chip label="仅新手友好" onPress={() => onChange({ ...filters, beginnerOnly: !filters.beginnerOnly })} selected={filters.beginnerOnly} />
-            <Chip label="仅徒手" onPress={() => onChange({ ...filters, bodyweightOnly: !filters.bodyweightOnly })} selected={filters.bodyweightOnly} />
+        )}
+        footer={(
+          <View style={[styles.footer, { paddingHorizontal: gutter, borderTopColor: colors.divider }]}>
+            <ActionButton onPress={onClear ?? (() => onChange({ ...emptyFilters }))}>清空</ActionButton>
+            <ActionButton style={styles.done} tone="primary" onPress={onClose}>查看结果</ActionButton>
           </View>
-          {sections.map((section) => (
-            <View key={section.key} style={styles.section}>
-              <Text style={styles.sectionTitle}>{section.title}</Text>
-              <View style={styles.chips}>
-                {section.values.map((value) => (
-                  <Chip key={value} label={section.label(value)} onPress={() => toggle(section.key, value)} selected={(filters[section.key] as string[]).includes(value)} />
-                ))}
-              </View>
-            </View>
-          ))}
-        </ScrollView>
-        <View style={styles.footer}>
-          <Pressable accessibilityRole="button" onPress={() => onChange({ ...emptyFilters })} style={styles.clear}>
-            <RotateCcw color={colors.textMuted} size={17} /><Text style={styles.clearText}>清空</Text>
-          </Pressable>
-          <Pressable accessibilityRole="button" onPress={onClose} style={styles.done}>
-            <Check color={colors.ink} size={18} /><Text style={styles.doneText}>查看结果</Text>
-          </Pressable>
+        )}
+      >
+        <View style={[styles.quickRow, divider]}>
+          {showQuickFilters ? libraryQuickFilters.map(({ label, params }) => {
+            const selected = 'equipment' in params ? filters.equipment.includes(params.equipment)
+              : 'type' in params ? filters.exerciseTypes.includes(params.type) : filters.beginnerOnly;
+            const apply = () => {
+              if ('equipment' in params) toggle('equipment', params.equipment);
+              else if ('type' in params) toggle('exerciseTypes', params.type);
+              else onChange({ ...filters, beginnerOnly: !filters.beginnerOnly });
+            };
+            return <Chip key={label} label={label} onPress={apply} selected={selected} />;
+          }) : <Chip label="仅新手友好" onPress={() => onChange({ ...filters, beginnerOnly: !filters.beginnerOnly })} selected={filters.beginnerOnly} />}
+          <Chip label="仅徒手" onPress={() => onChange({ ...filters, bodyweightOnly: !filters.bodyweightOnly })} selected={filters.bodyweightOnly} />
         </View>
-      </SafeAreaView>
+        {primarySections.map(renderSection)}
+        <Pressable accessibilityRole="button" accessibilityState={{ expanded: showAdvanced }} aria-expanded={showAdvanced}
+          onPress={() => setShowAdvanced(!showAdvanced)} style={[styles.more, divider]}>
+          <Text style={[styles.moreLabel, { color: colors.textPrimary }]}>更多条件</Text>
+          {advancedCount > 0 && <Text style={[typography.supporting, { color: colors.textSecondary }]}>已选 {advancedCount} 项</Text>}
+          {showAdvanced ? <ChevronDown color={colors.textSecondary} size={18} /> : <ChevronRight color={colors.textSecondary} size={18} />}
+        </Pressable>
+        {showAdvanced && advancedSections.map(renderSection)}
+      </Screen>
     </Modal>
   );
+
+  function renderSection(section: (typeof sections)[number]) {
+    return (
+      <View key={section.key} style={[styles.section, divider]}>
+        <Text accessibilityRole="header" style={[typography.section, styles.sectionTitle, { color: colors.textPrimary }]}>{section.title}</Text>
+        <View style={styles.chips}>
+          {section.values.map((value) => (
+            <Chip key={value} label={section.label(value)} onPress={() => toggle(section.key, value)} selected={(filters[section.key] as string[]).includes(value)} />
+          ))}
+        </View>
+      </View>
+    );
+  }
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: colors.ink },
-  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: spacing.xl, paddingVertical: spacing.lg, borderBottomWidth: 1, borderBottomColor: colors.border },
-  eyebrow: { ...typography.data, color: colors.signal, fontSize: 10 },
-  title: { ...typography.title, color: colors.text, fontSize: 24, marginTop: 3 },
-  close: { width: 42, height: 42, borderRadius: 21, backgroundColor: colors.surfaceRaised, alignItems: 'center', justifyContent: 'center' },
-  content: { padding: spacing.xl, paddingBottom: 120 },
-  quickRow: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, paddingBottom: spacing.lg, borderBottomWidth: 1, borderBottomColor: colors.border },
-  section: { paddingVertical: spacing.lg, borderBottomWidth: 1, borderBottomColor: colors.border },
-  sectionTitle: { ...typography.label, color: colors.text, fontSize: 15, marginBottom: spacing.md },
+  header: { width: '100%', maxWidth: layout.contentWidth, alignSelf: 'center', flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingTop: spacing.lg },
+  title: { ...typography.title, fontWeight: '800', flex: 1, minWidth: 0 },
+  close: { width: touchTargets.android, height: touchTargets.android, borderRadius: radii.control, alignItems: 'center', justifyContent: 'center' },
+  sectionTitle: { marginBottom: spacing.sm },
+  quickRow: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, paddingBottom: spacing.md, borderBottomWidth: StyleSheet.hairlineWidth },
+  section: { paddingVertical: spacing.lg, borderBottomWidth: StyleSheet.hairlineWidth },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
-  footer: { position: 'absolute', left: 0, right: 0, bottom: 0, flexDirection: 'row', gap: spacing.md, padding: spacing.lg, backgroundColor: colors.surface, borderTopWidth: 1, borderTopColor: colors.border },
-  clear: { height: 50, paddingHorizontal: spacing.lg, flexDirection: 'row', gap: spacing.sm, alignItems: 'center', justifyContent: 'center', borderRadius: radii.md, backgroundColor: colors.surfaceMuted },
-  clearText: { ...typography.label, color: colors.textMuted, fontSize: 14 },
-  done: { flex: 1, height: 50, flexDirection: 'row', gap: spacing.sm, alignItems: 'center', justifyContent: 'center', borderRadius: radii.md, backgroundColor: colors.signal },
-  doneText: { ...typography.label, color: colors.ink, fontSize: 14 },
+  footer: { width: '100%', maxWidth: layout.contentWidth, alignSelf: 'center', flexDirection: 'row', gap: spacing.md, paddingVertical: spacing.md, borderTopWidth: StyleSheet.hairlineWidth },
+  done: { flex: 1 },
+  more: { minHeight: touchTargets.android, flexDirection: 'row', alignItems: 'center', gap: spacing.sm, borderBottomWidth: StyleSheet.hairlineWidth },
+  moreLabel: { ...typography.body, flex: 1, minWidth: 0 },
 });

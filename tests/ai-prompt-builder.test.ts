@@ -4,13 +4,15 @@ import {
   buildPlanGenerationPrompt,
   buildChatSystemPrompt,
   buildAnalysisPrompt,
-  filterExercisesForAI,
   type AIContext,
 } from '@/services/ai-prompt-builder';
+import { AI_WORKOUT_DATA_MARKER, buildAITrainingContext, getAIWorkoutChoices } from '@/services/ai-workout-context-service';
+import { computeExerciseFrequency, computeTrainingVolume } from '@/services/statistics-service';
 import { defaultProfile } from '@/stores/user-persistence';
 import type { BodyWeightRecord } from '@/types/body-weight';
-import type { WorkoutLog } from '@/types/training';
+import type { PlanWorkoutLog } from '@/types/training';
 import type { NormalizedExercise } from '@/types/exercise';
+import { makePartialWorkoutLog, partialWorkoutExpected } from './fixtures/correctness-baseline';
 
 function makeExercise(overrides: Partial<NormalizedExercise> = {}): NormalizedExercise {
   return {
@@ -42,8 +44,9 @@ function makeExercise(overrides: Partial<NormalizedExercise> = {}): NormalizedEx
   };
 }
 
-function makeLog(id: string, date: string): WorkoutLog {
+function makeLog(id: string, date: string): PlanWorkoutLog {
   return {
+    source: 'plan',
     id,
     sourceDraftId: `wd-${id}`,
     planId: 'plan-1',
@@ -88,76 +91,10 @@ describe('buildAIContext', () => {
   });
 });
 
-describe('filterExercisesForAI', () => {
-  it('排除用户排除的器械', () => {
-    const profile = { ...defaultProfile, excludedEquipment: ['barbell'] };
-    const filtered = filterExercisesForAI(exercises, profile, 10);
-    expect(filtered.find((ex) => ex.id === '0001')).toBeUndefined();
-    expect(filtered.find((ex) => ex.id === '0002')).toBeDefined();
-  });
-
-  it('遵守 limit 限制', () => {
-    const filtered = filterExercisesForAI(exercises, defaultProfile, 2);
-    expect(filtered.length).toBeLessThanOrEqual(2);
-  });
-
-  it('空动作库返回空数组', () => {
-    const filtered = filterExercisesForAI([], defaultProfile, 10);
-    expect(filtered).toEqual([]);
-  });
-});
-
 describe('buildPlanGenerationPrompt', () => {
-  const context: AIContext = {
-    profile: { ...defaultProfile, gender: 'male', age: 30, heightCm: 175, preferredSplitCount: 4, preferredSessionDurationMin: 60 },
-    latestWeight: makeWeight('bw-1', 70, '2026-08-01'),
-    workoutLogs: [makeLog('log-1', '2026-08-01')],
-    exercises,
-  };
-
-  it('包含用户训练目标', () => {
-    const prompt = buildPlanGenerationPrompt(context);
-    expect(prompt).toContain('增肌');
-  });
-
-  it('包含身体数据', () => {
-    const prompt = buildPlanGenerationPrompt(context);
-    expect(prompt).toContain('男');
-    expect(prompt).toContain('30');
-    expect(prompt).toContain('175');
-    expect(prompt).toContain('70');
-  });
-
-  it('包含历史训练摘要', () => {
-    const prompt = buildPlanGenerationPrompt(context);
-    expect(prompt).toContain('2026-08-01');
-    expect(prompt).toContain('第 1 练');
-  });
-
-  it('包含动作库子集', () => {
-    const prompt = buildPlanGenerationPrompt(context);
-    expect(prompt).toContain('杠铃卧推');
-    expect(prompt).toContain('Bench Press');
-    expect(prompt).toContain('0001');
-  });
-
-  it('不包含图片和 GIF 路径', () => {
-    const prompt = buildPlanGenerationPrompt(context);
-    expect(prompt).not.toContain('imagePath');
-    expect(prompt).not.toContain('gifPath');
-    expect(prompt).not.toContain('mediaId');
-  });
-
-  it('指定分化数时包含约束', () => {
-    const prompt = buildPlanGenerationPrompt(context, 4);
-    expect(prompt).toContain('4');
-  });
-
-  it('包含 JSON 输出格式说明', () => {
-    const prompt = buildPlanGenerationPrompt(context);
-    expect(prompt).toContain('json');
-    expect(prompt).toContain('exerciseName');
-    expect(prompt).toContain('splitCount');
+  it('只允许按精确候选 ID 排序并要求固定处方和锁定', () => {
+    const prompt = buildPlanGenerationPrompt();
+    for (const value of ['精确候选 ID', '保留锁定', '不改变组次', 'slots', 'explanation']) expect(prompt).toContain(value);
   });
 });
 
@@ -169,9 +106,9 @@ describe('buildChatSystemPrompt', () => {
     exercises,
   };
 
-  it('包含用户信息', () => {
-    const prompt = buildChatSystemPrompt(context);
-    expect(prompt).toContain('增肌');
+  it('仅明确选择后包含训练偏好', () => {
+    expect(buildChatSystemPrompt(context)).not.toContain('增肌');
+    expect(buildChatSystemPrompt(context, { includePreferences: true })).toContain('增肌');
   });
 
   it('包含回答要求约束', () => {
@@ -189,13 +126,71 @@ describe('buildAnalysisPrompt', () => {
   };
 
   it('包含分析要求', () => {
-    const prompt = buildAnalysisPrompt(context);
+    const prompt = buildAnalysisPrompt();
     expect(prompt).toContain('训练频率');
     expect(prompt).toContain('渐进超负荷');
   });
 
-  it('包含历史训练数据', () => {
-    const prompt = buildAnalysisPrompt(context);
-    expect(prompt).toContain('2026-08-01');
+  it('系统提示仅解释结构化数据的规则，不夹带历史记录', () => {
+    const prompt = buildAnalysisPrompt();
+    expect(prompt).toContain(AI_WORKOUT_DATA_MARKER);
+    expect(prompt).toContain('勿称为最近两次');
+    expect(prompt).toContain('仅在有 cycleComparison 时');
+    expect(prompt).toContain('所选样本内的最高值');
+    expect(prompt).toContain('禁止宣称个人纪录');
+    expect(prompt).not.toContain('2026-08-01');
+  });
+
+  it('聊天和分析分别判断组数与容量可比性，禁止从小计和明细推算增幅', () => {
+    for (const prompt of [buildChatSystemPrompt(context), buildAnalysisPrompt()]) {
+      expect(prompt).toContain('volumeComplete 为 false 时，volumeKg 只表示已知容量小计');
+      expect(prompt).toContain('按 groupsComparable 和 volumeComparable 分别判断组数与容量');
+      expect(prompt).toContain('勿从小计或明细推算增幅');
+      expect(prompt).toContain('knownEffectiveSets 仅是已知小计');
+      expect(prompt).toContain('仅在 timedComparable 为 true');
+      expect(prompt).toContain('不据此判断强度');
+    }
+  });
+
+  it('部分完成的 4/3/3 组旧日志在本地和授权摘要中只统计已完成项', () => {
+    const log = makePartialWorkoutLog();
+    const local = {
+      exerciseCount: computeExerciseFrequency([log]).length,
+      totalSets: computeTrainingVolume([log]).totalSets,
+    };
+    expect(local).toEqual(partialWorkoutExpected);
+    for (const scenario of ['chat', 'analysis'] as const) {
+      const { payload } = buildAITrainingContext([log], [log.id], scenario);
+      expect(payload.workouts[0]).toMatchObject({ completedActions: local.exerciseCount, effectiveSets: local.totalSets });
+      expect(payload.workouts[0]?.exercises).toHaveLength(1);
+    }
+  });
+
+  it('乱序导入且含时区偏移时按实际完成时间截取最近 20 条', () => {
+    const recent = Array.from({ length: 19 }, (_, index) => {
+      const date = `2026-08-${String(index + 2).padStart(2, '0')}`;
+      return { ...makeLog(`log-${date}`, date), sessionNameSnapshot: `训练 ${date}` };
+    });
+    const earlier = makeLog('older', '2026-08-01');
+    const later = makeLog('recent', '2026-08-01');
+    const excluded = { ...earlier, sessionNameSnapshot: '时区较早', completedAt: '2026-08-01T09:00:00+07:00',
+      exercises: earlier.exercises.map((exercise) => ({ ...exercise, actualSets: 9 })),
+    };
+    const included = { ...later, sessionNameSnapshot: '最近第 20 场', completedAt: '2026-08-01T01:30:00-03:00',
+      exercises: later.exercises.map((exercise) => ({ ...exercise, actualSets: 7 })),
+    };
+    const logs = [recent[18]!, excluded, included, ...recent.slice(0, 18)];
+    const originals = logs.map(({ id }) => id);
+    const choices = getAIWorkoutChoices(logs, 'analysis');
+    const { payload, range } = buildAITrainingContext(logs, logs.map(({ id }) => id), 'analysis');
+    expect(choices).toHaveLength(20);
+    expect(range).toMatchObject({ includedCount: 20, omittedCount: 1, truncated: true });
+    expect(payload.workouts.map(({ localDate }) => localDate)).toEqual(
+      [...recent.map(({ localDate }) => localDate).reverse(), included.localDate],
+    );
+    expect(payload.workouts.at(-1)).toMatchObject({ completedActions: 1, effectiveSets: 7 });
+    expect(JSON.stringify(payload)).not.toContain(included.sessionNameSnapshot);
+    expect(JSON.stringify(payload)).not.toContain(excluded.sessionNameSnapshot);
+    expect(logs.map(({ id }) => id)).toEqual(originals);
   });
 });

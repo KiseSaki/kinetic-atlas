@@ -1,0 +1,4932 @@
+{
+  "version": 1,
+  "rankingBasis": "现有专项教学基线、真实模板预览工程代理、分层轮转",
+  "baselineTeachingIds": [
+    "0025",
+    "0027",
+    "0032",
+    "0043",
+    "0241",
+    "0267",
+    "0294",
+    "0334",
+    "0405",
+    "0464",
+    "0585",
+    "0586",
+    "0652",
+    "0662",
+    "0739",
+    "1372",
+    "2330",
+    "3236"
+  ],
+  "denominator": 1324,
+  "resistanceCandidates": 1238,
+  "templateCount": 10,
+  "slotCount": 114,
+  "reachableSlots": 114,
+  "uncoveredReachableSlots": [],
+  "scenarios": [
+    {
+      "id": "home",
+      "location": "home",
+      "availableEquipment": [
+        "body weight",
+        "dumbbell"
+      ]
+    },
+    {
+      "id": "gym",
+      "location": "gym",
+      "availableEquipment": [
+        "body weight",
+        "dumbbell",
+        "barbell",
+        "cable",
+        "leverage machine",
+        "sled machine",
+        "smith machine",
+        "band",
+        "kettlebell",
+        "ez barbell",
+        "trap bar"
+      ]
+    },
+    {
+      "id": "outdoor",
+      "location": "outdoor",
+      "availableEquipment": [
+        "body weight"
+      ]
+    }
+  ],
+  "slots": [
+    {
+      "key": "ppl-3/1/1",
+      "template": "ppl-3",
+      "session": "推力",
+      "label": "胸部推",
+      "scenarios": [
+        "home",
+        "gym",
+        "outdoor"
+      ]
+    },
+    {
+      "key": "ppl-3/1/2",
+      "template": "ppl-3",
+      "session": "推力",
+      "label": "肩部推",
+      "scenarios": [
+        "home",
+        "gym"
+      ]
+    },
+    {
+      "key": "ppl-3/1/3",
+      "template": "ppl-3",
+      "session": "推力",
+      "label": "肱三头肌",
+      "scenarios": [
+        "home",
+        "gym",
+        "outdoor"
+      ]
+    },
+    {
+      "key": "ppl-3/2/1",
+      "template": "ppl-3",
+      "session": "拉力",
+      "label": "背部拉",
+      "scenarios": [
+        "home",
+        "gym",
+        "outdoor"
+      ]
+    },
+    {
+      "key": "ppl-3/2/2",
+      "template": "ppl-3",
+      "session": "拉力",
+      "label": "上背",
+      "scenarios": [
+        "home",
+        "gym",
+        "outdoor"
+      ]
+    },
+    {
+      "key": "ppl-3/2/3",
+      "template": "ppl-3",
+      "session": "拉力",
+      "label": "肱二头肌",
+      "scenarios": [
+        "home",
+        "gym",
+        "outdoor"
+      ]
+    },
+    {
+      "key": "ppl-3/3/1",
+      "template": "ppl-3",
+      "session": "腿部",
+      "label": "股四头肌",
+      "scenarios": [
+        "home",
+        "gym",
+        "outdoor"
+      ]
+    },
+    {
+      "key": "ppl-3/3/2",
+      "template": "ppl-3",
+      "session": "腿部",
+      "label": "后链",
+      "scenarios": [
+        "home",
+        "gym",
+        "outdoor"
+      ]
+    },
+    {
+      "key": "ppl-3/3/3",
+      "template": "ppl-3",
+      "session": "腿部",
+      "label": "小腿",
+      "scenarios": [
+        "home",
+        "gym",
+        "outdoor"
+      ]
+    },
+    {
+      "key": "upper-lower-4/1/1",
+      "template": "upper-lower-4",
+      "session": "上肢 A",
+      "label": "胸部",
+      "scenarios": [
+        "home",
+        "gym",
+        "outdoor"
+      ]
+    },
+    {
+      "key": "upper-lower-4/1/2",
+      "template": "upper-lower-4",
+      "session": "上肢 A",
+      "label": "背部",
+      "scenarios": [
+        "home",
+        "gym",
+        "outdoor"
+      ]
+    },
+    {
+      "key": "upper-lower-4/1/3",
+      "template": "upper-lower-4",
+      "session": "上肢 A",
+      "label": "肩部",
+      "scenarios": [
+        "home",
+        "gym"
+      ]
+    },
+    {
+      "key": "upper-lower-4/1/4",
+      "template": "upper-lower-4",
+      "session": "上肢 A",
+      "label": "手臂",
+      "scenarios": [
+        "home",
+        "gym",
+        "outdoor"
+      ]
+    },
+    {
+      "key": "upper-lower-4/2/1",
+      "template": "upper-lower-4",
+      "session": "下肢 A",
+      "label": "股四头肌",
+      "scenarios": [
+        "home",
+        "gym",
+        "outdoor"
+      ]
+    },
+    {
+      "key": "upper-lower-4/2/2",
+      "template": "upper-lower-4",
+      "session": "下肢 A",
+      "label": "后链",
+      "scenarios": [
+        "home",
+        "gym",
+        "outdoor"
+      ]
+    },
+    {
+      "key": "upper-lower-4/2/3",
+      "template": "upper-lower-4",
+      "session": "下肢 A",
+      "label": "小腿与核心",
+      "scenarios": [
+        "home",
+        "gym",
+        "outdoor"
+      ]
+    },
+    {
+      "key": "upper-lower-4/3/1",
+      "template": "upper-lower-4",
+      "session": "上肢 B",
+      "label": "背部",
+      "scenarios": [
+        "home",
+        "gym",
+        "outdoor"
+      ]
+    },
+    {
+      "key": "upper-lower-4/3/2",
+      "template": "upper-lower-4",
+      "session": "上肢 B",
+      "label": "胸部",
+      "scenarios": [
+        "home",
+        "gym",
+        "outdoor"
+      ]
+    },
+    {
+      "key": "upper-lower-4/3/3",
+      "template": "upper-lower-4",
+      "session": "上肢 B",
+      "label": "手臂",
+      "scenarios": [
+        "home",
+        "gym",
+        "outdoor"
+      ]
+    },
+    {
+      "key": "upper-lower-4/4/1",
+      "template": "upper-lower-4",
+      "session": "下肢 B",
+      "label": "股四头肌",
+      "scenarios": [
+        "home",
+        "gym",
+        "outdoor"
+      ]
+    },
+    {
+      "key": "upper-lower-4/4/2",
+      "template": "upper-lower-4",
+      "session": "下肢 B",
+      "label": "后链",
+      "scenarios": [
+        "home",
+        "gym",
+        "outdoor"
+      ]
+    },
+    {
+      "key": "upper-lower-4/4/3",
+      "template": "upper-lower-4",
+      "session": "下肢 B",
+      "label": "核心",
+      "scenarios": [
+        "home",
+        "gym",
+        "outdoor"
+      ]
+    },
+    {
+      "key": "upper-body-3/1/1",
+      "template": "upper-body-3",
+      "session": "胸部与肩前",
+      "label": "胸部",
+      "scenarios": [
+        "home",
+        "gym",
+        "outdoor"
+      ]
+    },
+    {
+      "key": "upper-body-3/1/2",
+      "template": "upper-body-3",
+      "session": "胸部与肩前",
+      "label": "肩部",
+      "scenarios": [
+        "home",
+        "gym"
+      ]
+    },
+    {
+      "key": "upper-body-3/1/3",
+      "template": "upper-body-3",
+      "session": "胸部与肩前",
+      "label": "肱三头肌",
+      "scenarios": [
+        "home",
+        "gym",
+        "outdoor"
+      ]
+    },
+    {
+      "key": "upper-body-3/2/1",
+      "template": "upper-body-3",
+      "session": "背部与肩后",
+      "label": "背部",
+      "scenarios": [
+        "home",
+        "gym",
+        "outdoor"
+      ]
+    },
+    {
+      "key": "upper-body-3/2/2",
+      "template": "upper-body-3",
+      "session": "背部与肩后",
+      "label": "肱二头肌",
+      "scenarios": [
+        "home",
+        "gym",
+        "outdoor"
+      ]
+    },
+    {
+      "key": "upper-body-3/3/1",
+      "template": "upper-body-3",
+      "session": "综合上肢",
+      "label": "复合上肢",
+      "scenarios": [
+        "home",
+        "gym",
+        "outdoor"
+      ]
+    },
+    {
+      "key": "upper-body-3/3/2",
+      "template": "upper-body-3",
+      "session": "综合上肢",
+      "label": "肩与手臂",
+      "scenarios": [
+        "home",
+        "gym",
+        "outdoor"
+      ]
+    },
+    {
+      "key": "lower-body-3/1/1",
+      "template": "lower-body-3",
+      "session": "股四头肌为主",
+      "label": "股四头肌",
+      "scenarios": [
+        "home",
+        "gym",
+        "outdoor"
+      ]
+    },
+    {
+      "key": "lower-body-3/1/2",
+      "template": "lower-body-3",
+      "session": "股四头肌为主",
+      "label": "臀肌",
+      "scenarios": [
+        "home",
+        "gym",
+        "outdoor"
+      ]
+    },
+    {
+      "key": "lower-body-3/1/3",
+      "template": "lower-body-3",
+      "session": "股四头肌为主",
+      "label": "小腿",
+      "scenarios": [
+        "home",
+        "gym",
+        "outdoor"
+      ]
+    },
+    {
+      "key": "lower-body-3/2/1",
+      "template": "lower-body-3",
+      "session": "后链为主",
+      "label": "后链",
+      "scenarios": [
+        "home",
+        "gym",
+        "outdoor"
+      ]
+    },
+    {
+      "key": "lower-body-3/2/2",
+      "template": "lower-body-3",
+      "session": "后链为主",
+      "label": "股四头肌",
+      "scenarios": [
+        "home",
+        "gym",
+        "outdoor"
+      ]
+    },
+    {
+      "key": "lower-body-3/2/3",
+      "template": "lower-body-3",
+      "session": "后链为主",
+      "label": "核心",
+      "scenarios": [
+        "home",
+        "gym",
+        "outdoor"
+      ]
+    },
+    {
+      "key": "lower-body-3/3/1",
+      "template": "lower-body-3",
+      "session": "下肢综合",
+      "label": "腿部综合",
+      "scenarios": [
+        "home",
+        "gym",
+        "outdoor"
+      ]
+    },
+    {
+      "key": "lower-body-3/3/2",
+      "template": "lower-body-3",
+      "session": "下肢综合",
+      "label": "核心与小腿",
+      "scenarios": [
+        "home",
+        "gym",
+        "outdoor"
+      ]
+    },
+    {
+      "key": "full-body-3/1/1",
+      "template": "full-body-3",
+      "session": "全身 A",
+      "label": "腿部",
+      "scenarios": [
+        "home",
+        "gym",
+        "outdoor"
+      ]
+    },
+    {
+      "key": "full-body-3/1/2",
+      "template": "full-body-3",
+      "session": "全身 A",
+      "label": "胸部",
+      "scenarios": [
+        "home",
+        "gym",
+        "outdoor"
+      ]
+    },
+    {
+      "key": "full-body-3/1/3",
+      "template": "full-body-3",
+      "session": "全身 A",
+      "label": "背部",
+      "scenarios": [
+        "home",
+        "gym",
+        "outdoor"
+      ]
+    },
+    {
+      "key": "full-body-3/1/4",
+      "template": "full-body-3",
+      "session": "全身 A",
+      "label": "肩部",
+      "scenarios": [
+        "home",
+        "gym"
+      ]
+    },
+    {
+      "key": "full-body-3/1/5",
+      "template": "full-body-3",
+      "session": "全身 A",
+      "label": "核心",
+      "scenarios": [
+        "home",
+        "gym",
+        "outdoor"
+      ]
+    },
+    {
+      "key": "full-body-3/2/1",
+      "template": "full-body-3",
+      "session": "全身 B",
+      "label": "后链",
+      "scenarios": [
+        "home",
+        "gym",
+        "outdoor"
+      ]
+    },
+    {
+      "key": "full-body-3/2/2",
+      "template": "full-body-3",
+      "session": "全身 B",
+      "label": "背部",
+      "scenarios": [
+        "home",
+        "gym",
+        "outdoor"
+      ]
+    },
+    {
+      "key": "full-body-3/2/3",
+      "template": "full-body-3",
+      "session": "全身 B",
+      "label": "手臂",
+      "scenarios": [
+        "home",
+        "gym",
+        "outdoor"
+      ]
+    },
+    {
+      "key": "full-body-3/3/1",
+      "template": "full-body-3",
+      "session": "全身 C",
+      "label": "腿臀",
+      "scenarios": [
+        "home",
+        "gym",
+        "outdoor"
+      ]
+    },
+    {
+      "key": "full-body-3/3/2",
+      "template": "full-body-3",
+      "session": "全身 C",
+      "label": "胸肩",
+      "scenarios": [
+        "home",
+        "gym",
+        "outdoor"
+      ]
+    },
+    {
+      "key": "full-body-3/3/3",
+      "template": "full-body-3",
+      "session": "全身 C",
+      "label": "背与手臂",
+      "scenarios": [
+        "home",
+        "gym",
+        "outdoor"
+      ]
+    },
+    {
+      "key": "strength-full-body-3/1/1",
+      "template": "strength-full-body-3",
+      "session": "力量 A",
+      "label": "蹲类",
+      "scenarios": [
+        "home",
+        "gym",
+        "outdoor"
+      ]
+    },
+    {
+      "key": "strength-full-body-3/1/2",
+      "template": "strength-full-body-3",
+      "session": "力量 A",
+      "label": "水平推",
+      "scenarios": [
+        "home",
+        "gym",
+        "outdoor"
+      ]
+    },
+    {
+      "key": "strength-full-body-3/1/3",
+      "template": "strength-full-body-3",
+      "session": "力量 A",
+      "label": "上肢拉",
+      "scenarios": [
+        "home",
+        "gym",
+        "outdoor"
+      ]
+    },
+    {
+      "key": "strength-full-body-3/2/1",
+      "template": "strength-full-body-3",
+      "session": "力量 B",
+      "label": "后链",
+      "scenarios": [
+        "home",
+        "gym",
+        "outdoor"
+      ]
+    },
+    {
+      "key": "strength-full-body-3/2/2",
+      "template": "strength-full-body-3",
+      "session": "力量 B",
+      "label": "垂直推",
+      "scenarios": [
+        "home",
+        "gym"
+      ]
+    },
+    {
+      "key": "strength-full-body-3/2/3",
+      "template": "strength-full-body-3",
+      "session": "力量 B",
+      "label": "垂直拉",
+      "scenarios": [
+        "home",
+        "gym",
+        "outdoor"
+      ]
+    },
+    {
+      "key": "strength-full-body-3/3/1",
+      "template": "strength-full-body-3",
+      "session": "力量 C",
+      "label": "腿部力量",
+      "scenarios": [
+        "home",
+        "gym",
+        "outdoor"
+      ]
+    },
+    {
+      "key": "strength-full-body-3/3/2",
+      "template": "strength-full-body-3",
+      "session": "力量 C",
+      "label": "推力辅助",
+      "scenarios": [
+        "home",
+        "gym",
+        "outdoor"
+      ]
+    },
+    {
+      "key": "strength-full-body-3/3/3",
+      "template": "strength-full-body-3",
+      "session": "力量 C",
+      "label": "拉力辅助",
+      "scenarios": [
+        "home",
+        "gym",
+        "outdoor"
+      ]
+    },
+    {
+      "key": "beginner-upper-lower-4/1/1",
+      "template": "beginner-upper-lower-4",
+      "session": "上肢基础 A",
+      "label": "胸部",
+      "scenarios": [
+        "home",
+        "gym",
+        "outdoor"
+      ]
+    },
+    {
+      "key": "beginner-upper-lower-4/1/2",
+      "template": "beginner-upper-lower-4",
+      "session": "上肢基础 A",
+      "label": "背部",
+      "scenarios": [
+        "home",
+        "gym",
+        "outdoor"
+      ]
+    },
+    {
+      "key": "beginner-upper-lower-4/1/3",
+      "template": "beginner-upper-lower-4",
+      "session": "上肢基础 A",
+      "label": "肩部",
+      "scenarios": [
+        "home",
+        "gym"
+      ]
+    },
+    {
+      "key": "beginner-upper-lower-4/2/1",
+      "template": "beginner-upper-lower-4",
+      "session": "下肢基础 A",
+      "label": "股四头肌",
+      "scenarios": [
+        "home",
+        "gym",
+        "outdoor"
+      ]
+    },
+    {
+      "key": "beginner-upper-lower-4/2/2",
+      "template": "beginner-upper-lower-4",
+      "session": "下肢基础 A",
+      "label": "后链",
+      "scenarios": [
+        "home",
+        "gym",
+        "outdoor"
+      ]
+    },
+    {
+      "key": "beginner-upper-lower-4/2/3",
+      "template": "beginner-upper-lower-4",
+      "session": "下肢基础 A",
+      "label": "核心",
+      "scenarios": [
+        "home",
+        "gym",
+        "outdoor"
+      ]
+    },
+    {
+      "key": "beginner-upper-lower-4/3/1",
+      "template": "beginner-upper-lower-4",
+      "session": "上肢基础 B",
+      "label": "背部",
+      "scenarios": [
+        "home",
+        "gym",
+        "outdoor"
+      ]
+    },
+    {
+      "key": "beginner-upper-lower-4/3/2",
+      "template": "beginner-upper-lower-4",
+      "session": "上肢基础 B",
+      "label": "胸肩",
+      "scenarios": [
+        "home",
+        "gym",
+        "outdoor"
+      ]
+    },
+    {
+      "key": "beginner-upper-lower-4/3/3",
+      "template": "beginner-upper-lower-4",
+      "session": "上肢基础 B",
+      "label": "手臂",
+      "scenarios": [
+        "home",
+        "gym",
+        "outdoor"
+      ]
+    },
+    {
+      "key": "beginner-upper-lower-4/4/1",
+      "template": "beginner-upper-lower-4",
+      "session": "下肢基础 B",
+      "label": "臀腿后侧",
+      "scenarios": [
+        "home",
+        "gym",
+        "outdoor"
+      ]
+    },
+    {
+      "key": "beginner-upper-lower-4/4/2",
+      "template": "beginner-upper-lower-4",
+      "session": "下肢基础 B",
+      "label": "腿部",
+      "scenarios": [
+        "home",
+        "gym",
+        "outdoor"
+      ]
+    },
+    {
+      "key": "beginner-upper-lower-4/4/3",
+      "template": "beginner-upper-lower-4",
+      "session": "下肢基础 B",
+      "label": "小腿",
+      "scenarios": [
+        "home",
+        "gym",
+        "outdoor"
+      ]
+    },
+    {
+      "key": "body-part-5/1/1",
+      "template": "body-part-5",
+      "session": "胸部",
+      "label": "胸部主项",
+      "scenarios": [
+        "home",
+        "gym",
+        "outdoor"
+      ]
+    },
+    {
+      "key": "body-part-5/1/2",
+      "template": "body-part-5",
+      "session": "胸部",
+      "label": "胸部辅助",
+      "scenarios": [
+        "home",
+        "gym",
+        "outdoor"
+      ]
+    },
+    {
+      "key": "body-part-5/2/1",
+      "template": "body-part-5",
+      "session": "背部",
+      "label": "背阔肌",
+      "scenarios": [
+        "home",
+        "gym",
+        "outdoor"
+      ]
+    },
+    {
+      "key": "body-part-5/2/2",
+      "template": "body-part-5",
+      "session": "背部",
+      "label": "上背",
+      "scenarios": [
+        "home",
+        "gym",
+        "outdoor"
+      ]
+    },
+    {
+      "key": "body-part-5/3/1",
+      "template": "body-part-5",
+      "session": "腿部",
+      "label": "股四头肌",
+      "scenarios": [
+        "home",
+        "gym",
+        "outdoor"
+      ]
+    },
+    {
+      "key": "body-part-5/3/2",
+      "template": "body-part-5",
+      "session": "腿部",
+      "label": "后链",
+      "scenarios": [
+        "home",
+        "gym",
+        "outdoor"
+      ]
+    },
+    {
+      "key": "body-part-5/3/3",
+      "template": "body-part-5",
+      "session": "腿部",
+      "label": "小腿",
+      "scenarios": [
+        "home",
+        "gym",
+        "outdoor"
+      ]
+    },
+    {
+      "key": "body-part-5/4/1",
+      "template": "body-part-5",
+      "session": "肩部",
+      "label": "三角肌",
+      "scenarios": [
+        "home",
+        "gym"
+      ]
+    },
+    {
+      "key": "body-part-5/4/2",
+      "template": "body-part-5",
+      "session": "肩部",
+      "label": "肩胛稳定",
+      "scenarios": [
+        "home",
+        "gym",
+        "outdoor"
+      ]
+    },
+    {
+      "key": "body-part-5/5/1",
+      "template": "body-part-5",
+      "session": "手臂",
+      "label": "肱二头肌",
+      "scenarios": [
+        "home",
+        "gym",
+        "outdoor"
+      ]
+    },
+    {
+      "key": "body-part-5/5/2",
+      "template": "body-part-5",
+      "session": "手臂",
+      "label": "肱三头肌",
+      "scenarios": [
+        "home",
+        "gym",
+        "outdoor"
+      ]
+    },
+    {
+      "key": "body-part-5/5/3",
+      "template": "body-part-5",
+      "session": "手臂",
+      "label": "前臂",
+      "scenarios": [
+        "home",
+        "gym"
+      ]
+    },
+    {
+      "key": "ppl-6/1/1",
+      "template": "ppl-6",
+      "session": "推力 A",
+      "label": "胸部",
+      "scenarios": [
+        "home",
+        "gym",
+        "outdoor"
+      ]
+    },
+    {
+      "key": "ppl-6/1/2",
+      "template": "ppl-6",
+      "session": "推力 A",
+      "label": "肩部",
+      "scenarios": [
+        "home",
+        "gym"
+      ]
+    },
+    {
+      "key": "ppl-6/1/3",
+      "template": "ppl-6",
+      "session": "推力 A",
+      "label": "肱三头肌",
+      "scenarios": [
+        "home",
+        "gym",
+        "outdoor"
+      ]
+    },
+    {
+      "key": "ppl-6/2/1",
+      "template": "ppl-6",
+      "session": "拉力 A",
+      "label": "背阔肌",
+      "scenarios": [
+        "home",
+        "gym",
+        "outdoor"
+      ]
+    },
+    {
+      "key": "ppl-6/2/2",
+      "template": "ppl-6",
+      "session": "拉力 A",
+      "label": "上背",
+      "scenarios": [
+        "home",
+        "gym",
+        "outdoor"
+      ]
+    },
+    {
+      "key": "ppl-6/2/3",
+      "template": "ppl-6",
+      "session": "拉力 A",
+      "label": "肱二头肌",
+      "scenarios": [
+        "home",
+        "gym",
+        "outdoor"
+      ]
+    },
+    {
+      "key": "ppl-6/3/1",
+      "template": "ppl-6",
+      "session": "腿部 A",
+      "label": "股四头肌",
+      "scenarios": [
+        "home",
+        "gym",
+        "outdoor"
+      ]
+    },
+    {
+      "key": "ppl-6/3/2",
+      "template": "ppl-6",
+      "session": "腿部 A",
+      "label": "臀部",
+      "scenarios": [
+        "home",
+        "gym",
+        "outdoor"
+      ]
+    },
+    {
+      "key": "ppl-6/3/3",
+      "template": "ppl-6",
+      "session": "腿部 A",
+      "label": "小腿",
+      "scenarios": [
+        "home",
+        "gym",
+        "outdoor"
+      ]
+    },
+    {
+      "key": "ppl-6/4/1",
+      "template": "ppl-6",
+      "session": "推力 B",
+      "label": "肩部",
+      "scenarios": [
+        "home",
+        "gym"
+      ]
+    },
+    {
+      "key": "ppl-6/4/2",
+      "template": "ppl-6",
+      "session": "推力 B",
+      "label": "胸部",
+      "scenarios": [
+        "home",
+        "gym",
+        "outdoor"
+      ]
+    },
+    {
+      "key": "ppl-6/4/3",
+      "template": "ppl-6",
+      "session": "推力 B",
+      "label": "肱三头肌",
+      "scenarios": [
+        "home",
+        "gym",
+        "outdoor"
+      ]
+    },
+    {
+      "key": "ppl-6/5/1",
+      "template": "ppl-6",
+      "session": "拉力 B",
+      "label": "上背",
+      "scenarios": [
+        "home",
+        "gym",
+        "outdoor"
+      ]
+    },
+    {
+      "key": "ppl-6/5/2",
+      "template": "ppl-6",
+      "session": "拉力 B",
+      "label": "背阔肌",
+      "scenarios": [
+        "home",
+        "gym",
+        "outdoor"
+      ]
+    },
+    {
+      "key": "ppl-6/5/3",
+      "template": "ppl-6",
+      "session": "拉力 B",
+      "label": "手臂拉力",
+      "scenarios": [
+        "home",
+        "gym",
+        "outdoor"
+      ]
+    },
+    {
+      "key": "ppl-6/6/1",
+      "template": "ppl-6",
+      "session": "腿部 B",
+      "label": "后链",
+      "scenarios": [
+        "home",
+        "gym",
+        "outdoor"
+      ]
+    },
+    {
+      "key": "ppl-6/6/2",
+      "template": "ppl-6",
+      "session": "腿部 B",
+      "label": "股四头肌",
+      "scenarios": [
+        "home",
+        "gym",
+        "outdoor"
+      ]
+    },
+    {
+      "key": "ppl-6/6/3",
+      "template": "ppl-6",
+      "session": "腿部 B",
+      "label": "核心",
+      "scenarios": [
+        "home",
+        "gym",
+        "outdoor"
+      ]
+    },
+    {
+      "key": "body-part-7/1/1",
+      "template": "body-part-7",
+      "session": "胸部",
+      "label": "胸部",
+      "scenarios": [
+        "home",
+        "gym",
+        "outdoor"
+      ]
+    },
+    {
+      "key": "body-part-7/1/2",
+      "template": "body-part-7",
+      "session": "胸部",
+      "label": "推力辅助",
+      "scenarios": [
+        "home",
+        "gym",
+        "outdoor"
+      ]
+    },
+    {
+      "key": "body-part-7/2/1",
+      "template": "body-part-7",
+      "session": "背部",
+      "label": "背阔肌",
+      "scenarios": [
+        "home",
+        "gym",
+        "outdoor"
+      ]
+    },
+    {
+      "key": "body-part-7/2/2",
+      "template": "body-part-7",
+      "session": "背部",
+      "label": "上背",
+      "scenarios": [
+        "home",
+        "gym",
+        "outdoor"
+      ]
+    },
+    {
+      "key": "body-part-7/3/1",
+      "template": "body-part-7",
+      "session": "股四头肌",
+      "label": "股四头肌",
+      "scenarios": [
+        "home",
+        "gym",
+        "outdoor"
+      ]
+    },
+    {
+      "key": "body-part-7/3/2",
+      "template": "body-part-7",
+      "session": "股四头肌",
+      "label": "小腿",
+      "scenarios": [
+        "home",
+        "gym",
+        "outdoor"
+      ]
+    },
+    {
+      "key": "body-part-7/4/1",
+      "template": "body-part-7",
+      "session": "肩部",
+      "label": "三角肌",
+      "scenarios": [
+        "home",
+        "gym"
+      ]
+    },
+    {
+      "key": "body-part-7/4/2",
+      "template": "body-part-7",
+      "session": "肩部",
+      "label": "肩胛稳定",
+      "scenarios": [
+        "home",
+        "gym",
+        "outdoor"
+      ]
+    },
+    {
+      "key": "body-part-7/5/1",
+      "template": "body-part-7",
+      "session": "手臂",
+      "label": "肱二头肌",
+      "scenarios": [
+        "home",
+        "gym",
+        "outdoor"
+      ]
+    },
+    {
+      "key": "body-part-7/5/2",
+      "template": "body-part-7",
+      "session": "手臂",
+      "label": "肱三头肌",
+      "scenarios": [
+        "home",
+        "gym",
+        "outdoor"
+      ]
+    },
+    {
+      "key": "body-part-7/5/3",
+      "template": "body-part-7",
+      "session": "手臂",
+      "label": "前臂",
+      "scenarios": [
+        "home",
+        "gym"
+      ]
+    },
+    {
+      "key": "body-part-7/6/1",
+      "template": "body-part-7",
+      "session": "臀腿后侧",
+      "label": "腘绳肌",
+      "scenarios": [
+        "home",
+        "gym",
+        "outdoor"
+      ]
+    },
+    {
+      "key": "body-part-7/6/2",
+      "template": "body-part-7",
+      "session": "臀腿后侧",
+      "label": "臀肌",
+      "scenarios": [
+        "home",
+        "gym",
+        "outdoor"
+      ]
+    },
+    {
+      "key": "body-part-7/7/1",
+      "template": "body-part-7",
+      "session": "核心与小腿",
+      "label": "核心",
+      "scenarios": [
+        "home",
+        "gym",
+        "outdoor"
+      ]
+    },
+    {
+      "key": "body-part-7/7/2",
+      "template": "body-part-7",
+      "session": "核心与小腿",
+      "label": "小腿",
+      "scenarios": [
+        "home",
+        "gym",
+        "outdoor"
+      ]
+    }
+  ],
+  "eligibleSlotsByMovement": {
+    "伸肘": 14,
+    "伸膝": 14,
+    "其他": 0,
+    "垂直拉": 40,
+    "垂直推": 25,
+    "屈肘": 15,
+    "屈膝": 12,
+    "携重": 0,
+    "旋转": 0,
+    "核心": 8,
+    "核心抗伸展": 8,
+    "水平拉": 29,
+    "水平推": 70,
+    "移动": 0,
+    "肩外展": 8,
+    "踝跖屈": 9,
+    "蹲": 49,
+    "髋铰链": 16
+  },
+  "entries": [
+    {
+      "priority": 1,
+      "pack": "B34a",
+      "id": "0585",
+      "name": "固定器械腿屈伸",
+      "equipment": "leverage machine",
+      "difficulty": "beginner",
+      "movement": "伸膝",
+      "equipmentGroup": "固定器械",
+      "phase": "existing-teaching",
+      "firstChoiceCount": 21,
+      "firstChoiceExamples": [
+        "ppl-3/3/1@gym/hypertrophy",
+        "ppl-3/3/1@gym/strength",
+        "upper-lower-4/2/1@gym/hypertrophy",
+        "upper-lower-4/4/1@gym/hypertrophy"
+      ],
+      "topThreeCount": 22,
+      "newlyCoveredSlots": [
+        "ppl-3/3/1",
+        "upper-lower-4/2/1",
+        "upper-lower-4/4/1",
+        "lower-body-3/1/1",
+        "lower-body-3/2/2",
+        "lower-body-3/3/1",
+        "full-body-3/1/1",
+        "full-body-3/3/1",
+        "beginner-upper-lower-4/2/1",
+        "beginner-upper-lower-4/4/2",
+        "body-part-5/3/1",
+        "ppl-6/3/1",
+        "ppl-6/6/2",
+        "body-part-7/3/1"
+      ],
+      "eligibleSlots": [
+        "ppl-3/3/1",
+        "upper-lower-4/2/1",
+        "upper-lower-4/4/1",
+        "lower-body-3/1/1",
+        "lower-body-3/2/2",
+        "lower-body-3/3/1",
+        "full-body-3/1/1",
+        "full-body-3/3/1",
+        "beginner-upper-lower-4/2/1",
+        "beginner-upper-lower-4/4/2",
+        "body-part-5/3/1",
+        "ppl-6/3/1",
+        "ppl-6/6/2",
+        "body-part-7/3/1"
+      ],
+      "scenarios": [
+        "gym"
+      ]
+    },
+    {
+      "priority": 2,
+      "pack": "B34a",
+      "id": "2330",
+      "name": "绳索全幅度高位下拉",
+      "equipment": "cable",
+      "difficulty": "beginner",
+      "movement": "垂直拉",
+      "equipmentGroup": "绳索",
+      "phase": "existing-teaching",
+      "firstChoiceCount": 18,
+      "firstChoiceExamples": [
+        "ppl-3/2/1@gym/hypertrophy",
+        "ppl-3/2/1@gym/strength",
+        "upper-lower-4/1/2@gym/hypertrophy",
+        "upper-lower-4/3/1@gym/hypertrophy"
+      ],
+      "topThreeCount": 20,
+      "newlyCoveredSlots": [
+        "ppl-3/2/1",
+        "upper-lower-4/1/2",
+        "upper-lower-4/3/1",
+        "upper-body-3/2/1",
+        "upper-body-3/3/1",
+        "full-body-3/1/3",
+        "full-body-3/2/2",
+        "full-body-3/3/3",
+        "strength-full-body-3/1/3",
+        "strength-full-body-3/2/3",
+        "beginner-upper-lower-4/1/2",
+        "beginner-upper-lower-4/3/1",
+        "body-part-5/2/1",
+        "ppl-6/2/1",
+        "ppl-6/5/2",
+        "body-part-7/2/1"
+      ],
+      "eligibleSlots": [
+        "ppl-3/2/1",
+        "upper-lower-4/1/2",
+        "upper-lower-4/3/1",
+        "upper-body-3/2/1",
+        "upper-body-3/3/1",
+        "full-body-3/1/3",
+        "full-body-3/2/2",
+        "full-body-3/3/3",
+        "strength-full-body-3/1/3",
+        "strength-full-body-3/2/3",
+        "beginner-upper-lower-4/1/2",
+        "beginner-upper-lower-4/3/1",
+        "body-part-5/2/1",
+        "ppl-6/2/1",
+        "ppl-6/5/2",
+        "body-part-7/2/1"
+      ],
+      "scenarios": [
+        "gym"
+      ]
+    },
+    {
+      "priority": 3,
+      "pack": "B34a",
+      "id": "0294",
+      "name": "哑铃弯举",
+      "equipment": "dumbbell",
+      "difficulty": "beginner",
+      "movement": "屈肘",
+      "equipmentGroup": "哑铃",
+      "phase": "existing-teaching",
+      "firstChoiceCount": 16,
+      "firstChoiceExamples": [
+        "ppl-3/2/3@home/hypertrophy",
+        "upper-lower-4/1/4@home/hypertrophy",
+        "upper-lower-4/3/3@home/hypertrophy",
+        "upper-body-3/2/2@home/hypertrophy"
+      ],
+      "topThreeCount": 16,
+      "newlyCoveredSlots": [
+        "ppl-3/2/3",
+        "upper-lower-4/1/4",
+        "upper-lower-4/3/3",
+        "upper-body-3/2/2",
+        "upper-body-3/3/2",
+        "full-body-3/2/3",
+        "strength-full-body-3/3/3",
+        "beginner-upper-lower-4/3/3",
+        "body-part-5/5/1",
+        "ppl-6/2/3",
+        "ppl-6/5/3",
+        "body-part-7/5/1"
+      ],
+      "eligibleSlots": [
+        "ppl-3/2/3",
+        "upper-lower-4/1/4",
+        "upper-lower-4/3/3",
+        "upper-body-3/2/2",
+        "upper-body-3/3/2",
+        "full-body-3/2/3",
+        "full-body-3/3/3",
+        "strength-full-body-3/3/3",
+        "beginner-upper-lower-4/3/3",
+        "body-part-5/5/1",
+        "ppl-6/2/3",
+        "ppl-6/5/3",
+        "body-part-7/5/1"
+      ],
+      "scenarios": [
+        "home",
+        "gym"
+      ]
+    },
+    {
+      "priority": 4,
+      "pack": "B34a",
+      "id": "0652",
+      "name": "引体向上",
+      "equipment": "body weight",
+      "difficulty": "intermediate",
+      "movement": "垂直拉",
+      "equipmentGroup": "徒手",
+      "phase": "existing-teaching",
+      "firstChoiceCount": 12,
+      "firstChoiceExamples": [
+        "ppl-3/2/1@outdoor/hypertrophy",
+        "upper-lower-4/1/2@outdoor/hypertrophy",
+        "upper-lower-4/3/1@outdoor/hypertrophy",
+        "upper-body-3/2/1@outdoor/hypertrophy"
+      ],
+      "topThreeCount": 21,
+      "newlyCoveredSlots": [],
+      "eligibleSlots": [
+        "ppl-3/2/1",
+        "upper-lower-4/1/2",
+        "upper-lower-4/3/1",
+        "upper-body-3/2/1",
+        "upper-body-3/3/1",
+        "full-body-3/1/3",
+        "full-body-3/2/2",
+        "full-body-3/3/3",
+        "strength-full-body-3/1/3",
+        "strength-full-body-3/2/3",
+        "beginner-upper-lower-4/1/2",
+        "beginner-upper-lower-4/3/1",
+        "body-part-5/2/1",
+        "ppl-6/2/1",
+        "ppl-6/5/2",
+        "body-part-7/2/1"
+      ],
+      "scenarios": [
+        "gym",
+        "outdoor"
+      ]
+    },
+    {
+      "priority": 5,
+      "pack": "B34a",
+      "id": "0334",
+      "name": "哑铃侧平举",
+      "equipment": "dumbbell",
+      "difficulty": "beginner",
+      "movement": "肩外展",
+      "equipmentGroup": "哑铃",
+      "phase": "existing-teaching",
+      "firstChoiceCount": 9,
+      "firstChoiceExamples": [
+        "upper-lower-4/1/3@home/hypertrophy",
+        "full-body-3/1/4@home/beginner",
+        "full-body-3/3/2@home/beginner",
+        "full-body-3/1/4@home/hypertrophy"
+      ],
+      "topThreeCount": 11,
+      "newlyCoveredSlots": [
+        "upper-lower-4/1/3",
+        "full-body-3/1/4",
+        "full-body-3/3/2",
+        "beginner-upper-lower-4/1/3",
+        "beginner-upper-lower-4/3/2",
+        "body-part-5/4/1",
+        "body-part-7/4/1"
+      ],
+      "eligibleSlots": [
+        "upper-lower-4/1/3",
+        "upper-body-3/3/2",
+        "full-body-3/1/4",
+        "full-body-3/3/2",
+        "beginner-upper-lower-4/1/3",
+        "beginner-upper-lower-4/3/2",
+        "body-part-5/4/1",
+        "body-part-7/4/1"
+      ],
+      "scenarios": [
+        "home",
+        "gym"
+      ]
+    },
+    {
+      "priority": 6,
+      "pack": "B34a",
+      "id": "0662",
+      "name": "俯卧撑",
+      "equipment": "body weight",
+      "difficulty": "beginner",
+      "movement": "水平推",
+      "equipmentGroup": "徒手",
+      "phase": "existing-teaching",
+      "firstChoiceCount": 8,
+      "firstChoiceExamples": [
+        "upper-body-3/1/1@outdoor/beginner",
+        "upper-body-3/3/1@outdoor/beginner",
+        "full-body-3/1/2@outdoor/beginner",
+        "full-body-3/3/2@outdoor/beginner"
+      ],
+      "topThreeCount": 26,
+      "newlyCoveredSlots": [
+        "ppl-3/1/1",
+        "upper-lower-4/1/1",
+        "upper-lower-4/3/2",
+        "upper-body-3/1/1",
+        "full-body-3/1/2",
+        "strength-full-body-3/1/2",
+        "strength-full-body-3/3/2",
+        "beginner-upper-lower-4/1/1",
+        "body-part-5/1/1",
+        "body-part-5/1/2",
+        "ppl-6/1/1",
+        "ppl-6/4/2",
+        "body-part-7/1/1"
+      ],
+      "eligibleSlots": [
+        "ppl-3/1/1",
+        "upper-lower-4/1/1",
+        "upper-lower-4/3/2",
+        "upper-body-3/1/1",
+        "upper-body-3/3/1",
+        "full-body-3/1/2",
+        "full-body-3/3/2",
+        "strength-full-body-3/1/2",
+        "strength-full-body-3/3/2",
+        "beginner-upper-lower-4/1/1",
+        "beginner-upper-lower-4/3/2",
+        "body-part-5/1/1",
+        "body-part-5/1/2",
+        "ppl-6/1/1",
+        "ppl-6/4/2",
+        "body-part-7/1/1"
+      ],
+      "scenarios": [
+        "home",
+        "gym",
+        "outdoor"
+      ]
+    },
+    {
+      "priority": 7,
+      "pack": "B34a",
+      "id": "0025",
+      "name": "杠铃卧推",
+      "equipment": "barbell",
+      "difficulty": "intermediate",
+      "movement": "水平推",
+      "equipmentGroup": "杠铃",
+      "phase": "existing-teaching",
+      "firstChoiceCount": 8,
+      "firstChoiceExamples": [
+        "ppl-3/1/1@gym/strength",
+        "upper-lower-4/1/1@gym/strength",
+        "upper-lower-4/3/2@gym/strength",
+        "strength-full-body-3/1/2@gym/strength"
+      ],
+      "topThreeCount": 9,
+      "newlyCoveredSlots": [],
+      "eligibleSlots": [
+        "ppl-3/1/1",
+        "upper-lower-4/1/1",
+        "upper-lower-4/3/2",
+        "upper-body-3/1/1",
+        "upper-body-3/3/1",
+        "full-body-3/1/2",
+        "full-body-3/3/2",
+        "strength-full-body-3/1/2",
+        "strength-full-body-3/3/2",
+        "beginner-upper-lower-4/1/1",
+        "beginner-upper-lower-4/3/2",
+        "body-part-5/1/1",
+        "body-part-5/1/2",
+        "ppl-6/1/1",
+        "ppl-6/4/2",
+        "body-part-7/1/1"
+      ],
+      "scenarios": [
+        "gym"
+      ]
+    },
+    {
+      "priority": 8,
+      "pack": "B34a",
+      "id": "0739",
+      "name": "倒蹬机45度腿举",
+      "equipment": "sled machine",
+      "difficulty": "beginner",
+      "movement": "蹲",
+      "equipmentGroup": "固定器械",
+      "phase": "existing-teaching",
+      "firstChoiceCount": 5,
+      "firstChoiceExamples": [
+        "lower-body-3/1/2@gym/hypertrophy",
+        "lower-body-3/3/1@gym/hypertrophy",
+        "full-body-3/3/1@gym/hypertrophy",
+        "ppl-6/3/2@gym/hypertrophy"
+      ],
+      "topThreeCount": 6,
+      "newlyCoveredSlots": [
+        "lower-body-3/1/2",
+        "strength-full-body-3/1/1",
+        "ppl-6/3/2",
+        "body-part-7/6/2"
+      ],
+      "eligibleSlots": [
+        "lower-body-3/1/2",
+        "lower-body-3/3/1",
+        "full-body-3/3/1",
+        "strength-full-body-3/1/1",
+        "ppl-6/3/2",
+        "body-part-7/6/2"
+      ],
+      "scenarios": [
+        "gym"
+      ]
+    },
+    {
+      "priority": 9,
+      "pack": "B34a",
+      "id": "0043",
+      "name": "杠铃全幅度深蹲",
+      "equipment": "barbell",
+      "difficulty": "intermediate",
+      "movement": "蹲",
+      "equipmentGroup": "杠铃",
+      "phase": "existing-teaching",
+      "firstChoiceCount": 2,
+      "firstChoiceExamples": [
+        "strength-full-body-3/1/1@gym/strength",
+        "ppl-6/3/2@gym/strength"
+      ],
+      "topThreeCount": 2,
+      "newlyCoveredSlots": [],
+      "eligibleSlots": [
+        "lower-body-3/1/2",
+        "lower-body-3/3/1",
+        "full-body-3/3/1",
+        "strength-full-body-3/1/1",
+        "ppl-6/3/2",
+        "body-part-7/6/2"
+      ],
+      "scenarios": [
+        "gym"
+      ]
+    },
+    {
+      "priority": 10,
+      "pack": "B34a",
+      "id": "0405",
+      "name": "哑铃坐姿肩推举",
+      "equipment": "dumbbell",
+      "difficulty": "beginner",
+      "movement": "垂直推",
+      "equipmentGroup": "哑铃",
+      "phase": "existing-teaching",
+      "firstChoiceCount": 0,
+      "firstChoiceExamples": [],
+      "topThreeCount": 17,
+      "newlyCoveredSlots": [
+        "ppl-3/1/2",
+        "upper-body-3/1/2",
+        "strength-full-body-3/2/2",
+        "ppl-6/1/2",
+        "ppl-6/4/1"
+      ],
+      "eligibleSlots": [
+        "ppl-3/1/2",
+        "upper-lower-4/1/3",
+        "upper-body-3/1/2",
+        "upper-body-3/3/2",
+        "full-body-3/1/4",
+        "full-body-3/3/2",
+        "strength-full-body-3/2/2",
+        "beginner-upper-lower-4/1/3",
+        "beginner-upper-lower-4/3/2",
+        "body-part-5/4/1",
+        "ppl-6/1/2",
+        "ppl-6/4/1",
+        "body-part-7/4/1"
+      ],
+      "scenarios": [
+        "home",
+        "gym"
+      ]
+    },
+    {
+      "priority": 11,
+      "pack": "B34a",
+      "id": "0586",
+      "name": "固定器械俯卧腿弯举",
+      "equipment": "leverage machine",
+      "difficulty": "beginner",
+      "movement": "屈膝",
+      "equipmentGroup": "固定器械",
+      "phase": "existing-teaching",
+      "firstChoiceCount": 0,
+      "firstChoiceExamples": [],
+      "topThreeCount": 13,
+      "newlyCoveredSlots": [
+        "ppl-3/3/2",
+        "upper-lower-4/2/2",
+        "upper-lower-4/4/2",
+        "lower-body-3/2/1",
+        "full-body-3/2/1",
+        "strength-full-body-3/2/1",
+        "beginner-upper-lower-4/2/2",
+        "beginner-upper-lower-4/4/1",
+        "body-part-5/3/2",
+        "ppl-6/6/1",
+        "body-part-7/6/1"
+      ],
+      "eligibleSlots": [
+        "ppl-3/3/2",
+        "upper-lower-4/2/2",
+        "upper-lower-4/4/2",
+        "lower-body-3/2/1",
+        "lower-body-3/3/1",
+        "full-body-3/2/1",
+        "strength-full-body-3/2/1",
+        "beginner-upper-lower-4/2/2",
+        "beginner-upper-lower-4/4/1",
+        "body-part-5/3/2",
+        "ppl-6/6/1",
+        "body-part-7/6/1"
+      ],
+      "scenarios": [
+        "gym"
+      ]
+    },
+    {
+      "priority": 12,
+      "pack": "B34a",
+      "id": "0032",
+      "name": "杠铃传统硬拉",
+      "equipment": "barbell",
+      "difficulty": "advanced",
+      "movement": "髋铰链",
+      "equipmentGroup": "杠铃",
+      "phase": "existing-teaching",
+      "firstChoiceCount": 0,
+      "firstChoiceExamples": [],
+      "topThreeCount": 7,
+      "newlyCoveredSlots": [],
+      "eligibleSlots": [
+        "ppl-3/3/2",
+        "upper-lower-4/2/2",
+        "upper-lower-4/4/2",
+        "lower-body-3/1/2",
+        "lower-body-3/2/1",
+        "lower-body-3/3/1",
+        "full-body-3/2/1",
+        "full-body-3/3/1",
+        "strength-full-body-3/2/1",
+        "beginner-upper-lower-4/2/2",
+        "beginner-upper-lower-4/4/1",
+        "body-part-5/3/2",
+        "ppl-6/3/2",
+        "ppl-6/6/1",
+        "body-part-7/6/2"
+      ],
+      "scenarios": [
+        "gym"
+      ]
+    },
+    {
+      "priority": 13,
+      "pack": "B34a",
+      "id": "0027",
+      "name": "杠铃俯身划船",
+      "equipment": "barbell",
+      "difficulty": "intermediate",
+      "movement": "水平拉",
+      "equipmentGroup": "杠铃",
+      "phase": "existing-teaching",
+      "firstChoiceCount": 0,
+      "firstChoiceExamples": [],
+      "topThreeCount": 5,
+      "newlyCoveredSlots": [
+        "ppl-3/2/2",
+        "body-part-5/2/2",
+        "body-part-5/4/2",
+        "ppl-6/2/2",
+        "ppl-6/5/1",
+        "body-part-7/2/2",
+        "body-part-7/4/2"
+      ],
+      "eligibleSlots": [
+        "ppl-3/2/2",
+        "upper-lower-4/3/1",
+        "upper-body-3/2/1",
+        "full-body-3/2/2",
+        "strength-full-body-3/1/3",
+        "strength-full-body-3/3/3",
+        "beginner-upper-lower-4/1/2",
+        "body-part-5/2/2",
+        "body-part-5/4/2",
+        "ppl-6/2/2",
+        "ppl-6/5/1",
+        "body-part-7/2/2",
+        "body-part-7/4/2"
+      ],
+      "scenarios": [
+        "gym"
+      ]
+    },
+    {
+      "priority": 14,
+      "pack": "B34a",
+      "id": "0241",
+      "name": "绳索V把三头下压",
+      "equipment": "cable",
+      "difficulty": "beginner",
+      "movement": "伸肘",
+      "equipmentGroup": "绳索",
+      "phase": "existing-teaching",
+      "firstChoiceCount": 0,
+      "firstChoiceExamples": [],
+      "topThreeCount": 0,
+      "newlyCoveredSlots": [
+        "ppl-3/1/3",
+        "upper-body-3/1/3",
+        "body-part-5/5/2",
+        "ppl-6/1/3",
+        "ppl-6/4/3",
+        "body-part-7/1/2",
+        "body-part-7/5/2"
+      ],
+      "eligibleSlots": [
+        "ppl-3/1/3",
+        "upper-lower-4/1/4",
+        "upper-lower-4/3/3",
+        "upper-body-3/1/3",
+        "upper-body-3/3/2",
+        "full-body-3/2/3",
+        "strength-full-body-3/3/2",
+        "beginner-upper-lower-4/3/3",
+        "body-part-5/1/2",
+        "body-part-5/5/2",
+        "ppl-6/1/3",
+        "ppl-6/4/3",
+        "body-part-7/1/2",
+        "body-part-7/5/2"
+      ],
+      "scenarios": [
+        "gym"
+      ]
+    },
+    {
+      "priority": 15,
+      "pack": "B34a",
+      "id": "1372",
+      "name": "杠铃站姿提踵",
+      "equipment": "barbell",
+      "difficulty": "intermediate",
+      "movement": "踝跖屈",
+      "equipmentGroup": "杠铃",
+      "phase": "existing-teaching",
+      "firstChoiceCount": 0,
+      "firstChoiceExamples": [],
+      "topThreeCount": 0,
+      "newlyCoveredSlots": [
+        "ppl-3/3/3",
+        "upper-lower-4/2/3",
+        "lower-body-3/1/3",
+        "lower-body-3/3/2",
+        "beginner-upper-lower-4/4/3",
+        "body-part-5/3/3",
+        "ppl-6/3/3",
+        "body-part-7/3/2",
+        "body-part-7/7/2"
+      ],
+      "eligibleSlots": [
+        "ppl-3/3/3",
+        "upper-lower-4/2/3",
+        "lower-body-3/1/3",
+        "lower-body-3/3/2",
+        "beginner-upper-lower-4/4/3",
+        "body-part-5/3/3",
+        "ppl-6/3/3",
+        "body-part-7/3/2",
+        "body-part-7/7/2"
+      ],
+      "scenarios": [
+        "gym"
+      ]
+    },
+    {
+      "priority": 16,
+      "pack": "B34a",
+      "id": "0267",
+      "name": "双手过顶卷腹",
+      "equipment": "body weight",
+      "difficulty": "intermediate",
+      "movement": "核心",
+      "equipmentGroup": "徒手",
+      "phase": "existing-teaching",
+      "firstChoiceCount": 0,
+      "firstChoiceExamples": [],
+      "topThreeCount": 0,
+      "newlyCoveredSlots": [
+        "upper-lower-4/4/3",
+        "lower-body-3/2/3",
+        "full-body-3/1/5",
+        "beginner-upper-lower-4/2/3",
+        "ppl-6/6/3",
+        "body-part-7/7/1"
+      ],
+      "eligibleSlots": [
+        "upper-lower-4/2/3",
+        "upper-lower-4/4/3",
+        "lower-body-3/2/3",
+        "lower-body-3/3/2",
+        "full-body-3/1/5",
+        "beginner-upper-lower-4/2/3",
+        "ppl-6/6/3",
+        "body-part-7/7/1"
+      ],
+      "scenarios": [
+        "home",
+        "gym",
+        "outdoor"
+      ]
+    },
+    {
+      "priority": 17,
+      "pack": "B34a",
+      "id": "0464",
+      "name": "平板支撑转体",
+      "equipment": "body weight",
+      "difficulty": "intermediate",
+      "movement": "核心抗伸展",
+      "equipmentGroup": "徒手",
+      "phase": "existing-teaching",
+      "firstChoiceCount": 0,
+      "firstChoiceExamples": [],
+      "topThreeCount": 0,
+      "newlyCoveredSlots": [],
+      "eligibleSlots": [
+        "upper-lower-4/2/3",
+        "upper-lower-4/4/3",
+        "lower-body-3/2/3",
+        "lower-body-3/3/2",
+        "full-body-3/1/5",
+        "beginner-upper-lower-4/2/3",
+        "ppl-6/6/3",
+        "body-part-7/7/1"
+      ],
+      "scenarios": [
+        "home",
+        "gym",
+        "outdoor"
+      ]
+    },
+    {
+      "priority": 18,
+      "pack": "B34a",
+      "id": "3236",
+      "name": "弹力带跪姿臀推",
+      "equipment": "resistance band",
+      "difficulty": "beginner",
+      "movement": "髋铰链",
+      "equipmentGroup": "弹力带",
+      "phase": "existing-teaching",
+      "firstChoiceCount": 0,
+      "firstChoiceExamples": [],
+      "topThreeCount": 0,
+      "newlyCoveredSlots": [],
+      "eligibleSlots": [],
+      "scenarios": []
+    },
+    {
+      "priority": 19,
+      "pack": "B34a",
+      "id": "1426",
+      "name": "史密斯机坐姿腕弯举",
+      "equipment": "smith machine",
+      "difficulty": "beginner",
+      "movement": "屈肘",
+      "equipmentGroup": "固定器械",
+      "phase": "template",
+      "firstChoiceCount": 3,
+      "firstChoiceExamples": [
+        "body-part-5/5/3@gym/hypertrophy",
+        "body-part-5/5/3@gym/strength",
+        "body-part-7/5/3@gym/hypertrophy"
+      ],
+      "topThreeCount": 4,
+      "newlyCoveredSlots": [
+        "body-part-5/5/3",
+        "body-part-7/5/3"
+      ],
+      "eligibleSlots": [
+        "body-part-5/5/3",
+        "ppl-6/5/3",
+        "body-part-7/5/3"
+      ],
+      "scenarios": [
+        "gym"
+      ]
+    },
+    {
+      "priority": 20,
+      "pack": "B34a",
+      "id": "0809",
+      "name": "悬挂分腿蹲",
+      "equipment": "body weight",
+      "difficulty": "intermediate",
+      "movement": "蹲",
+      "equipmentGroup": "徒手",
+      "phase": "template",
+      "firstChoiceCount": 22,
+      "firstChoiceExamples": [
+        "ppl-3/3/1@outdoor/hypertrophy",
+        "ppl-3/3/1@outdoor/strength",
+        "upper-lower-4/2/1@outdoor/hypertrophy",
+        "upper-lower-4/4/1@outdoor/hypertrophy"
+      ],
+      "topThreeCount": 25,
+      "newlyCoveredSlots": [
+        "strength-full-body-3/3/1"
+      ],
+      "eligibleSlots": [
+        "ppl-3/3/1",
+        "upper-lower-4/2/1",
+        "upper-lower-4/4/1",
+        "lower-body-3/1/1",
+        "lower-body-3/2/2",
+        "lower-body-3/3/1",
+        "full-body-3/1/1",
+        "full-body-3/3/1",
+        "strength-full-body-3/1/1",
+        "strength-full-body-3/3/1",
+        "beginner-upper-lower-4/2/1",
+        "beginner-upper-lower-4/4/2",
+        "body-part-5/3/1",
+        "ppl-6/3/1",
+        "ppl-6/6/2",
+        "body-part-7/3/1"
+      ],
+      "scenarios": [
+        "home",
+        "gym",
+        "outdoor"
+      ]
+    },
+    {
+      "priority": 21,
+      "pack": "B34b",
+      "id": "1328",
+      "name": "哑铃仰卧后束划船",
+      "equipment": "dumbbell",
+      "difficulty": "beginner",
+      "movement": "水平拉",
+      "equipmentGroup": "哑铃",
+      "phase": "stratum",
+      "firstChoiceCount": 21,
+      "firstChoiceExamples": [
+        "ppl-3/2/2@home/hypertrophy",
+        "ppl-3/2/2@home/strength",
+        "upper-lower-4/3/1@home/hypertrophy",
+        "upper-lower-4/3/1@home/strength"
+      ],
+      "topThreeCount": 29,
+      "newlyCoveredSlots": [],
+      "eligibleSlots": [
+        "ppl-3/2/2",
+        "upper-lower-4/3/1",
+        "upper-body-3/2/1",
+        "full-body-3/2/2",
+        "strength-full-body-3/1/3",
+        "strength-full-body-3/3/3",
+        "beginner-upper-lower-4/1/2",
+        "body-part-5/2/2",
+        "body-part-5/4/2",
+        "ppl-6/2/2",
+        "ppl-6/5/1",
+        "body-part-7/2/2",
+        "body-part-7/4/2"
+      ],
+      "scenarios": [
+        "home",
+        "gym"
+      ]
+    },
+    {
+      "priority": 22,
+      "pack": "B34b",
+      "id": "0091",
+      "name": "杠铃坐姿推举",
+      "equipment": "barbell",
+      "difficulty": "beginner",
+      "movement": "垂直推",
+      "equipmentGroup": "杠铃",
+      "phase": "stratum",
+      "firstChoiceCount": 6,
+      "firstChoiceExamples": [
+        "ppl-3/1/2@gym/strength",
+        "upper-lower-4/1/3@gym/strength",
+        "strength-full-body-3/2/2@gym/strength",
+        "body-part-5/4/1@gym/strength"
+      ],
+      "topThreeCount": 6,
+      "newlyCoveredSlots": [],
+      "eligibleSlots": [
+        "ppl-3/1/2",
+        "upper-lower-4/1/3",
+        "upper-body-3/1/2",
+        "upper-body-3/3/2",
+        "full-body-3/1/4",
+        "full-body-3/3/2",
+        "strength-full-body-3/2/2",
+        "beginner-upper-lower-4/1/3",
+        "beginner-upper-lower-4/3/2",
+        "body-part-5/4/1",
+        "ppl-6/1/2",
+        "ppl-6/4/1",
+        "body-part-7/4/1"
+      ],
+      "scenarios": [
+        "gym"
+      ]
+    },
+    {
+      "priority": 23,
+      "pack": "B34b",
+      "id": "0340",
+      "name": "哑铃仰卧锤式推举",
+      "equipment": "dumbbell",
+      "difficulty": "beginner",
+      "movement": "水平推",
+      "equipmentGroup": "哑铃",
+      "phase": "stratum",
+      "firstChoiceCount": 21,
+      "firstChoiceExamples": [
+        "ppl-3/1/1@home/hypertrophy",
+        "ppl-3/1/1@home/strength",
+        "upper-lower-4/1/1@home/hypertrophy",
+        "upper-lower-4/3/2@home/hypertrophy"
+      ],
+      "topThreeCount": 34,
+      "newlyCoveredSlots": [],
+      "eligibleSlots": [
+        "ppl-3/1/1",
+        "upper-lower-4/1/1",
+        "upper-lower-4/3/2",
+        "upper-body-3/1/1",
+        "upper-body-3/3/1",
+        "full-body-3/1/2",
+        "full-body-3/3/2",
+        "strength-full-body-3/1/2",
+        "strength-full-body-3/3/2",
+        "beginner-upper-lower-4/1/1",
+        "beginner-upper-lower-4/3/2",
+        "body-part-5/1/1",
+        "body-part-5/1/2",
+        "ppl-6/1/1",
+        "ppl-6/4/2",
+        "body-part-7/1/1"
+      ],
+      "scenarios": [
+        "home",
+        "gym"
+      ]
+    },
+    {
+      "priority": 24,
+      "pack": "B34b",
+      "id": "0607",
+      "name": "固定器械臂屈伸",
+      "equipment": "leverage machine",
+      "difficulty": "beginner",
+      "movement": "伸肘",
+      "equipmentGroup": "固定器械",
+      "phase": "stratum",
+      "firstChoiceCount": 0,
+      "firstChoiceExamples": [],
+      "topThreeCount": 8,
+      "newlyCoveredSlots": [],
+      "eligibleSlots": [
+        "ppl-3/1/3",
+        "upper-lower-4/1/4",
+        "upper-lower-4/3/3",
+        "upper-body-3/1/3",
+        "upper-body-3/3/2",
+        "full-body-3/2/3",
+        "strength-full-body-3/3/2",
+        "beginner-upper-lower-4/3/3",
+        "body-part-5/1/2",
+        "body-part-5/5/2",
+        "ppl-6/1/3",
+        "ppl-6/4/3",
+        "body-part-7/1/2",
+        "body-part-7/5/2"
+      ],
+      "scenarios": [
+        "gym"
+      ]
+    },
+    {
+      "priority": 25,
+      "pack": "B34b",
+      "id": "0696",
+      "name": "地面辅助反向腿弯举",
+      "equipment": "body weight",
+      "difficulty": "beginner",
+      "movement": "屈膝",
+      "equipmentGroup": "徒手",
+      "phase": "stratum",
+      "firstChoiceCount": 26,
+      "firstChoiceExamples": [
+        "ppl-3/3/2@outdoor/hypertrophy",
+        "ppl-3/3/2@outdoor/strength",
+        "upper-lower-4/2/2@outdoor/hypertrophy",
+        "upper-lower-4/4/2@outdoor/hypertrophy"
+      ],
+      "topThreeCount": 26,
+      "newlyCoveredSlots": [],
+      "eligibleSlots": [
+        "ppl-3/3/2",
+        "upper-lower-4/2/2",
+        "upper-lower-4/4/2",
+        "lower-body-3/2/1",
+        "lower-body-3/3/1",
+        "full-body-3/2/1",
+        "strength-full-body-3/2/1",
+        "beginner-upper-lower-4/2/2",
+        "beginner-upper-lower-4/4/1",
+        "body-part-5/3/2",
+        "ppl-6/6/1",
+        "body-part-7/6/1"
+      ],
+      "scenarios": [
+        "home",
+        "gym",
+        "outdoor"
+      ]
+    },
+    {
+      "priority": 26,
+      "pack": "B34b",
+      "id": "0015",
+      "name": "辅助平行窄握引体向上",
+      "equipment": "leverage machine",
+      "difficulty": "beginner",
+      "movement": "垂直拉",
+      "equipmentGroup": "固定器械",
+      "phase": "stratum",
+      "firstChoiceCount": 6,
+      "firstChoiceExamples": [
+        "upper-body-3/2/1@gym/beginner",
+        "full-body-3/1/3@gym/beginner",
+        "full-body-3/2/2@gym/beginner",
+        "full-body-3/3/3@gym/beginner"
+      ],
+      "topThreeCount": 25,
+      "newlyCoveredSlots": [],
+      "eligibleSlots": [
+        "ppl-3/2/1",
+        "upper-lower-4/1/2",
+        "upper-lower-4/3/1",
+        "upper-body-3/2/1",
+        "upper-body-3/3/1",
+        "full-body-3/1/3",
+        "full-body-3/2/2",
+        "full-body-3/3/3",
+        "strength-full-body-3/1/3",
+        "strength-full-body-3/2/3",
+        "beginner-upper-lower-4/1/2",
+        "beginner-upper-lower-4/3/1",
+        "body-part-5/2/1",
+        "ppl-6/2/1",
+        "ppl-6/5/2",
+        "body-part-7/2/1"
+      ],
+      "scenarios": [
+        "gym"
+      ]
+    },
+    {
+      "priority": 27,
+      "pack": "B34b",
+      "id": "1379",
+      "name": "哑铃坐姿提踵",
+      "equipment": "dumbbell",
+      "difficulty": "beginner",
+      "movement": "踝跖屈",
+      "equipmentGroup": "哑铃",
+      "phase": "stratum",
+      "firstChoiceCount": 12,
+      "firstChoiceExamples": [
+        "ppl-3/3/3@home/hypertrophy",
+        "ppl-3/3/3@home/strength",
+        "upper-lower-4/2/3@home/hypertrophy",
+        "upper-lower-4/2/3@home/strength"
+      ],
+      "topThreeCount": 15,
+      "newlyCoveredSlots": [],
+      "eligibleSlots": [
+        "ppl-3/3/3",
+        "upper-lower-4/2/3",
+        "lower-body-3/1/3",
+        "lower-body-3/3/2",
+        "beginner-upper-lower-4/4/3",
+        "body-part-5/3/3",
+        "ppl-6/3/3",
+        "body-part-7/3/2",
+        "body-part-7/7/2"
+      ],
+      "scenarios": [
+        "home",
+        "gym"
+      ]
+    },
+    {
+      "priority": 28,
+      "pack": "B34b",
+      "id": "0620",
+      "name": "平板仰卧举腿",
+      "equipment": "body weight",
+      "difficulty": "beginner",
+      "movement": "核心",
+      "equipmentGroup": "徒手",
+      "phase": "stratum",
+      "firstChoiceCount": 17,
+      "firstChoiceExamples": [
+        "upper-lower-4/2/3@outdoor/hypertrophy",
+        "upper-lower-4/4/3@outdoor/hypertrophy",
+        "upper-lower-4/2/3@outdoor/strength",
+        "upper-lower-4/4/3@outdoor/strength"
+      ],
+      "topThreeCount": 24,
+      "newlyCoveredSlots": [],
+      "eligibleSlots": [
+        "upper-lower-4/2/3",
+        "upper-lower-4/4/3",
+        "lower-body-3/2/3",
+        "lower-body-3/3/2",
+        "full-body-3/1/5",
+        "beginner-upper-lower-4/2/3",
+        "ppl-6/6/3",
+        "body-part-7/7/1"
+      ],
+      "scenarios": [
+        "home",
+        "gym",
+        "outdoor"
+      ]
+    },
+    {
+      "priority": 29,
+      "pack": "B34b",
+      "id": "0584",
+      "name": "固定器械侧平举",
+      "equipment": "leverage machine",
+      "difficulty": "beginner",
+      "movement": "肩外展",
+      "equipmentGroup": "固定器械",
+      "phase": "stratum",
+      "firstChoiceCount": 6,
+      "firstChoiceExamples": [
+        "upper-lower-4/1/3@gym/hypertrophy",
+        "full-body-3/1/4@gym/beginner",
+        "full-body-3/1/4@gym/hypertrophy",
+        "beginner-upper-lower-4/1/3@gym/beginner"
+      ],
+      "topThreeCount": 8,
+      "newlyCoveredSlots": [],
+      "eligibleSlots": [
+        "upper-lower-4/1/3",
+        "upper-body-3/3/2",
+        "full-body-3/1/4",
+        "full-body-3/3/2",
+        "beginner-upper-lower-4/1/3",
+        "beginner-upper-lower-4/3/2",
+        "body-part-5/4/1",
+        "body-part-7/4/1"
+      ],
+      "scenarios": [
+        "gym"
+      ]
+    },
+    {
+      "priority": 30,
+      "pack": "B34b",
+      "id": "0019",
+      "name": "辅助跪姿肱三头肌臂屈伸",
+      "equipment": "leverage machine",
+      "difficulty": "beginner",
+      "movement": "水平推",
+      "equipmentGroup": "固定器械",
+      "phase": "stratum",
+      "firstChoiceCount": 16,
+      "firstChoiceExamples": [
+        "ppl-3/1/3@gym/hypertrophy",
+        "upper-lower-4/1/4@gym/hypertrophy",
+        "upper-lower-4/3/3@gym/hypertrophy",
+        "upper-body-3/1/3@gym/hypertrophy"
+      ],
+      "topThreeCount": 20,
+      "newlyCoveredSlots": [],
+      "eligibleSlots": [
+        "ppl-3/1/3",
+        "upper-lower-4/1/4",
+        "upper-lower-4/3/3",
+        "upper-body-3/1/3",
+        "upper-body-3/3/2",
+        "full-body-3/2/3",
+        "strength-full-body-3/3/2",
+        "beginner-upper-lower-4/3/3",
+        "body-part-5/1/2",
+        "body-part-5/5/2",
+        "ppl-6/1/3",
+        "ppl-6/4/3",
+        "body-part-7/1/2",
+        "body-part-7/5/2"
+      ],
+      "scenarios": [
+        "gym"
+      ]
+    },
+    {
+      "priority": 31,
+      "pack": "B34b",
+      "id": "0497",
+      "name": "反向划船 v.2",
+      "equipment": "body weight",
+      "difficulty": "intermediate",
+      "movement": "水平拉",
+      "equipmentGroup": "徒手",
+      "phase": "stratum",
+      "firstChoiceCount": 17,
+      "firstChoiceExamples": [
+        "ppl-3/2/2@outdoor/hypertrophy",
+        "ppl-3/2/2@outdoor/strength",
+        "upper-lower-4/3/1@outdoor/strength",
+        "upper-body-3/2/1@outdoor/beginner"
+      ],
+      "topThreeCount": 21,
+      "newlyCoveredSlots": [],
+      "eligibleSlots": [
+        "ppl-3/2/2",
+        "upper-lower-4/3/1",
+        "upper-body-3/2/1",
+        "full-body-3/2/2",
+        "strength-full-body-3/1/3",
+        "strength-full-body-3/3/3",
+        "beginner-upper-lower-4/1/2",
+        "body-part-5/2/2",
+        "body-part-5/4/2",
+        "ppl-6/2/2",
+        "ppl-6/5/1",
+        "body-part-7/2/2",
+        "body-part-7/4/2"
+      ],
+      "scenarios": [
+        "home",
+        "gym",
+        "outdoor"
+      ]
+    },
+    {
+      "priority": 32,
+      "pack": "B34b",
+      "id": "0590",
+      "name": "固定器械单臂肩推举",
+      "equipment": "leverage machine",
+      "difficulty": "beginner",
+      "movement": "垂直推",
+      "equipmentGroup": "固定器械",
+      "phase": "stratum",
+      "firstChoiceCount": 4,
+      "firstChoiceExamples": [
+        "ppl-3/1/2@gym/hypertrophy",
+        "upper-body-3/1/2@gym/hypertrophy",
+        "ppl-6/1/2@gym/hypertrophy",
+        "ppl-6/4/1@gym/hypertrophy"
+      ],
+      "topThreeCount": 8,
+      "newlyCoveredSlots": [],
+      "eligibleSlots": [
+        "ppl-3/1/2",
+        "upper-lower-4/1/3",
+        "upper-body-3/1/2",
+        "upper-body-3/3/2",
+        "full-body-3/1/4",
+        "full-body-3/3/2",
+        "strength-full-body-3/2/2",
+        "beginner-upper-lower-4/1/3",
+        "beginner-upper-lower-4/3/2",
+        "body-part-5/4/1",
+        "ppl-6/1/2",
+        "ppl-6/4/1",
+        "body-part-7/4/1"
+      ],
+      "scenarios": [
+        "gym"
+      ]
+    },
+    {
+      "priority": 33,
+      "pack": "B34b",
+      "id": "0410",
+      "name": "哑铃单腿分腿蹲",
+      "equipment": "dumbbell",
+      "difficulty": "intermediate",
+      "movement": "蹲",
+      "equipmentGroup": "哑铃",
+      "phase": "stratum",
+      "firstChoiceCount": 22,
+      "firstChoiceExamples": [
+        "ppl-3/3/1@home/hypertrophy",
+        "ppl-3/3/1@home/strength",
+        "upper-lower-4/2/1@home/hypertrophy",
+        "upper-lower-4/4/1@home/hypertrophy"
+      ],
+      "topThreeCount": 22,
+      "newlyCoveredSlots": [],
+      "eligibleSlots": [
+        "ppl-3/3/1",
+        "upper-lower-4/2/1",
+        "upper-lower-4/4/1",
+        "lower-body-3/1/1",
+        "lower-body-3/2/2",
+        "lower-body-3/3/1",
+        "full-body-3/1/1",
+        "full-body-3/3/1",
+        "strength-full-body-3/1/1",
+        "strength-full-body-3/3/1",
+        "beginner-upper-lower-4/2/1",
+        "beginner-upper-lower-4/4/2",
+        "body-part-5/3/1",
+        "ppl-6/3/1",
+        "ppl-6/6/2",
+        "body-part-7/3/1"
+      ],
+      "scenarios": [
+        "home",
+        "gym"
+      ]
+    },
+    {
+      "priority": 34,
+      "pack": "B34b",
+      "id": "0970",
+      "name": "弹力带辅助引体向上",
+      "equipment": "band",
+      "difficulty": "beginner",
+      "movement": "垂直拉",
+      "equipmentGroup": "弹力带",
+      "phase": "stratum",
+      "firstChoiceCount": 0,
+      "firstChoiceExamples": [],
+      "topThreeCount": 0,
+      "newlyCoveredSlots": [],
+      "eligibleSlots": [
+        "ppl-3/2/1",
+        "upper-lower-4/1/2",
+        "upper-lower-4/3/1",
+        "upper-body-3/2/1",
+        "upper-body-3/3/1",
+        "full-body-3/1/3",
+        "full-body-3/2/2",
+        "full-body-3/3/3",
+        "strength-full-body-3/1/3",
+        "strength-full-body-3/2/3",
+        "beginner-upper-lower-4/1/2",
+        "beginner-upper-lower-4/3/1",
+        "body-part-5/2/1",
+        "ppl-6/2/1",
+        "ppl-6/5/2",
+        "body-part-7/2/1"
+      ],
+      "scenarios": [
+        "gym"
+      ]
+    },
+    {
+      "priority": 35,
+      "pack": "B34b",
+      "id": "0129",
+      "name": "屈膝板凳臂屈伸",
+      "equipment": "body weight",
+      "difficulty": "intermediate",
+      "movement": "水平推",
+      "equipmentGroup": "徒手",
+      "phase": "stratum",
+      "firstChoiceCount": 12,
+      "firstChoiceExamples": [
+        "ppl-3/1/3@outdoor/hypertrophy",
+        "ppl-3/1/3@outdoor/strength",
+        "upper-body-3/1/3@outdoor/hypertrophy",
+        "upper-body-3/1/3@outdoor/beginner"
+      ],
+      "topThreeCount": 21,
+      "newlyCoveredSlots": [],
+      "eligibleSlots": [
+        "ppl-3/1/3",
+        "upper-lower-4/1/4",
+        "upper-lower-4/3/3",
+        "upper-body-3/1/3",
+        "upper-body-3/3/2",
+        "full-body-3/2/3",
+        "strength-full-body-3/3/2",
+        "beginner-upper-lower-4/3/3",
+        "body-part-5/1/2",
+        "body-part-5/5/2",
+        "ppl-6/1/3",
+        "ppl-6/4/3",
+        "body-part-7/1/2",
+        "body-part-7/5/2"
+      ],
+      "scenarios": [
+        "home",
+        "gym",
+        "outdoor"
+      ]
+    },
+    {
+      "priority": 36,
+      "pack": "B34b",
+      "id": "0578",
+      "name": "器械硬拉",
+      "equipment": "leverage machine",
+      "difficulty": "beginner",
+      "movement": "髋铰链",
+      "equipmentGroup": "固定器械",
+      "phase": "stratum",
+      "firstChoiceCount": 14,
+      "firstChoiceExamples": [
+        "ppl-3/3/2@gym/hypertrophy",
+        "upper-lower-4/2/2@gym/hypertrophy",
+        "upper-lower-4/4/2@gym/hypertrophy",
+        "lower-body-3/2/1@gym/hypertrophy"
+      ],
+      "topThreeCount": 25,
+      "newlyCoveredSlots": [],
+      "eligibleSlots": [
+        "ppl-3/3/2",
+        "upper-lower-4/2/2",
+        "upper-lower-4/4/2",
+        "lower-body-3/1/2",
+        "lower-body-3/2/1",
+        "lower-body-3/3/1",
+        "full-body-3/2/1",
+        "full-body-3/3/1",
+        "strength-full-body-3/2/1",
+        "beginner-upper-lower-4/2/2",
+        "beginner-upper-lower-4/4/1",
+        "body-part-5/3/2",
+        "ppl-6/3/2",
+        "ppl-6/6/1",
+        "body-part-7/6/2"
+      ],
+      "scenarios": [
+        "gym"
+      ]
+    },
+    {
+      "priority": 37,
+      "pack": "B34b",
+      "id": "1769",
+      "name": "侧卧单臂弯举",
+      "equipment": "body weight",
+      "difficulty": "beginner",
+      "movement": "屈肘",
+      "equipmentGroup": "徒手",
+      "phase": "stratum",
+      "firstChoiceCount": 22,
+      "firstChoiceExamples": [
+        "ppl-3/2/3@outdoor/hypertrophy",
+        "ppl-3/2/3@outdoor/strength",
+        "upper-lower-4/1/4@outdoor/hypertrophy",
+        "upper-lower-4/3/3@outdoor/hypertrophy"
+      ],
+      "topThreeCount": 23,
+      "newlyCoveredSlots": [],
+      "eligibleSlots": [
+        "ppl-3/2/3",
+        "upper-lower-4/1/4",
+        "upper-lower-4/3/3",
+        "upper-body-3/2/2",
+        "upper-body-3/3/2",
+        "full-body-3/2/3",
+        "full-body-3/3/3",
+        "strength-full-body-3/3/3",
+        "beginner-upper-lower-4/3/3",
+        "body-part-5/5/1",
+        "ppl-6/2/3",
+        "ppl-6/5/3",
+        "body-part-7/5/1"
+      ],
+      "scenarios": [
+        "home",
+        "gym",
+        "outdoor"
+      ]
+    },
+    {
+      "priority": 38,
+      "pack": "B34b",
+      "id": "0351",
+      "name": "哑铃仰卧臂屈伸",
+      "equipment": "dumbbell",
+      "difficulty": "beginner",
+      "movement": "伸肘",
+      "equipmentGroup": "哑铃",
+      "phase": "stratum",
+      "firstChoiceCount": 0,
+      "firstChoiceExamples": [],
+      "topThreeCount": 7,
+      "newlyCoveredSlots": [],
+      "eligibleSlots": [
+        "ppl-3/1/3",
+        "upper-lower-4/1/4",
+        "upper-lower-4/3/3",
+        "upper-body-3/1/3",
+        "upper-body-3/3/2",
+        "full-body-3/2/3",
+        "strength-full-body-3/3/2",
+        "beginner-upper-lower-4/3/3",
+        "body-part-5/1/2",
+        "body-part-5/5/2",
+        "ppl-6/1/3",
+        "ppl-6/4/3",
+        "body-part-7/1/2",
+        "body-part-7/5/2"
+      ],
+      "scenarios": [
+        "home",
+        "gym"
+      ]
+    },
+    {
+      "priority": 39,
+      "pack": "B34b",
+      "id": "0248",
+      "name": "弧形杠铃仰卧划船",
+      "equipment": "barbell",
+      "difficulty": "beginner",
+      "movement": "水平拉",
+      "equipmentGroup": "杠铃",
+      "phase": "stratum",
+      "firstChoiceCount": 8,
+      "firstChoiceExamples": [
+        "ppl-3/2/2@gym/strength",
+        "upper-lower-4/3/1@gym/strength",
+        "strength-full-body-3/1/3@gym/strength",
+        "strength-full-body-3/3/3@gym/strength"
+      ],
+      "topThreeCount": 8,
+      "newlyCoveredSlots": [],
+      "eligibleSlots": [
+        "ppl-3/2/2",
+        "upper-lower-4/3/1",
+        "upper-body-3/2/1",
+        "full-body-3/2/2",
+        "strength-full-body-3/1/3",
+        "strength-full-body-3/3/3",
+        "beginner-upper-lower-4/1/2",
+        "body-part-5/2/2",
+        "body-part-5/4/2",
+        "ppl-6/2/2",
+        "ppl-6/5/1",
+        "body-part-7/2/2",
+        "body-part-7/4/2"
+      ],
+      "scenarios": [
+        "gym"
+      ]
+    },
+    {
+      "priority": 40,
+      "pack": "B34b",
+      "id": "0750",
+      "name": "史密斯机箱式深蹲",
+      "equipment": "smith machine",
+      "difficulty": "intermediate",
+      "movement": "蹲",
+      "equipmentGroup": "固定器械",
+      "phase": "stratum",
+      "firstChoiceCount": 0,
+      "firstChoiceExamples": [],
+      "topThreeCount": 15,
+      "newlyCoveredSlots": [],
+      "eligibleSlots": [
+        "ppl-3/3/1",
+        "upper-lower-4/2/1",
+        "upper-lower-4/4/1",
+        "lower-body-3/1/1",
+        "lower-body-3/2/2",
+        "lower-body-3/3/1",
+        "full-body-3/1/1",
+        "full-body-3/3/1",
+        "strength-full-body-3/1/1",
+        "strength-full-body-3/3/1",
+        "beginner-upper-lower-4/2/1",
+        "beginner-upper-lower-4/4/2",
+        "body-part-5/3/1",
+        "ppl-6/3/1",
+        "ppl-6/6/2",
+        "body-part-7/3/1"
+      ],
+      "scenarios": [
+        "gym"
+      ]
+    },
+    {
+      "priority": 41,
+      "pack": "B34c",
+      "id": "0496",
+      "name": "反向腿弯举（长凳支撑）",
+      "equipment": "body weight",
+      "difficulty": "intermediate",
+      "movement": "屈膝",
+      "equipmentGroup": "徒手",
+      "phase": "stratum",
+      "firstChoiceCount": 0,
+      "firstChoiceExamples": [],
+      "topThreeCount": 0,
+      "newlyCoveredSlots": [],
+      "eligibleSlots": [
+        "ppl-3/3/2",
+        "upper-lower-4/2/2",
+        "upper-lower-4/4/2",
+        "lower-body-3/2/1",
+        "lower-body-3/3/1",
+        "full-body-3/2/1",
+        "strength-full-body-3/2/1",
+        "beginner-upper-lower-4/2/2",
+        "beginner-upper-lower-4/4/1",
+        "body-part-5/3/2",
+        "ppl-6/6/1",
+        "body-part-7/6/1"
+      ],
+      "scenarios": [
+        "home",
+        "gym",
+        "outdoor"
+      ]
+    },
+    {
+      "priority": 42,
+      "pack": "B34c",
+      "id": "0055",
+      "name": "杠铃仰卧窄握推举",
+      "equipment": "barbell",
+      "difficulty": "beginner",
+      "movement": "水平推",
+      "equipmentGroup": "杠铃",
+      "phase": "stratum",
+      "firstChoiceCount": 7,
+      "firstChoiceExamples": [
+        "ppl-3/1/3@gym/strength",
+        "upper-lower-4/1/4@gym/strength",
+        "upper-lower-4/3/3@gym/strength",
+        "body-part-5/1/2@gym/strength"
+      ],
+      "topThreeCount": 8,
+      "newlyCoveredSlots": [],
+      "eligibleSlots": [
+        "ppl-3/1/3",
+        "upper-lower-4/1/4",
+        "upper-lower-4/3/3",
+        "upper-body-3/1/3",
+        "upper-body-3/3/2",
+        "full-body-3/2/3",
+        "strength-full-body-3/3/2",
+        "beginner-upper-lower-4/3/3",
+        "body-part-5/1/2",
+        "body-part-5/5/2",
+        "ppl-6/1/3",
+        "ppl-6/4/3",
+        "body-part-7/1/2",
+        "body-part-7/5/2"
+      ],
+      "scenarios": [
+        "gym"
+      ]
+    },
+    {
+      "priority": 43,
+      "pack": "B34c",
+      "id": "0360",
+      "name": "哑铃单臂肩推举",
+      "equipment": "dumbbell",
+      "difficulty": "intermediate",
+      "movement": "垂直推",
+      "equipmentGroup": "哑铃",
+      "phase": "stratum",
+      "firstChoiceCount": 0,
+      "firstChoiceExamples": [],
+      "topThreeCount": 11,
+      "newlyCoveredSlots": [],
+      "eligibleSlots": [
+        "ppl-3/1/2",
+        "upper-lower-4/1/3",
+        "upper-body-3/1/2",
+        "upper-body-3/3/2",
+        "full-body-3/1/4",
+        "full-body-3/3/2",
+        "strength-full-body-3/2/2",
+        "beginner-upper-lower-4/1/3",
+        "beginner-upper-lower-4/3/2",
+        "body-part-5/4/1",
+        "ppl-6/1/2",
+        "ppl-6/4/1",
+        "body-part-7/4/1"
+      ],
+      "scenarios": [
+        "home",
+        "gym"
+      ]
+    },
+    {
+      "priority": 44,
+      "pack": "B34c",
+      "id": "0974",
+      "name": "弹力带窄握高位下拉",
+      "equipment": "band",
+      "difficulty": "intermediate",
+      "movement": "垂直拉",
+      "equipmentGroup": "弹力带",
+      "phase": "stratum",
+      "firstChoiceCount": 0,
+      "firstChoiceExamples": [],
+      "topThreeCount": 0,
+      "newlyCoveredSlots": [],
+      "eligibleSlots": [
+        "ppl-3/2/1",
+        "upper-lower-4/1/2",
+        "upper-lower-4/3/1",
+        "upper-body-3/2/1",
+        "upper-body-3/3/1",
+        "full-body-3/1/3",
+        "full-body-3/2/2",
+        "full-body-3/3/3",
+        "strength-full-body-3/1/3",
+        "strength-full-body-3/2/3",
+        "beginner-upper-lower-4/1/2",
+        "beginner-upper-lower-4/3/1",
+        "body-part-5/2/1",
+        "ppl-6/2/1",
+        "ppl-6/5/2",
+        "body-part-7/2/1"
+      ],
+      "scenarios": [
+        "gym"
+      ]
+    },
+    {
+      "priority": 45,
+      "pack": "B34c",
+      "id": "0594",
+      "name": "固定器械坐姿提踵",
+      "equipment": "leverage machine",
+      "difficulty": "beginner",
+      "movement": "踝跖屈",
+      "equipmentGroup": "固定器械",
+      "phase": "stratum",
+      "firstChoiceCount": 11,
+      "firstChoiceExamples": [
+        "ppl-3/3/3@gym/hypertrophy",
+        "ppl-3/3/3@gym/strength",
+        "lower-body-3/1/3@gym/hypertrophy",
+        "lower-body-3/1/3@gym/beginner"
+      ],
+      "topThreeCount": 15,
+      "newlyCoveredSlots": [],
+      "eligibleSlots": [
+        "ppl-3/3/3",
+        "upper-lower-4/2/3",
+        "lower-body-3/1/3",
+        "lower-body-3/3/2",
+        "beginner-upper-lower-4/4/3",
+        "body-part-5/3/3",
+        "ppl-6/3/3",
+        "body-part-7/3/2",
+        "body-part-7/7/2"
+      ],
+      "scenarios": [
+        "gym"
+      ]
+    },
+    {
+      "priority": 46,
+      "pack": "B34c",
+      "id": "0583",
+      "name": "固定器械跪姿转体",
+      "equipment": "leverage machine",
+      "difficulty": "beginner",
+      "movement": "核心",
+      "equipmentGroup": "固定器械",
+      "phase": "stratum",
+      "firstChoiceCount": 11,
+      "firstChoiceExamples": [
+        "upper-lower-4/2/3@gym/hypertrophy",
+        "upper-lower-4/4/3@gym/hypertrophy",
+        "lower-body-3/2/3@gym/hypertrophy",
+        "lower-body-3/3/2@gym/hypertrophy"
+      ],
+      "topThreeCount": 14,
+      "newlyCoveredSlots": [],
+      "eligibleSlots": [
+        "upper-lower-4/2/3",
+        "upper-lower-4/4/3",
+        "lower-body-3/2/3",
+        "lower-body-3/3/2",
+        "full-body-3/1/5",
+        "beginner-upper-lower-4/2/3",
+        "ppl-6/6/3",
+        "body-part-7/7/1"
+      ],
+      "scenarios": [
+        "gym"
+      ]
+    },
+    {
+      "priority": 47,
+      "pack": "B34c",
+      "id": "0311",
+      "name": "哑铃满罐式侧平举",
+      "equipment": "dumbbell",
+      "difficulty": "intermediate",
+      "movement": "肩外展",
+      "equipmentGroup": "哑铃",
+      "phase": "stratum",
+      "firstChoiceCount": 0,
+      "firstChoiceExamples": [],
+      "topThreeCount": 0,
+      "newlyCoveredSlots": [],
+      "eligibleSlots": [
+        "upper-lower-4/1/3",
+        "upper-body-3/3/2",
+        "full-body-3/1/4",
+        "full-body-3/3/2",
+        "beginner-upper-lower-4/1/3",
+        "beginner-upper-lower-4/3/2",
+        "body-part-5/4/1",
+        "body-part-7/4/1"
+      ],
+      "scenarios": [
+        "home",
+        "gym"
+      ]
+    },
+    {
+      "priority": 48,
+      "pack": "B34c",
+      "id": "0987",
+      "name": "弹力带单臂单腿分腿蹲",
+      "equipment": "band",
+      "difficulty": "intermediate",
+      "movement": "蹲",
+      "equipmentGroup": "弹力带",
+      "phase": "stratum",
+      "firstChoiceCount": 0,
+      "firstChoiceExamples": [],
+      "topThreeCount": 0,
+      "newlyCoveredSlots": [],
+      "eligibleSlots": [
+        "ppl-3/3/1",
+        "upper-lower-4/2/1",
+        "upper-lower-4/4/1",
+        "lower-body-3/1/1",
+        "lower-body-3/2/2",
+        "lower-body-3/3/1",
+        "full-body-3/1/1",
+        "full-body-3/3/1",
+        "strength-full-body-3/1/1",
+        "strength-full-body-3/3/1",
+        "beginner-upper-lower-4/2/1",
+        "beginner-upper-lower-4/4/2",
+        "body-part-5/3/1",
+        "ppl-6/3/1",
+        "ppl-6/6/2",
+        "body-part-7/3/1"
+      ],
+      "scenarios": [
+        "gym"
+      ]
+    },
+    {
+      "priority": 49,
+      "pack": "B34c",
+      "id": "0296",
+      "name": "哑铃窄距卧推",
+      "equipment": "dumbbell",
+      "difficulty": "intermediate",
+      "movement": "水平推",
+      "equipmentGroup": "哑铃",
+      "phase": "stratum",
+      "firstChoiceCount": 0,
+      "firstChoiceExamples": [],
+      "topThreeCount": 6,
+      "newlyCoveredSlots": [],
+      "eligibleSlots": [
+        "ppl-3/1/3",
+        "upper-lower-4/1/4",
+        "upper-lower-4/3/3",
+        "upper-body-3/1/3",
+        "upper-body-3/3/2",
+        "full-body-3/2/3",
+        "strength-full-body-3/3/2",
+        "beginner-upper-lower-4/3/3",
+        "body-part-5/1/2",
+        "body-part-5/5/2",
+        "ppl-6/1/3",
+        "ppl-6/4/3",
+        "body-part-7/1/2",
+        "body-part-7/5/2"
+      ],
+      "scenarios": [
+        "home",
+        "gym"
+      ]
+    },
+    {
+      "priority": 50,
+      "pack": "B34c",
+      "id": "0571",
+      "name": "器械坐姿窄握交替划船",
+      "equipment": "leverage machine",
+      "difficulty": "beginner",
+      "movement": "水平拉",
+      "equipmentGroup": "固定器械",
+      "phase": "stratum",
+      "firstChoiceCount": 7,
+      "firstChoiceExamples": [
+        "ppl-3/2/2@gym/hypertrophy",
+        "body-part-5/2/2@gym/hypertrophy",
+        "body-part-5/4/2@gym/hypertrophy",
+        "ppl-6/2/2@gym/hypertrophy"
+      ],
+      "topThreeCount": 7,
+      "newlyCoveredSlots": [],
+      "eligibleSlots": [
+        "ppl-3/2/2",
+        "upper-lower-4/3/1",
+        "upper-body-3/2/1",
+        "full-body-3/2/2",
+        "strength-full-body-3/1/3",
+        "strength-full-body-3/3/3",
+        "beginner-upper-lower-4/1/2",
+        "body-part-5/2/2",
+        "body-part-5/4/2",
+        "ppl-6/2/2",
+        "ppl-6/5/1",
+        "body-part-7/2/2",
+        "body-part-7/4/2"
+      ],
+      "scenarios": [
+        "gym"
+      ]
+    },
+    {
+      "priority": 51,
+      "pack": "B34c",
+      "id": "0300",
+      "name": "哑铃硬拉",
+      "equipment": "dumbbell",
+      "difficulty": "intermediate",
+      "movement": "髋铰链",
+      "equipmentGroup": "哑铃",
+      "phase": "stratum",
+      "firstChoiceCount": 13,
+      "firstChoiceExamples": [
+        "ppl-3/3/2@home/hypertrophy",
+        "ppl-3/3/2@home/strength",
+        "upper-lower-4/2/2@home/hypertrophy",
+        "upper-lower-4/4/2@home/hypertrophy"
+      ],
+      "topThreeCount": 21,
+      "newlyCoveredSlots": [],
+      "eligibleSlots": [
+        "ppl-3/3/2",
+        "upper-lower-4/2/2",
+        "upper-lower-4/4/2",
+        "lower-body-3/1/2",
+        "lower-body-3/2/1",
+        "lower-body-3/3/1",
+        "full-body-3/2/1",
+        "full-body-3/3/1",
+        "strength-full-body-3/2/1",
+        "beginner-upper-lower-4/2/2",
+        "beginner-upper-lower-4/4/1",
+        "body-part-5/3/2",
+        "ppl-6/3/2",
+        "ppl-6/6/1",
+        "body-part-7/6/2"
+      ],
+      "scenarios": [
+        "home",
+        "gym"
+      ]
+    },
+    {
+      "priority": 52,
+      "pack": "B34c",
+      "id": "1770",
+      "name": "腿托集中弯举",
+      "equipment": "body weight",
+      "difficulty": "intermediate",
+      "movement": "屈肘",
+      "equipmentGroup": "徒手",
+      "phase": "stratum",
+      "firstChoiceCount": 0,
+      "firstChoiceExamples": [],
+      "topThreeCount": 11,
+      "newlyCoveredSlots": [],
+      "eligibleSlots": [
+        "ppl-3/2/3",
+        "upper-lower-4/1/4",
+        "upper-lower-4/3/3",
+        "upper-body-3/2/2",
+        "upper-body-3/3/2",
+        "full-body-3/2/3",
+        "full-body-3/3/3",
+        "strength-full-body-3/3/3",
+        "beginner-upper-lower-4/3/3",
+        "body-part-5/5/1",
+        "ppl-6/2/3",
+        "ppl-6/5/3",
+        "body-part-7/5/1"
+      ],
+      "scenarios": [
+        "home",
+        "gym",
+        "outdoor"
+      ]
+    },
+    {
+      "priority": 53,
+      "pack": "B34c",
+      "id": "0983",
+      "name": "弹力带跪姿单臂高位下拉",
+      "equipment": "band",
+      "difficulty": "advanced",
+      "movement": "垂直拉",
+      "equipmentGroup": "弹力带",
+      "phase": "stratum",
+      "firstChoiceCount": 0,
+      "firstChoiceExamples": [],
+      "topThreeCount": 0,
+      "newlyCoveredSlots": [],
+      "eligibleSlots": [
+        "ppl-3/2/1",
+        "upper-lower-4/1/2",
+        "upper-lower-4/3/1",
+        "upper-body-3/2/1",
+        "upper-body-3/3/1",
+        "full-body-3/1/3",
+        "full-body-3/2/2",
+        "full-body-3/3/3",
+        "strength-full-body-3/1/3",
+        "strength-full-body-3/2/3",
+        "beginner-upper-lower-4/1/2",
+        "beginner-upper-lower-4/3/1",
+        "body-part-5/2/1",
+        "ppl-6/2/1",
+        "ppl-6/5/2",
+        "body-part-7/2/1"
+      ],
+      "scenarios": [
+        "gym"
+      ]
+    },
+    {
+      "priority": 54,
+      "pack": "B34c",
+      "id": "0148",
+      "name": "绳索交替推举",
+      "equipment": "cable",
+      "difficulty": "beginner",
+      "movement": "垂直推",
+      "equipmentGroup": "绳索",
+      "phase": "stratum",
+      "firstChoiceCount": 0,
+      "firstChoiceExamples": [],
+      "topThreeCount": 0,
+      "newlyCoveredSlots": [],
+      "eligibleSlots": [
+        "ppl-3/1/2",
+        "upper-lower-4/1/3",
+        "upper-body-3/1/2",
+        "upper-body-3/3/2",
+        "full-body-3/1/4",
+        "full-body-3/3/2",
+        "strength-full-body-3/2/2",
+        "beginner-upper-lower-4/1/3",
+        "beginner-upper-lower-4/3/2",
+        "body-part-5/4/1",
+        "ppl-6/1/2",
+        "ppl-6/4/1",
+        "body-part-7/4/1"
+      ],
+      "scenarios": [
+        "gym"
+      ]
+    },
+    {
+      "priority": 55,
+      "pack": "B34c",
+      "id": "1771",
+      "name": "跪姿臂屈伸",
+      "equipment": "body weight",
+      "difficulty": "intermediate",
+      "movement": "伸肘",
+      "equipmentGroup": "徒手",
+      "phase": "stratum",
+      "firstChoiceCount": 0,
+      "firstChoiceExamples": [],
+      "topThreeCount": 0,
+      "newlyCoveredSlots": [],
+      "eligibleSlots": [
+        "ppl-3/1/3",
+        "upper-lower-4/1/4",
+        "upper-lower-4/3/3",
+        "upper-body-3/1/3",
+        "upper-body-3/3/2",
+        "full-body-3/2/3",
+        "strength-full-body-3/3/2",
+        "beginner-upper-lower-4/3/3",
+        "body-part-5/1/2",
+        "body-part-5/5/2",
+        "ppl-6/1/3",
+        "ppl-6/4/3",
+        "body-part-7/1/2",
+        "body-part-7/5/2"
+      ],
+      "scenarios": [
+        "home",
+        "gym",
+        "outdoor"
+      ]
+    },
+    {
+      "priority": 56,
+      "pack": "B34c",
+      "id": "1306",
+      "name": "增强式俯卧撑",
+      "equipment": "body weight",
+      "difficulty": "advanced",
+      "movement": "水平推",
+      "equipmentGroup": "徒手",
+      "phase": "stratum",
+      "firstChoiceCount": 0,
+      "firstChoiceExamples": [],
+      "topThreeCount": 0,
+      "newlyCoveredSlots": [],
+      "eligibleSlots": [
+        "ppl-3/1/1",
+        "upper-lower-4/1/1",
+        "upper-lower-4/3/2",
+        "upper-body-3/1/1",
+        "upper-body-3/3/1",
+        "full-body-3/1/2",
+        "full-body-3/3/2",
+        "strength-full-body-3/1/2",
+        "strength-full-body-3/3/2",
+        "beginner-upper-lower-4/1/1",
+        "beginner-upper-lower-4/3/2",
+        "body-part-5/1/1",
+        "body-part-5/1/2",
+        "ppl-6/1/1",
+        "ppl-6/4/2",
+        "body-part-7/1/1"
+      ],
+      "scenarios": [
+        "home",
+        "gym",
+        "outdoor"
+      ]
+    },
+    {
+      "priority": 57,
+      "pack": "B34c",
+      "id": "1644",
+      "name": "绳索下蹲弯举",
+      "equipment": "cable",
+      "difficulty": "beginner",
+      "movement": "蹲",
+      "equipmentGroup": "绳索",
+      "phase": "stratum",
+      "firstChoiceCount": 0,
+      "firstChoiceExamples": [],
+      "topThreeCount": 0,
+      "newlyCoveredSlots": [],
+      "eligibleSlots": [
+        "ppl-3/2/3",
+        "upper-lower-4/1/4",
+        "upper-lower-4/3/3",
+        "upper-body-3/2/2",
+        "upper-body-3/3/2",
+        "full-body-3/2/3",
+        "full-body-3/3/3",
+        "strength-full-body-3/3/3",
+        "beginner-upper-lower-4/3/3",
+        "body-part-5/5/1",
+        "ppl-6/2/3",
+        "ppl-6/5/3",
+        "body-part-7/5/1"
+      ],
+      "scenarios": [
+        "gym"
+      ]
+    },
+    {
+      "priority": 58,
+      "pack": "B34c",
+      "id": "3235",
+      "name": "绳索辅助反向腿弯举",
+      "equipment": "cable",
+      "difficulty": "beginner",
+      "movement": "屈膝",
+      "equipmentGroup": "绳索",
+      "phase": "stratum",
+      "firstChoiceCount": 0,
+      "firstChoiceExamples": [],
+      "topThreeCount": 0,
+      "newlyCoveredSlots": [],
+      "eligibleSlots": [
+        "ppl-3/3/2",
+        "upper-lower-4/2/2",
+        "upper-lower-4/4/2",
+        "lower-body-3/2/1",
+        "lower-body-3/3/1",
+        "full-body-3/2/1",
+        "strength-full-body-3/2/1",
+        "beginner-upper-lower-4/2/2",
+        "beginner-upper-lower-4/4/1",
+        "body-part-5/3/2",
+        "ppl-6/6/1",
+        "body-part-7/6/1"
+      ],
+      "scenarios": [
+        "gym"
+      ]
+    },
+    {
+      "priority": 59,
+      "pack": "B34c",
+      "id": "0292",
+      "name": "哑铃俯身单臂划船",
+      "equipment": "dumbbell",
+      "difficulty": "intermediate",
+      "movement": "水平拉",
+      "equipmentGroup": "哑铃",
+      "phase": "stratum",
+      "firstChoiceCount": 0,
+      "firstChoiceExamples": [],
+      "topThreeCount": 21,
+      "newlyCoveredSlots": [],
+      "eligibleSlots": [
+        "ppl-3/2/2",
+        "upper-lower-4/3/1",
+        "upper-body-3/2/1",
+        "full-body-3/2/2",
+        "strength-full-body-3/1/3",
+        "strength-full-body-3/3/3",
+        "beginner-upper-lower-4/1/2",
+        "body-part-5/2/2",
+        "body-part-5/4/2",
+        "ppl-6/2/2",
+        "ppl-6/5/1",
+        "body-part-7/2/2",
+        "body-part-7/4/2"
+      ],
+      "scenarios": [
+        "home",
+        "gym"
+      ]
+    },
+    {
+      "priority": 60,
+      "pack": "B34c",
+      "id": "3563",
+      "name": "绳索单臂高位下拉",
+      "equipment": "cable",
+      "difficulty": "advanced",
+      "movement": "垂直拉",
+      "equipmentGroup": "绳索",
+      "phase": "stratum",
+      "firstChoiceCount": 0,
+      "firstChoiceExamples": [],
+      "topThreeCount": 0,
+      "newlyCoveredSlots": [],
+      "eligibleSlots": [
+        "ppl-3/2/1",
+        "upper-lower-4/1/2",
+        "upper-lower-4/3/1",
+        "upper-body-3/2/1",
+        "upper-body-3/3/1",
+        "full-body-3/1/3",
+        "full-body-3/2/2",
+        "full-body-3/3/3",
+        "strength-full-body-3/1/3",
+        "strength-full-body-3/2/3",
+        "beginner-upper-lower-4/1/2",
+        "beginner-upper-lower-4/3/1",
+        "body-part-5/2/1",
+        "ppl-6/2/1",
+        "ppl-6/5/2",
+        "body-part-7/2/1"
+      ],
+      "scenarios": [
+        "gym"
+      ]
+    },
+    {
+      "priority": 61,
+      "pack": "B34d",
+      "id": "0151",
+      "name": "绳索卧推",
+      "equipment": "cable",
+      "difficulty": "beginner",
+      "movement": "水平推",
+      "equipmentGroup": "绳索",
+      "phase": "stratum",
+      "firstChoiceCount": 0,
+      "firstChoiceExamples": [],
+      "topThreeCount": 0,
+      "newlyCoveredSlots": [],
+      "eligibleSlots": [
+        "ppl-3/1/1",
+        "upper-lower-4/1/1",
+        "upper-lower-4/3/2",
+        "upper-body-3/1/1",
+        "upper-body-3/3/1",
+        "full-body-3/1/2",
+        "full-body-3/3/2",
+        "strength-full-body-3/1/2",
+        "strength-full-body-3/3/2",
+        "beginner-upper-lower-4/1/1",
+        "beginner-upper-lower-4/3/2",
+        "body-part-5/1/1",
+        "body-part-5/1/2",
+        "ppl-6/1/1",
+        "ppl-6/4/2",
+        "body-part-7/1/1"
+      ],
+      "scenarios": [
+        "gym"
+      ]
+    },
+    {
+      "priority": 62,
+      "pack": "B34d",
+      "id": "0284",
+      "name": "骑驴提踵",
+      "equipment": "body weight",
+      "difficulty": "intermediate",
+      "movement": "踝跖屈",
+      "equipmentGroup": "徒手",
+      "phase": "stratum",
+      "firstChoiceCount": 11,
+      "firstChoiceExamples": [
+        "ppl-3/3/3@outdoor/hypertrophy",
+        "ppl-3/3/3@outdoor/strength",
+        "lower-body-3/1/3@outdoor/hypertrophy",
+        "lower-body-3/1/3@outdoor/beginner"
+      ],
+      "topThreeCount": 11,
+      "newlyCoveredSlots": [],
+      "eligibleSlots": [
+        "ppl-3/3/3",
+        "upper-lower-4/2/3",
+        "lower-body-3/1/3",
+        "lower-body-3/3/2",
+        "beginner-upper-lower-4/4/3",
+        "body-part-5/3/3",
+        "ppl-6/3/3",
+        "body-part-7/3/2",
+        "body-part-7/7/2"
+      ],
+      "scenarios": [
+        "home",
+        "gym",
+        "outdoor"
+      ]
+    },
+    {
+      "priority": 63,
+      "pack": "B34d",
+      "id": "0090",
+      "name": "杠铃坐姿早安式",
+      "equipment": "barbell",
+      "difficulty": "beginner",
+      "movement": "髋铰链",
+      "equipmentGroup": "杠铃",
+      "phase": "stratum",
+      "firstChoiceCount": 6,
+      "firstChoiceExamples": [
+        "ppl-3/3/2@gym/strength",
+        "upper-lower-4/2/2@gym/strength",
+        "upper-lower-4/4/2@gym/strength",
+        "strength-full-body-3/2/1@gym/strength"
+      ],
+      "topThreeCount": 7,
+      "newlyCoveredSlots": [],
+      "eligibleSlots": [
+        "ppl-3/3/2",
+        "upper-lower-4/2/2",
+        "upper-lower-4/4/2",
+        "lower-body-3/1/2",
+        "lower-body-3/2/1",
+        "lower-body-3/3/1",
+        "full-body-3/2/1",
+        "full-body-3/3/1",
+        "strength-full-body-3/2/1",
+        "beginner-upper-lower-4/2/2",
+        "beginner-upper-lower-4/4/1",
+        "body-part-5/3/2",
+        "ppl-6/3/2",
+        "ppl-6/6/1",
+        "body-part-7/6/2"
+      ],
+      "scenarios": [
+        "gym"
+      ]
+    },
+    {
+      "priority": 64,
+      "pack": "B34d",
+      "id": "0766",
+      "name": "史密斯机肩推",
+      "equipment": "smith machine",
+      "difficulty": "intermediate",
+      "movement": "垂直推",
+      "equipmentGroup": "固定器械",
+      "phase": "stratum",
+      "firstChoiceCount": 0,
+      "firstChoiceExamples": [],
+      "topThreeCount": 0,
+      "newlyCoveredSlots": [],
+      "eligibleSlots": [
+        "ppl-3/1/2",
+        "upper-lower-4/1/3",
+        "upper-body-3/1/2",
+        "upper-body-3/3/2",
+        "full-body-3/1/4",
+        "full-body-3/3/2",
+        "strength-full-body-3/2/2",
+        "beginner-upper-lower-4/1/3",
+        "beginner-upper-lower-4/3/2",
+        "body-part-5/4/1",
+        "ppl-6/1/2",
+        "ppl-6/4/1",
+        "body-part-7/4/1"
+      ],
+      "scenarios": [
+        "gym"
+      ]
+    },
+    {
+      "priority": 65,
+      "pack": "B34d",
+      "id": "1759",
+      "name": "单腿手枪深蹲 (男性)",
+      "equipment": "body weight",
+      "difficulty": "advanced",
+      "movement": "蹲",
+      "equipmentGroup": "徒手",
+      "phase": "stratum",
+      "firstChoiceCount": 0,
+      "firstChoiceExamples": [],
+      "topThreeCount": 0,
+      "newlyCoveredSlots": [],
+      "eligibleSlots": [
+        "lower-body-3/1/2",
+        "lower-body-3/3/1",
+        "full-body-3/3/1",
+        "strength-full-body-3/1/1",
+        "ppl-6/3/2",
+        "body-part-7/6/2"
+      ],
+      "scenarios": [
+        "home",
+        "gym",
+        "outdoor"
+      ]
+    },
+    {
+      "priority": 66,
+      "pack": "B34d",
+      "id": "0210",
+      "name": "绳索反握腕弯举",
+      "equipment": "cable",
+      "difficulty": "beginner",
+      "movement": "屈肘",
+      "equipmentGroup": "绳索",
+      "phase": "stratum",
+      "firstChoiceCount": 0,
+      "firstChoiceExamples": [],
+      "topThreeCount": 3,
+      "newlyCoveredSlots": [],
+      "eligibleSlots": [
+        "body-part-5/5/3",
+        "ppl-6/5/3",
+        "body-part-7/5/3"
+      ],
+      "scenarios": [
+        "gym"
+      ]
+    },
+    {
+      "priority": 67,
+      "pack": "B34d",
+      "id": "0407",
+      "name": "哑铃体侧屈",
+      "equipment": "dumbbell",
+      "difficulty": "intermediate",
+      "movement": "核心",
+      "equipmentGroup": "哑铃",
+      "phase": "stratum",
+      "firstChoiceCount": 7,
+      "firstChoiceExamples": [
+        "upper-lower-4/4/3@home/hypertrophy",
+        "upper-lower-4/4/3@home/strength",
+        "lower-body-3/2/3@home/hypertrophy",
+        "full-body-3/1/5@home/hypertrophy"
+      ],
+      "topThreeCount": 7,
+      "newlyCoveredSlots": [],
+      "eligibleSlots": [
+        "upper-lower-4/2/3",
+        "upper-lower-4/4/3",
+        "lower-body-3/2/3",
+        "lower-body-3/3/2",
+        "full-body-3/1/5",
+        "beginner-upper-lower-4/2/3",
+        "ppl-6/6/3",
+        "body-part-7/7/1"
+      ],
+      "scenarios": [
+        "home",
+        "gym"
+      ]
+    },
+    {
+      "priority": 68,
+      "pack": "B34d",
+      "id": "0178",
+      "name": "绳索侧平举",
+      "equipment": "cable",
+      "difficulty": "beginner",
+      "movement": "肩外展",
+      "equipmentGroup": "绳索",
+      "phase": "stratum",
+      "firstChoiceCount": 0,
+      "firstChoiceExamples": [],
+      "topThreeCount": 0,
+      "newlyCoveredSlots": [],
+      "eligibleSlots": [
+        "upper-lower-4/1/3",
+        "upper-body-3/3/2",
+        "full-body-3/1/4",
+        "full-body-3/3/2",
+        "beginner-upper-lower-4/1/3",
+        "beginner-upper-lower-4/3/2",
+        "body-part-5/4/1",
+        "body-part-7/4/1"
+      ],
+      "scenarios": [
+        "gym"
+      ]
+    },
+    {
+      "priority": 69,
+      "pack": "B34d",
+      "id": "0306",
+      "name": "哑铃下斜臂屈伸",
+      "equipment": "dumbbell",
+      "difficulty": "intermediate",
+      "movement": "伸肘",
+      "equipmentGroup": "哑铃",
+      "phase": "stratum",
+      "firstChoiceCount": 0,
+      "firstChoiceExamples": [],
+      "topThreeCount": 0,
+      "newlyCoveredSlots": [],
+      "eligibleSlots": [
+        "ppl-3/1/3",
+        "upper-lower-4/1/4",
+        "upper-lower-4/3/3",
+        "upper-body-3/1/3",
+        "upper-body-3/3/2",
+        "full-body-3/2/3",
+        "strength-full-body-3/3/2",
+        "beginner-upper-lower-4/3/3",
+        "body-part-5/1/2",
+        "body-part-5/5/2",
+        "ppl-6/1/3",
+        "ppl-6/4/3",
+        "body-part-7/1/2",
+        "body-part-7/5/2"
+      ],
+      "scenarios": [
+        "home",
+        "gym"
+      ]
+    },
+    {
+      "priority": 70,
+      "pack": "B34d",
+      "id": "0519",
+      "name": "壶铃地板交替推举",
+      "equipment": "kettlebell",
+      "difficulty": "intermediate",
+      "movement": "水平推",
+      "equipmentGroup": "壶铃",
+      "phase": "stratum",
+      "firstChoiceCount": 0,
+      "firstChoiceExamples": [],
+      "topThreeCount": 0,
+      "newlyCoveredSlots": [],
+      "eligibleSlots": [
+        "ppl-3/1/1",
+        "upper-lower-4/1/1",
+        "upper-lower-4/3/2",
+        "upper-body-3/1/1",
+        "upper-body-3/3/1",
+        "full-body-3/1/2",
+        "full-body-3/3/2",
+        "strength-full-body-3/1/2",
+        "strength-full-body-3/3/2",
+        "beginner-upper-lower-4/1/1",
+        "beginner-upper-lower-4/3/2",
+        "body-part-5/1/1",
+        "body-part-5/1/2",
+        "ppl-6/1/1",
+        "ppl-6/4/2",
+        "body-part-7/1/1"
+      ],
+      "scenarios": [
+        "gym"
+      ]
+    },
+    {
+      "priority": 71,
+      "pack": "B34d",
+      "id": "2400",
+      "name": "反向腿弯举（绳索）",
+      "equipment": "body weight",
+      "difficulty": "beginner",
+      "movement": "垂直拉",
+      "equipmentGroup": "徒手",
+      "phase": "stratum",
+      "firstChoiceCount": 0,
+      "firstChoiceExamples": [],
+      "topThreeCount": 0,
+      "newlyCoveredSlots": [],
+      "eligibleSlots": [
+        "ppl-3/3/2",
+        "upper-lower-4/2/2",
+        "upper-lower-4/4/2",
+        "lower-body-3/2/1",
+        "lower-body-3/3/1",
+        "full-body-3/2/1",
+        "strength-full-body-3/2/1",
+        "beginner-upper-lower-4/2/2",
+        "beginner-upper-lower-4/4/1",
+        "body-part-5/3/2",
+        "ppl-6/6/1",
+        "body-part-7/6/1"
+      ],
+      "scenarios": [
+        "home",
+        "gym",
+        "outdoor"
+      ]
+    },
+    {
+      "priority": 72,
+      "pack": "B34d",
+      "id": "0213",
+      "name": "绳索坐姿V把高位划船",
+      "equipment": "cable",
+      "difficulty": "beginner",
+      "movement": "水平拉",
+      "equipmentGroup": "绳索",
+      "phase": "stratum",
+      "firstChoiceCount": 0,
+      "firstChoiceExamples": [],
+      "topThreeCount": 0,
+      "newlyCoveredSlots": [],
+      "eligibleSlots": [
+        "ppl-3/2/1",
+        "upper-lower-4/1/2",
+        "upper-lower-4/3/1",
+        "upper-body-3/2/1",
+        "upper-body-3/3/1",
+        "full-body-3/1/3",
+        "full-body-3/2/2",
+        "full-body-3/3/3",
+        "strength-full-body-3/1/3",
+        "beginner-upper-lower-4/1/2",
+        "beginner-upper-lower-4/3/1",
+        "body-part-5/2/1",
+        "ppl-6/2/1",
+        "ppl-6/5/2",
+        "body-part-7/2/1"
+      ],
+      "scenarios": [
+        "gym"
+      ]
+    },
+    {
+      "priority": 73,
+      "pack": "B34d",
+      "id": "0371",
+      "name": "哑铃增强式深蹲",
+      "equipment": "dumbbell",
+      "difficulty": "advanced",
+      "movement": "蹲",
+      "equipmentGroup": "哑铃",
+      "phase": "stratum",
+      "firstChoiceCount": 0,
+      "firstChoiceExamples": [],
+      "topThreeCount": 0,
+      "newlyCoveredSlots": [],
+      "eligibleSlots": [
+        "lower-body-3/1/2",
+        "lower-body-3/3/1",
+        "full-body-3/3/1",
+        "strength-full-body-3/1/1",
+        "ppl-6/3/2",
+        "body-part-7/6/2"
+      ],
+      "scenarios": [
+        "home",
+        "gym"
+      ]
+    },
+    {
+      "priority": 74,
+      "pack": "B34d",
+      "id": "0582",
+      "name": "固定器械跪姿腿弯举",
+      "equipment": "leverage machine",
+      "difficulty": "beginner",
+      "movement": "屈膝",
+      "equipmentGroup": "固定器械",
+      "phase": "stratum",
+      "firstChoiceCount": 1,
+      "firstChoiceExamples": [
+        "body-part-7/6/1@gym/hypertrophy"
+      ],
+      "topThreeCount": 14,
+      "newlyCoveredSlots": [],
+      "eligibleSlots": [
+        "ppl-3/3/2",
+        "upper-lower-4/2/2",
+        "upper-lower-4/4/2",
+        "lower-body-3/2/1",
+        "lower-body-3/3/1",
+        "full-body-3/2/1",
+        "strength-full-body-3/2/1",
+        "beginner-upper-lower-4/2/2",
+        "beginner-upper-lower-4/4/1",
+        "body-part-5/3/2",
+        "ppl-6/6/1",
+        "body-part-7/6/1"
+      ],
+      "scenarios": [
+        "gym"
+      ]
+    },
+    {
+      "priority": 75,
+      "pack": "B34d",
+      "id": "0545",
+      "name": "壶铃爆发式俯卧撑",
+      "equipment": "kettlebell",
+      "difficulty": "advanced",
+      "movement": "水平推",
+      "equipmentGroup": "壶铃",
+      "phase": "stratum",
+      "firstChoiceCount": 0,
+      "firstChoiceExamples": [],
+      "topThreeCount": 0,
+      "newlyCoveredSlots": [],
+      "eligibleSlots": [
+        "ppl-3/1/1",
+        "upper-lower-4/1/1",
+        "upper-lower-4/3/2",
+        "upper-body-3/1/1",
+        "upper-body-3/3/1",
+        "full-body-3/1/2",
+        "full-body-3/3/2",
+        "strength-full-body-3/1/2",
+        "strength-full-body-3/3/2",
+        "beginner-upper-lower-4/1/1",
+        "beginner-upper-lower-4/3/2",
+        "body-part-5/1/1",
+        "body-part-5/1/2",
+        "ppl-6/1/1",
+        "ppl-6/4/2",
+        "body-part-7/1/1"
+      ],
+      "scenarios": [
+        "gym"
+      ]
+    },
+    {
+      "priority": 76,
+      "pack": "B34d",
+      "id": "0997",
+      "name": "弹力带肩上推举",
+      "equipment": "band",
+      "difficulty": "intermediate",
+      "movement": "垂直推",
+      "equipmentGroup": "弹力带",
+      "phase": "stratum",
+      "firstChoiceCount": 0,
+      "firstChoiceExamples": [],
+      "topThreeCount": 0,
+      "newlyCoveredSlots": [],
+      "eligibleSlots": [
+        "ppl-3/1/2",
+        "upper-lower-4/1/3",
+        "upper-body-3/1/2",
+        "upper-body-3/3/2",
+        "full-body-3/1/4",
+        "full-body-3/3/2",
+        "strength-full-body-3/2/2",
+        "beginner-upper-lower-4/1/3",
+        "beginner-upper-lower-4/3/2",
+        "body-part-5/4/1",
+        "ppl-6/1/2",
+        "ppl-6/4/1",
+        "body-part-7/4/1"
+      ],
+      "scenarios": [
+        "gym"
+      ]
+    },
+    {
+      "priority": 77,
+      "pack": "B34d",
+      "id": "0066",
+      "name": "杠铃单臂侧硬拉",
+      "equipment": "barbell",
+      "difficulty": "intermediate",
+      "movement": "髋铰链",
+      "equipmentGroup": "杠铃",
+      "phase": "stratum",
+      "firstChoiceCount": 0,
+      "firstChoiceExamples": [],
+      "topThreeCount": 0,
+      "newlyCoveredSlots": [],
+      "eligibleSlots": [
+        "ppl-3/3/2",
+        "upper-lower-4/2/2",
+        "upper-lower-4/4/2",
+        "lower-body-3/1/2",
+        "lower-body-3/2/1",
+        "lower-body-3/3/1",
+        "full-body-3/2/1",
+        "full-body-3/3/1",
+        "strength-full-body-3/2/1",
+        "beginner-upper-lower-4/2/2",
+        "beginner-upper-lower-4/4/1",
+        "body-part-5/3/2",
+        "ppl-6/3/2",
+        "ppl-6/6/1",
+        "body-part-7/6/2"
+      ],
+      "scenarios": [
+        "gym"
+      ]
+    },
+    {
+      "priority": 78,
+      "pack": "B34d",
+      "id": "0651",
+      "name": "对握引体向上",
+      "equipment": "body weight",
+      "difficulty": "intermediate",
+      "movement": "垂直拉",
+      "equipmentGroup": "徒手",
+      "phase": "stratum",
+      "firstChoiceCount": 23,
+      "firstChoiceExamples": [
+        "ppl-3/2/1@home/hypertrophy",
+        "ppl-3/2/1@home/strength",
+        "ppl-3/2/1@outdoor/strength",
+        "upper-lower-4/1/2@home/hypertrophy"
+      ],
+      "topThreeCount": 32,
+      "newlyCoveredSlots": [],
+      "eligibleSlots": [
+        "ppl-3/2/1",
+        "upper-lower-4/1/2",
+        "upper-lower-4/3/1",
+        "upper-body-3/2/1",
+        "upper-body-3/3/1",
+        "full-body-3/1/3",
+        "full-body-3/2/2",
+        "full-body-3/3/3",
+        "strength-full-body-3/1/3",
+        "strength-full-body-3/2/3",
+        "beginner-upper-lower-4/1/2",
+        "beginner-upper-lower-4/3/1",
+        "body-part-5/2/1",
+        "ppl-6/2/1",
+        "ppl-6/5/2",
+        "body-part-7/2/1"
+      ],
+      "scenarios": [
+        "home",
+        "gym",
+        "outdoor"
+      ]
+    },
+    {
+      "priority": 79,
+      "pack": "B34d",
+      "id": "0533",
+      "name": "壶铃前蹲",
+      "equipment": "kettlebell",
+      "difficulty": "intermediate",
+      "movement": "蹲",
+      "equipmentGroup": "壶铃",
+      "phase": "stratum",
+      "firstChoiceCount": 0,
+      "firstChoiceExamples": [],
+      "topThreeCount": 0,
+      "newlyCoveredSlots": [],
+      "eligibleSlots": [
+        "lower-body-3/1/2",
+        "lower-body-3/3/1",
+        "full-body-3/3/1",
+        "strength-full-body-3/1/1",
+        "ppl-6/3/2",
+        "body-part-7/6/2"
+      ],
+      "scenarios": [
+        "gym"
+      ]
+    },
+    {
+      "priority": 80,
+      "pack": "B34d",
+      "id": "0358",
+      "name": "哑铃单臂反握腕弯举",
+      "equipment": "dumbbell",
+      "difficulty": "intermediate",
+      "movement": "屈肘",
+      "equipmentGroup": "哑铃",
+      "phase": "stratum",
+      "firstChoiceCount": 0,
+      "firstChoiceExamples": [],
+      "topThreeCount": 2,
+      "newlyCoveredSlots": [],
+      "eligibleSlots": [
+        "body-part-5/5/3",
+        "ppl-6/5/3",
+        "body-part-7/5/3"
+      ],
+      "scenarios": [
+        "home",
+        "gym"
+      ]
+    },
+    {
+      "priority": 81,
+      "pack": "B34e",
+      "id": "0521",
+      "name": "壶铃交替支撑划船",
+      "equipment": "kettlebell",
+      "difficulty": "intermediate",
+      "movement": "水平拉",
+      "equipmentGroup": "壶铃",
+      "phase": "stratum",
+      "firstChoiceCount": 0,
+      "firstChoiceExamples": [],
+      "topThreeCount": 0,
+      "newlyCoveredSlots": [],
+      "eligibleSlots": [
+        "ppl-3/2/2",
+        "upper-lower-4/3/1",
+        "upper-body-3/2/1",
+        "full-body-3/2/2",
+        "strength-full-body-3/1/3",
+        "strength-full-body-3/3/3",
+        "beginner-upper-lower-4/1/2",
+        "body-part-5/2/2",
+        "body-part-5/4/2",
+        "ppl-6/2/2",
+        "ppl-6/5/1",
+        "body-part-7/2/2",
+        "body-part-7/4/2"
+      ],
+      "scenarios": [
+        "gym"
+      ]
+    },
+    {
+      "priority": 82,
+      "pack": "B34e",
+      "id": "0748",
+      "name": "史密斯机卧推",
+      "equipment": "smith machine",
+      "difficulty": "intermediate",
+      "movement": "水平推",
+      "equipmentGroup": "固定器械",
+      "phase": "stratum",
+      "firstChoiceCount": 0,
+      "firstChoiceExamples": [],
+      "topThreeCount": 0,
+      "newlyCoveredSlots": [],
+      "eligibleSlots": [
+        "ppl-3/1/1",
+        "upper-lower-4/1/1",
+        "upper-lower-4/3/2",
+        "upper-body-3/1/1",
+        "upper-body-3/3/1",
+        "full-body-3/1/2",
+        "full-body-3/3/2",
+        "strength-full-body-3/1/2",
+        "strength-full-body-3/3/2",
+        "beginner-upper-lower-4/1/1",
+        "beginner-upper-lower-4/3/2",
+        "body-part-5/1/1",
+        "body-part-5/1/2",
+        "ppl-6/1/1",
+        "ppl-6/4/2",
+        "body-part-7/1/1"
+      ],
+      "scenarios": [
+        "gym"
+      ]
+    },
+    {
+      "priority": 83,
+      "pack": "B34e",
+      "id": "0409",
+      "name": "哑铃单腿提踵",
+      "equipment": "dumbbell",
+      "difficulty": "intermediate",
+      "movement": "踝跖屈",
+      "equipmentGroup": "哑铃",
+      "phase": "stratum",
+      "firstChoiceCount": 0,
+      "firstChoiceExamples": [],
+      "topThreeCount": 0,
+      "newlyCoveredSlots": [],
+      "eligibleSlots": [
+        "ppl-3/3/3",
+        "upper-lower-4/2/3",
+        "lower-body-3/1/3",
+        "lower-body-3/3/2",
+        "beginner-upper-lower-4/4/3",
+        "body-part-5/3/3",
+        "ppl-6/3/3",
+        "body-part-7/3/2",
+        "body-part-7/7/2"
+      ],
+      "scenarios": [
+        "home",
+        "gym"
+      ]
+    },
+    {
+      "priority": 84,
+      "pack": "B34e",
+      "id": "0056",
+      "name": "杠铃仰卧窄握臂屈伸",
+      "equipment": "barbell",
+      "difficulty": "beginner",
+      "movement": "伸肘",
+      "equipmentGroup": "杠铃",
+      "phase": "stratum",
+      "firstChoiceCount": 0,
+      "firstChoiceExamples": [],
+      "topThreeCount": 0,
+      "newlyCoveredSlots": [],
+      "eligibleSlots": [
+        "ppl-3/1/3",
+        "upper-lower-4/1/4",
+        "upper-lower-4/3/3",
+        "upper-body-3/1/3",
+        "upper-body-3/3/2",
+        "full-body-3/2/3",
+        "strength-full-body-3/3/2",
+        "beginner-upper-lower-4/3/3",
+        "body-part-5/1/2",
+        "body-part-5/5/2",
+        "ppl-6/1/3",
+        "ppl-6/4/3",
+        "body-part-7/1/2",
+        "body-part-7/5/2"
+      ],
+      "scenarios": [
+        "gym"
+      ]
+    },
+    {
+      "priority": 85,
+      "pack": "B34e",
+      "id": "0404",
+      "name": "哑铃坐姿对握肩推举",
+      "equipment": "dumbbell",
+      "difficulty": "beginner",
+      "movement": "垂直推",
+      "equipmentGroup": "哑铃",
+      "phase": "stratum",
+      "firstChoiceCount": 11,
+      "firstChoiceExamples": [
+        "ppl-3/1/2@home/hypertrophy",
+        "ppl-3/1/2@home/strength",
+        "upper-lower-4/1/3@home/strength",
+        "upper-body-3/1/2@home/hypertrophy"
+      ],
+      "topThreeCount": 17,
+      "newlyCoveredSlots": [],
+      "eligibleSlots": [
+        "ppl-3/1/2",
+        "upper-lower-4/1/3",
+        "upper-body-3/1/2",
+        "upper-body-3/3/2",
+        "full-body-3/1/4",
+        "full-body-3/3/2",
+        "strength-full-body-3/2/2",
+        "beginner-upper-lower-4/1/3",
+        "beginner-upper-lower-4/3/2",
+        "body-part-5/4/1",
+        "ppl-6/1/2",
+        "ppl-6/4/1",
+        "body-part-7/4/1"
+      ],
+      "scenarios": [
+        "home",
+        "gym"
+      ]
+    },
+    {
+      "priority": 86,
+      "pack": "B34e",
+      "id": "3298",
+      "name": "劈腿俄挺 (Straddle Planche)",
+      "equipment": "body weight",
+      "difficulty": "advanced",
+      "movement": "核心",
+      "equipmentGroup": "徒手",
+      "phase": "stratum",
+      "firstChoiceCount": 0,
+      "firstChoiceExamples": [],
+      "topThreeCount": 0,
+      "newlyCoveredSlots": [],
+      "eligibleSlots": [
+        "upper-lower-4/2/3",
+        "upper-lower-4/4/3",
+        "lower-body-3/2/3",
+        "lower-body-3/3/2",
+        "full-body-3/1/5",
+        "beginner-upper-lower-4/2/3",
+        "ppl-6/6/3",
+        "body-part-7/7/1"
+      ],
+      "scenarios": [
+        "home",
+        "gym",
+        "outdoor"
+      ]
+    },
+    {
+      "priority": 87,
+      "pack": "B34e",
+      "id": "0977",
+      "name": "弹力带前侧平举",
+      "equipment": "band",
+      "difficulty": "intermediate",
+      "movement": "肩外展",
+      "equipmentGroup": "弹力带",
+      "phase": "stratum",
+      "firstChoiceCount": 0,
+      "firstChoiceExamples": [],
+      "topThreeCount": 0,
+      "newlyCoveredSlots": [],
+      "eligibleSlots": [
+        "upper-lower-4/1/3",
+        "upper-body-3/3/2",
+        "full-body-3/1/4",
+        "full-body-3/3/2",
+        "beginner-upper-lower-4/1/3",
+        "beginner-upper-lower-4/3/2",
+        "body-part-5/4/1",
+        "body-part-7/4/1"
+      ],
+      "scenarios": [
+        "gym"
+      ]
+    },
+    {
+      "priority": 88,
+      "pack": "B34e",
+      "id": "0017",
+      "name": "辅助引体向上",
+      "equipment": "leverage machine",
+      "difficulty": "beginner",
+      "movement": "垂直拉",
+      "equipmentGroup": "固定器械",
+      "phase": "stratum",
+      "firstChoiceCount": 0,
+      "firstChoiceExamples": [],
+      "topThreeCount": 24,
+      "newlyCoveredSlots": [],
+      "eligibleSlots": [
+        "ppl-3/2/1",
+        "upper-lower-4/1/2",
+        "upper-lower-4/3/1",
+        "upper-body-3/2/1",
+        "upper-body-3/3/1",
+        "full-body-3/1/3",
+        "full-body-3/2/2",
+        "full-body-3/3/3",
+        "strength-full-body-3/1/3",
+        "strength-full-body-3/2/3",
+        "beginner-upper-lower-4/1/2",
+        "beginner-upper-lower-4/3/1",
+        "body-part-5/2/1",
+        "ppl-6/2/1",
+        "ppl-6/5/2",
+        "body-part-7/2/1"
+      ],
+      "scenarios": [
+        "gym"
+      ]
+    },
+    {
+      "priority": 89,
+      "pack": "B34e",
+      "id": "0544",
+      "name": "壶铃手枪深蹲",
+      "equipment": "kettlebell",
+      "difficulty": "advanced",
+      "movement": "蹲",
+      "equipmentGroup": "壶铃",
+      "phase": "stratum",
+      "firstChoiceCount": 0,
+      "firstChoiceExamples": [],
+      "topThreeCount": 0,
+      "newlyCoveredSlots": [],
+      "eligibleSlots": [
+        "lower-body-3/1/2",
+        "lower-body-3/3/1",
+        "full-body-3/3/1",
+        "strength-full-body-3/1/1",
+        "ppl-6/3/2",
+        "body-part-7/6/2"
+      ],
+      "scenarios": [
+        "gym"
+      ]
+    },
+    {
+      "priority": 90,
+      "pack": "B34e",
+      "id": "0989",
+      "name": "弹力带单臂转体推胸",
+      "equipment": "band",
+      "difficulty": "intermediate",
+      "movement": "水平推",
+      "equipmentGroup": "弹力带",
+      "phase": "stratum",
+      "firstChoiceCount": 0,
+      "firstChoiceExamples": [],
+      "topThreeCount": 0,
+      "newlyCoveredSlots": [],
+      "eligibleSlots": [
+        "ppl-3/1/1",
+        "upper-lower-4/1/1",
+        "upper-lower-4/3/2",
+        "upper-body-3/1/1",
+        "upper-body-3/3/1",
+        "full-body-3/1/2",
+        "full-body-3/3/2",
+        "strength-full-body-3/1/2",
+        "strength-full-body-3/3/2",
+        "beginner-upper-lower-4/1/1",
+        "beginner-upper-lower-4/3/2",
+        "body-part-5/1/1",
+        "body-part-5/1/2",
+        "ppl-6/1/1",
+        "ppl-6/4/2",
+        "body-part-7/1/1"
+      ],
+      "scenarios": [
+        "gym"
+      ]
+    },
+    {
+      "priority": 91,
+      "pack": "B34e",
+      "id": "0697",
+      "name": "辅助反向腿弯举",
+      "equipment": "body weight",
+      "difficulty": "beginner",
+      "movement": "屈膝",
+      "equipmentGroup": "徒手",
+      "phase": "stratum",
+      "firstChoiceCount": 0,
+      "firstChoiceExamples": [],
+      "topThreeCount": 26,
+      "newlyCoveredSlots": [],
+      "eligibleSlots": [
+        "ppl-3/3/2",
+        "upper-lower-4/2/2",
+        "upper-lower-4/4/2",
+        "lower-body-3/2/1",
+        "lower-body-3/3/1",
+        "full-body-3/2/1",
+        "strength-full-body-3/2/1",
+        "beginner-upper-lower-4/2/2",
+        "beginner-upper-lower-4/4/1",
+        "body-part-5/3/2",
+        "ppl-6/6/1",
+        "body-part-7/6/1"
+      ],
+      "scenarios": [
+        "home",
+        "gym",
+        "outdoor"
+      ]
+    },
+    {
+      "priority": 92,
+      "pack": "B34e",
+      "id": "0761",
+      "name": "史密斯机窄距划船",
+      "equipment": "smith machine",
+      "difficulty": "intermediate",
+      "movement": "水平拉",
+      "equipmentGroup": "固定器械",
+      "phase": "stratum",
+      "firstChoiceCount": 0,
+      "firstChoiceExamples": [],
+      "topThreeCount": 0,
+      "newlyCoveredSlots": [],
+      "eligibleSlots": [
+        "ppl-3/2/2",
+        "upper-lower-4/3/1",
+        "upper-body-3/2/1",
+        "full-body-3/2/2",
+        "strength-full-body-3/1/3",
+        "strength-full-body-3/3/3",
+        "beginner-upper-lower-4/1/2",
+        "body-part-5/2/2",
+        "body-part-5/4/2",
+        "ppl-6/2/2",
+        "ppl-6/5/1",
+        "body-part-7/2/2",
+        "body-part-7/4/2"
+      ],
+      "scenarios": [
+        "gym"
+      ]
+    },
+    {
+      "priority": 93,
+      "pack": "B34e",
+      "id": "0157",
+      "name": "绳索硬拉",
+      "equipment": "cable",
+      "difficulty": "beginner",
+      "movement": "髋铰链",
+      "equipmentGroup": "绳索",
+      "phase": "stratum",
+      "firstChoiceCount": 0,
+      "firstChoiceExamples": [],
+      "topThreeCount": 0,
+      "newlyCoveredSlots": [],
+      "eligibleSlots": [
+        "ppl-3/3/2",
+        "upper-lower-4/2/2",
+        "upper-lower-4/4/2",
+        "lower-body-3/1/2",
+        "lower-body-3/2/1",
+        "lower-body-3/3/1",
+        "full-body-3/2/1",
+        "full-body-3/3/1",
+        "strength-full-body-3/2/1",
+        "beginner-upper-lower-4/2/2",
+        "beginner-upper-lower-4/4/1",
+        "body-part-5/3/2",
+        "ppl-6/3/2",
+        "ppl-6/6/1",
+        "body-part-7/6/2"
+      ],
+      "scenarios": [
+        "gym"
+      ]
+    },
+    {
+      "priority": 94,
+      "pack": "B34e",
+      "id": "0023",
+      "name": "杠铃交替弯举",
+      "equipment": "barbell",
+      "difficulty": "intermediate",
+      "movement": "屈肘",
+      "equipmentGroup": "杠铃",
+      "phase": "stratum",
+      "firstChoiceCount": 0,
+      "firstChoiceExamples": [],
+      "topThreeCount": 0,
+      "newlyCoveredSlots": [],
+      "eligibleSlots": [
+        "ppl-3/2/3",
+        "upper-lower-4/1/4",
+        "upper-lower-4/3/3",
+        "upper-body-3/2/2",
+        "upper-body-3/3/2",
+        "full-body-3/2/3",
+        "full-body-3/3/3",
+        "strength-full-body-3/3/3",
+        "beginner-upper-lower-4/3/3",
+        "body-part-5/5/1",
+        "ppl-6/2/3",
+        "ppl-6/5/3",
+        "body-part-7/5/1"
+      ],
+      "scenarios": [
+        "gym"
+      ]
+    },
+    {
+      "priority": 95,
+      "pack": "B34e",
+      "id": "0658",
+      "name": "靠墙俯卧撑变式",
+      "equipment": "body weight",
+      "difficulty": "beginner",
+      "movement": "水平推",
+      "equipmentGroup": "徒手",
+      "phase": "stratum",
+      "firstChoiceCount": 18,
+      "firstChoiceExamples": [
+        "ppl-3/1/1@outdoor/hypertrophy",
+        "ppl-3/1/1@outdoor/strength",
+        "upper-lower-4/1/1@outdoor/hypertrophy",
+        "upper-lower-4/3/2@outdoor/hypertrophy"
+      ],
+      "topThreeCount": 27,
+      "newlyCoveredSlots": [],
+      "eligibleSlots": [
+        "ppl-3/1/1",
+        "upper-lower-4/1/1",
+        "upper-lower-4/3/2",
+        "upper-body-3/1/1",
+        "upper-body-3/3/1",
+        "full-body-3/1/2",
+        "full-body-3/3/2",
+        "strength-full-body-3/1/2",
+        "strength-full-body-3/3/2",
+        "beginner-upper-lower-4/1/1",
+        "beginner-upper-lower-4/3/2",
+        "body-part-5/1/1",
+        "body-part-5/1/2",
+        "ppl-6/1/1",
+        "ppl-6/4/2",
+        "body-part-7/1/1"
+      ],
+      "scenarios": [
+        "home",
+        "gym",
+        "outdoor"
+      ]
+    },
+    {
+      "priority": 96,
+      "pack": "B34e",
+      "id": "0291",
+      "name": "哑铃箱式深蹲",
+      "equipment": "dumbbell",
+      "difficulty": "intermediate",
+      "movement": "蹲",
+      "equipmentGroup": "哑铃",
+      "phase": "stratum",
+      "firstChoiceCount": 9,
+      "firstChoiceExamples": [
+        "lower-body-3/1/2@home/hypertrophy",
+        "lower-body-3/3/1@home/hypertrophy",
+        "lower-body-3/1/2@home/beginner",
+        "full-body-3/3/1@home/beginner"
+      ],
+      "topThreeCount": 9,
+      "newlyCoveredSlots": [],
+      "eligibleSlots": [
+        "lower-body-3/1/2",
+        "lower-body-3/3/1",
+        "full-body-3/3/1",
+        "strength-full-body-3/1/1",
+        "ppl-6/3/2",
+        "body-part-7/6/2"
+      ],
+      "scenarios": [
+        "home",
+        "gym"
+      ]
+    },
+    {
+      "priority": 97,
+      "pack": "B34e",
+      "id": "0007",
+      "name": "绳索交替高位下拉",
+      "equipment": "cable",
+      "difficulty": "beginner",
+      "movement": "垂直拉",
+      "equipmentGroup": "绳索",
+      "phase": "stratum",
+      "firstChoiceCount": 0,
+      "firstChoiceExamples": [],
+      "topThreeCount": 0,
+      "newlyCoveredSlots": [],
+      "eligibleSlots": [
+        "ppl-3/2/1",
+        "upper-lower-4/1/2",
+        "upper-lower-4/3/1",
+        "upper-body-3/2/1",
+        "upper-body-3/3/1",
+        "full-body-3/1/3",
+        "full-body-3/2/2",
+        "full-body-3/3/3",
+        "strength-full-body-3/1/3",
+        "strength-full-body-3/2/3",
+        "beginner-upper-lower-4/1/2",
+        "beginner-upper-lower-4/3/1",
+        "body-part-5/2/1",
+        "ppl-6/2/1",
+        "ppl-6/5/2",
+        "body-part-7/2/1"
+      ],
+      "scenarios": [
+        "gym"
+      ]
+    },
+    {
+      "priority": 98,
+      "pack": "B34e",
+      "id": "0603",
+      "name": "固定器械肩推举",
+      "equipment": "leverage machine",
+      "difficulty": "beginner",
+      "movement": "垂直推",
+      "equipmentGroup": "固定器械",
+      "phase": "stratum",
+      "firstChoiceCount": 1,
+      "firstChoiceExamples": [
+        "upper-body-3/1/2@gym/beginner"
+      ],
+      "topThreeCount": 11,
+      "newlyCoveredSlots": [],
+      "eligibleSlots": [
+        "ppl-3/1/2",
+        "upper-lower-4/1/3",
+        "upper-body-3/1/2",
+        "upper-body-3/3/2",
+        "full-body-3/1/4",
+        "full-body-3/3/2",
+        "strength-full-body-3/2/2",
+        "beginner-upper-lower-4/1/3",
+        "beginner-upper-lower-4/3/2",
+        "body-part-5/4/1",
+        "ppl-6/1/2",
+        "ppl-6/4/1",
+        "body-part-7/4/1"
+      ],
+      "scenarios": [
+        "gym"
+      ]
+    },
+    {
+      "priority": 99,
+      "pack": "B34e",
+      "id": "0109",
+      "name": "杠铃站姿颈后臂屈伸",
+      "equipment": "barbell",
+      "difficulty": "intermediate",
+      "movement": "伸肘",
+      "equipmentGroup": "杠铃",
+      "phase": "stratum",
+      "firstChoiceCount": 0,
+      "firstChoiceExamples": [],
+      "topThreeCount": 0,
+      "newlyCoveredSlots": [],
+      "eligibleSlots": [
+        "ppl-3/1/3",
+        "upper-lower-4/1/4",
+        "upper-lower-4/3/3",
+        "upper-body-3/1/3",
+        "upper-body-3/3/2",
+        "full-body-3/2/3",
+        "strength-full-body-3/3/2",
+        "beginner-upper-lower-4/3/3",
+        "body-part-5/1/2",
+        "body-part-5/5/2",
+        "ppl-6/1/3",
+        "ppl-6/4/3",
+        "body-part-7/1/2",
+        "body-part-7/5/2"
+      ],
+      "scenarios": [
+        "gym"
+      ]
+    },
+    {
+      "priority": 100,
+      "pack": "B34e",
+      "id": "0088",
+      "name": "杠铃坐姿提踵",
+      "equipment": "barbell",
+      "difficulty": "beginner",
+      "movement": "踝跖屈",
+      "equipmentGroup": "杠铃",
+      "phase": "stratum",
+      "firstChoiceCount": 0,
+      "firstChoiceExamples": [],
+      "topThreeCount": 0,
+      "newlyCoveredSlots": [],
+      "eligibleSlots": [
+        "ppl-3/3/3",
+        "upper-lower-4/2/3",
+        "lower-body-3/1/3",
+        "lower-body-3/3/2",
+        "beginner-upper-lower-4/4/3",
+        "body-part-5/3/3",
+        "ppl-6/3/3",
+        "body-part-7/3/2",
+        "body-part-7/7/2"
+      ],
+      "scenarios": [
+        "gym"
+      ]
+    }
+  ]
+}

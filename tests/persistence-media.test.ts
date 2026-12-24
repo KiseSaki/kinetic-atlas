@@ -6,8 +6,9 @@ import { defaultProfile, partializeUserState, type PersistedUserState } from '@/
 describe('收藏持久化与媒体地址', () => {
   it('持久化快照保留收藏数据但不包含操作函数', () => {
     const state: PersistedUserState & { toggleFavorite: () => void } = {
-      favorites: ['0025'], recentViewed: ['0032'], recentSearches: ['胸肌'], compareIds: ['0025', '0662'], profile: defaultProfile,
-      plans: [], activePlanId: null, activeWorkout: null, workoutLogs: [], workoutSkips: [], workoutRestStartedAt: null,
+      favorites: ['0025'], recentViewed: ['0032'], recentSearches: ['胸肌'], compareIds: ['0025', '0662'], customExercises: [], profile: defaultProfile,
+      plans: [], activePlanId: null, activeWorkout: null, workoutLogs: [], workoutLogRevisions: [], workoutSkips: [],
+      workoutCombinations: [], workoutCombinationDeletions: [],
       lastSyncedAt: null, lastRemoteModified: null, achievements: [],
       bodyWeightRecords: [], onboardingCompleted: true,
       chatSessions: [], aiSettings: { apiKey: '', consentAccepted: false, enabled: true, selectedModelId: 'deepseek-v4-flash' },

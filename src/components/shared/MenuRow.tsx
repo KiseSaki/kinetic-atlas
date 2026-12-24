@@ -1,6 +1,7 @@
-import { ChevronRight } from 'lucide-react-native';
+import { ChevronDown, ChevronRight } from 'lucide-react-native';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { colors, spacing, typography } from '@/theme/tokens';
+import { useScreenTheme } from '@/theme/appearance-context';
+import { appearanceTokens, spacing } from '@/theme/tokens';
 
 interface MenuRowProps {
   icon: typeof ChevronRight;
@@ -8,33 +9,41 @@ interface MenuRowProps {
   meta: string;
   onPress?: () => void;
   rightSlot?: React.ReactNode;
+  expanded?: boolean;
 }
 
 /** 通用菜单行：图标 + 标题 + 副标题 + 右侧箭头，无 onPress 时显示为禁用态。 */
-export function MenuRow({ icon: Icon, label, meta, onPress, rightSlot }: MenuRowProps) {
+export function MenuRow({ icon: Icon, label, meta, onPress, rightSlot, expanded }: MenuRowProps) {
+  const { colors } = useScreenTheme();
+  const labelColor = onPress ? colors.textPrimary : colors.textDisabled;
+  const Arrow = expanded ? ChevronDown : ChevronRight;
   return (
     <Pressable
       accessibilityRole={onPress ? 'button' : undefined}
-      accessibilityState={{ disabled: !onPress }}
+      accessibilityState={{ disabled: !onPress, ...(expanded === undefined ? {} : { expanded }) }}
       disabled={!onPress}
       onPress={onPress}
-      style={({ pressed }) => [styles.row, pressed && onPress && styles.pressed]}
+      style={({ pressed }) => [
+        styles.row,
+        { borderBottomColor: colors.divider, backgroundColor: pressed && onPress ? colors.surfaceInset : 'transparent' },
+      ]}
     >
-      <View style={styles.icon}><Icon color={colors.signal} size={18} /></View>
-      <View style={styles.copy}>
-        <Text style={styles.label}>{label}</Text>
-        <Text style={styles.meta}>{meta}</Text>
+      <View style={[styles.icon, { backgroundColor: colors.surfaceInset }]}>
+        <Icon color={onPress ? colors.actionPrimary : colors.textDisabled} size={18} accessible={false} />
       </View>
-      {rightSlot ?? (onPress ? <ChevronRight color={colors.textDim} size={18} /> : null)}
+      <View style={styles.copy}>
+        <Text style={[styles.label, { color: labelColor }]}>{label}</Text>
+        <Text style={[styles.meta, { color: colors.textSecondary }]}>{meta}</Text>
+      </View>
+      {rightSlot ?? (onPress ? <Arrow color={colors.textSecondary} size={16} accessible={false} /> : null)}
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
-  row: { minHeight: 64, flexDirection: 'row', alignItems: 'center', gap: spacing.md, borderBottomWidth: 1, borderBottomColor: colors.border },
-  icon: { width: 36, height: 36, borderRadius: 12, backgroundColor: colors.signalSoft, alignItems: 'center', justifyContent: 'center' },
-  copy: { flex: 1 },
-  label: { ...typography.label, color: colors.text, fontSize: 14 },
-  meta: { ...typography.body, color: colors.textDim, fontSize: 10, marginTop: 3 },
-  pressed: { opacity: 0.72 },
+  row: { minHeight: 64, flexDirection: 'row', alignItems: 'center', gap: spacing.md, borderBottomWidth: StyleSheet.hairlineWidth, paddingVertical: spacing.sm },
+  icon: { width: 36, height: 36, borderRadius: appearanceTokens.radii.small, alignItems: 'center', justifyContent: 'center' },
+  copy: { flex: 1, minWidth: 0, gap: spacing.xs },
+  label: { ...appearanceTokens.typography.body, fontWeight: '600' },
+  meta: appearanceTokens.typography.supporting,
 });

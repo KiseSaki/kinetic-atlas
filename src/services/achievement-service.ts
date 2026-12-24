@@ -1,3 +1,4 @@
+import { readRecordedExercise, roundTrainingVolumeKg } from '@/services/training-cycle-service';
 import type { AchievementId, UnlockedAchievement } from '@/types/achievements';
 import type { WorkoutLog, WorkoutSkip } from '@/types/training';
 
@@ -10,6 +11,7 @@ export interface AchievementContext {
   workoutLogs: WorkoutLog[];
   workoutSkips: WorkoutSkip[];
   todayKey: string;
+  nowIso?: string;
 }
 
 /** 参与成就判定的派生数据，一次遍历计算，避免重复扫描历史。 */
@@ -18,24 +20,21 @@ export interface AchievementMetrics {
   completedCycles: number;
   longestStreak: number;
   uniqueExercises: number;
-  totalVolumeKg: number;
+  totalVolumeKg: number | null;
 }
 
 /** 计算成就判定所需的派生指标；连续天数使用历史最长连续，不依赖“今天”键。 */
-export function computeAchievementMetrics(logs: Pick<WorkoutLog, 'completedCycle' | 'localDate' | 'exercises'>[]): AchievementMetrics {
+export function computeAchievementMetrics(logs: WorkoutLog[]): AchievementMetrics {
   let completedCycles = 0;
   const exerciseIds = new Set<string>();
-  let totalVolumeKg = 0;
+  let totalVolumeKg: number | null = null;
   for (const log of logs) {
-    if (log.completedCycle) completedCycles += 1;
+    if (log.source === 'plan' && log.completedCycle) completedCycles += 1;
     for (const exercise of log.exercises) {
-      if (!exercise.completed) continue;
+      const recorded = readRecordedExercise(exercise);
+      if (!recorded) continue;
       exerciseIds.add(exercise.exerciseId);
-      for (const set of exercise.sets ?? []) {
-        if ((set.type === 'working' || set.type === 'drop') && typeof set.reps === 'number' && typeof set.weightKg === 'number') {
-          totalVolumeKg += set.reps * set.weightKg;
-        }
-      }
+      if (recorded.volumeKg !== null) totalVolumeKg = (totalVolumeKg ?? 0) + recorded.volumeKg;
     }
   }
   return {
@@ -43,7 +42,7 @@ export function computeAchievementMetrics(logs: Pick<WorkoutLog, 'completedCycle
     completedCycles,
     longestStreak: longestStreakOf(logs),
     uniqueExercises: exerciseIds.size,
-    totalVolumeKg: Math.round(totalVolumeKg * 10) / 10,
+    totalVolumeKg: roundTrainingVolumeKg(totalVolumeKg),
   };
 }
 
@@ -83,7 +82,7 @@ export function isAchievementUnlocked(achievementId: AchievementId, unlocked: Un
 export function checkAchievements(context: AchievementContext, unlocked: UnlockedAchievement[] = []): UnlockedAchievement[] {
   const metrics = computeAchievementMetrics(context.workoutLogs);
   const unlockedIds = new Set(unlocked.map((item) => item.id));
-  const nowIso = new Date().toISOString();
+  const nowIso = context.nowIso ?? new Date().toISOString();
 
   const conditions: { id: AchievementId; met: boolean }[] = [
     { id: 'first-workout', met: metrics.totalWorkouts >= 1 },
@@ -95,7 +94,7 @@ export function checkAchievements(context: AchievementContext, unlocked: Unlocke
     { id: 'streak-7', met: metrics.longestStreak >= 7 },
     { id: 'streak-30', met: metrics.longestStreak >= 30 },
     { id: 'exercises-100', met: metrics.uniqueExercises >= 100 },
-    { id: 'volume-10k', met: metrics.totalVolumeKg >= 10000 },
+    { id: 'volume-10k', met: metrics.totalVolumeKg !== null && metrics.totalVolumeKg >= 10000 },
   ];
 
   return conditions

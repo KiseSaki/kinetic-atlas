@@ -1,289 +1,151 @@
-import { useRouter } from 'expo-router';
-import { ArrowLeft, ChevronDown, Plus, Sparkles, X } from 'lucide-react-native';
-import { useState } from 'react';
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
-import { ExerciseImage } from '@/components/ExerciseImage';
-import { ExercisePickerModal } from '@/components/ExercisePickerModal';
+import { useLocalSearchParams, useRouter } from 'expo-router';
+import { LayoutTemplate, Plus, Sparkles } from 'lucide-react-native';
+import { useMemo, useRef, useState } from 'react';
+import { StyleSheet, Text, View, type ScrollView } from 'react-native';
+import { PlanAction, PlanFeedback, PlanNameAndSplit, PlanPageHeading } from '@/components/plans/PlanPage';
+import { PlanSessionEditor } from '@/components/plans/PlanSessionEditor';
+import { PlanSessionOverview } from '@/components/plans/PlanSessionOverview';
 import { Screen } from '@/components/Screen';
-import { exerciseById } from '@/data';
-import { SPLIT_COUNTS, isSplitCount, validatePrescription } from '@/services/training-cycle-service';
+import { SimpleMenuRow } from '@/components/shared/SimpleMenuRow';
+import { SurfaceGroup } from '@/components/shared/SurfaceGroup';
+import { exercises } from '@/data';
+import { usePlanEditorForm } from '@/hooks/use-plan-editor-form';
+import { usePlanEditorNavigation } from '@/hooks/use-plan-editor-navigation';
+import { createBlankPlanEditorInput, type PlanEditorInput } from '@/services/plan-editor-service';
+import { createTemplatePreview, getTemplateCandidates, PLAN_TEMPLATES, templateInputFromSelection, templateResultToCreateInput } from '@/services/template-service';
 import { useUserStore } from '@/stores/user-store';
-import { colors, radii, spacing, typography } from '@/theme/tokens';
-import type { ExercisePrescription } from '@/types/training';
+import { useAppearance } from '@/theme/appearance-context';
+import { appearanceTokens } from '@/theme/tokens';
+import type { WorkoutDraft } from '@/types/training';
 
-interface DraftExercise {
-  id: string;
-  exerciseId: string;
-  prescription: ExercisePrescription;
-}
-
-interface DraftSession {
-  id: string;
-  name: string;
-  exercises: DraftExercise[];
-}
-
-function makeDraftSessions(count: number): DraftSession[] {
-  return Array.from({ length: count }, (_, index) => ({ id: `ds-${index}`, name: `第 ${index + 1} 练`, exercises: [] }));
-}
-
+const { spacing, typography } = appearanceTokens;
 export default function CreatePlanScreen() {
   const router = useRouter();
-  const createPlan = useUserStore((state) => state.createPlan);
-  const activatePlan = useUserStore((state) => state.activatePlan);
-  const [name, setName] = useState('');
-  const [splitCount, setSplitCount] = useState(4);
-  const [sessions, setSessions] = useState<DraftSession[]>(() => makeDraftSessions(4));
-  const [activeSession, setActiveSession] = useState(0);
-  const [picking, setPicking] = useState(false);
+  const { theme: { colors } } = useAppearance();
+  const { templateId, goal, slots } = useLocalSearchParams<{ templateId?: string; goal?: string; slots?: string }>();
+  const preferredSplitCount = useUserStore((state) => state.profile.preferredSplitCount);
+  const blankPlan = useMemo(() => createBlankPlanEditorInput(preferredSplitCount), [preferredSplitCount]);
+  const [templateInput] = useState<PlanEditorInput | null>(() => {
+    if (goal !== 'hypertrophy' && goal !== 'strength' && goal !== 'beginner') return null;
+    const template = PLAN_TEMPLATES.find((item) => item.id === templateId && item.goals.includes(goal));
+    if (!template) return null;
+    const candidates = getTemplateCandidates(template, exercises, useUserStore.getState().profile, goal);
+    const selected = slots === undefined
+      ? templateResultToCreateInput(createTemplatePreview(candidates).result)
+      : templateInputFromSelection(candidates, slots);
+    return selected ? {
+      ...selected, sessions: selected.sessions.map((session, order) => ({ ...session, id: `new-session-${order}`, order })),
+    } : null;
+  });
+  const form = usePlanEditorForm(templateInput ?? blankPlan);
+  const [editing, setEditing] = useState(templateInput !== null);
+  const [preview, setPreview] = useState<{ input: PlanEditorInput; draft: WorkoutDraft | null; activePlanId: string | null; activePlanName?: string } | null>(null);
+  const [saving, setSaving] = useState(false);
+  const savingRef = useRef(false);
   const [error, setError] = useState<string | null>(null);
+  const scrollRef = useRef<ScrollView>(null);
+  const leaveAfterSave = usePlanEditorNavigation(editing && form.dirty, saving);
 
-  const updateSession = (sessionId: string, patch: Partial<DraftSession>) => {
-    setSessions((items) => items.map((item) => (item.id === sessionId ? { ...item, ...patch } : item)));
-  };
-
-  const updateExercise = (sessionId: string, exerciseId: string, prescription: ExercisePrescription) => {
-    setSessions((items) =>
-      items.map((item) =>
-        item.id === sessionId
-          ? { ...item, exercises: item.exercises.map((exercise) => (exercise.id === exerciseId ? { ...exercise, prescription } : exercise)) }
-          : item,
-      ),
-    );
-  };
-
-  const removeExercise = (sessionId: string, exerciseId: string) => {
-    setSessions((items) => items.map((item) => (item.id === sessionId ? { ...item, exercises: item.exercises.filter((exercise) => exercise.id !== exerciseId) } : item)));
-  };
-
-  const pickExercise = (exerciseId: string) => {
-    const current = sessions[activeSession];
-    if (!current) return;
-    const existing = current.exercises.find((exercise) => exercise.exerciseId === exerciseId);
-    if (existing) {
-      removeExercise(current.id, existing.id);
-      return;
-    }
-    const existingIds = new Set(current.exercises.map((exercise) => exercise.id));
-    let nextIndex = current.exercises.length;
-    let nextId = `dx-${activeSession}-${nextIndex}`;
-    while (existingIds.has(nextId)) {
-      nextIndex += 1;
-      nextId = `dx-${activeSession}-${nextIndex}`;
-    }
-    updateSession(current.id, { exercises: [...current.exercises, { id: nextId, exerciseId, prescription: { sets: 3, repMin: 8, repMax: 12 } }] });
-  };
-
-  const save = () => {
-    if (!name.trim()) {
-      setError('请输入计划名称');
-      return;
-    }
-    if (!isSplitCount(splitCount)) {
-      setError('请选择有效的分化数量');
-      return;
-    }
-    for (const session of sessions) {
-      if (!session.exercises.length) {
-        setError(`“${session.name}”至少需要一个动作`);
-        return;
+  const goBack = () => {
+    if (preview) {
+      if (!savingRef.current) {
+        setPreview(null);
+        setError(null);
+        scrollRef.current?.scrollTo({ y: 0, animated: false });
       }
-      for (const exercise of session.exercises) {
-        const result = validatePrescription(exercise.prescription);
-        if (!result.valid) {
-          setError(`${session.name}：${result.message}`);
-          return;
-        }
-      }
+      return;
     }
-    const plan = createPlan({
-      name,
-      splitCount,
-      sessions: sessions.map((session) => ({ name: session.name, exercises: session.exercises.map((exercise, index) => ({ id: exercise.id, exerciseId: exercise.exerciseId, order: index, prescription: exercise.prescription })) })),
-    });
-    activatePlan(plan.id);
-    router.replace('/plans');
+    if (router.canGoBack()) router.back();
+    else router.replace('/plans');
   };
 
-  const active = sessions[activeSession];
+  const openPreview = () => {
+    setError(null);
+    const input = form.read();
+    if (!input) return;
+    const { activeWorkout, activePlanId, plans } = useUserStore.getState();
+    const activePlanName = plans.find(({ id }) => id === activePlanId)?.name;
+    setPreview({ input, draft: activeWorkout?.source === 'plan' ? activeWorkout : null, activePlanId, ...(activePlanName ? { activePlanName } : {}) });
+    scrollRef.current?.scrollTo({ y: 0, animated: false });
+  };
+
+  const save = async () => {
+    if (!preview || savingRef.current) return;
+    const store = useUserStore.getState();
+    if (preview.activePlanId !== store.activePlanId) {
+      setError('当前计划已变化。请返回编辑，重新预览后再创建。');
+      return;
+    }
+    savingRef.current = true;
+    setSaving(true);
+    setError(null);
+    try {
+      const result = await store.saveNewPlan(preview.input, preview.draft ?? undefined);
+      if (result.status === 'blocked') setError(result.message);
+      else leaveAfterSave(() => router.dismissTo('/plans'));
+    } finally {
+      savingRef.current = false;
+      setSaving(false);
+    }
+  };
 
   return (
-    <Screen scroll contentStyle={styles.content}>
-      <ExercisePickerModal
-        onClose={() => setPicking(false)}
-        onPick={pickExercise}
-        selectedIds={active?.exercises.map((exercise) => exercise.exerciseId) ?? []}
-        title={`为“${active?.name ?? '训练单元'}”选择动作`}
-        visible={picking}
-      />
-      <View style={styles.nav}>
-        <Pressable accessibilityLabel="返回" onPress={() => router.back()} style={styles.navButton}><ArrowLeft color={colors.text} size={21} /></Pressable>
-        <Text style={styles.navTitle}>创建计划</Text>
-        <View style={styles.navSpace} />
-      </View>
-
-      <Text style={styles.eyebrow}>BUILD A CYCLE</Text>
-      <Text style={styles.title}>创建循环训练计划</Text>
-      <Text style={styles.intro}>三至七分化代表一个周期内的训练单元数量，不绑定自然周。</Text>
-
-      <Pressable accessibilityRole="button" onPress={() => router.push('/plans/ai-generate')} style={styles.aiEntryButton}>
-        <Sparkles color={colors.signal} size={18} />
-        <View style={styles.aiEntryCopy}>
-          <Text style={styles.aiEntryTitle}>AI 智能生成</Text>
-          <Text style={styles.aiEntryDesc}>根据你的偏好和动作库自动生成计划</Text>
-        </View>
-        <ChevronDown color={colors.textDim} size={16} style={{ transform: [{ rotate: '-90deg' }] }} />
-      </Pressable>
-
-      <View style={styles.field}>
-        <Text style={styles.label}>计划名称</Text>
-        <TextInput accessibilityLabel="计划名称" onChangeText={setName} placeholder="例如：推拉腿四分化" placeholderTextColor={colors.textDim} style={styles.input} value={name} />
-      </View>
-
-      <View style={styles.field}>
-        <Text style={styles.label}>分化数量</Text>
-        <View style={styles.chips}>
-          {SPLIT_COUNTS.map((count) => (
-            <Pressable
-              accessibilityRole="button"
-              accessibilityState={{ selected: splitCount === count }}
-              key={count}
-              onPress={() => {
-                setSplitCount(count);
-                setSessions(makeDraftSessions(count));
-                setActiveSession(0);
-              }}
-              style={[styles.splitChip, splitCount === count && styles.splitChipOn]}
-            >
-              <Text style={[styles.splitNumber, splitCount === count && styles.splitNumberOn]}>{count}</Text>
-              <Text style={[styles.splitLabel, splitCount === count && styles.splitLabelOn]}>分化</Text>
-            </Pressable>
-          ))}
-        </View>
-      </View>
-
-      {sessions.map((session, index) => (
-        <View key={session.id} style={styles.sessionCard}>
-          <View style={styles.sessionHeader}>
-            <Pressable accessibilityLabel="展开或收起训练单元" onPress={() => setActiveSession(activeSession === index ? -1 : index)} style={styles.sessionHeaderMain}>
-              <ChevronDown color={colors.textMuted} size={16} />
-              <Text style={styles.sessionTitle}>{session.name}</Text>
-              <Text style={styles.sessionCount}>{session.exercises.length} 个动作</Text>
-            </Pressable>
+    <Screen scroll layout="standard" scrollRef={scrollRef} contentStyle={styles.content}>
+      <PlanPageHeading title={preview ? '预览新计划' : '创建计划'} onBack={goBack} />
+      {!editing ? (
+        <>
+          {templateId && !templateInput ? <PlanFeedback error message="这份模板选择已失效。请重新选择模板，或从空白开始。" /> : null}
+          <SurfaceGroup>
+            <SimpleMenuRow icon={Plus} label="空白新建" value={`每轮 ${preferredSplitCount} 练`} onPress={() => {
+              form.reset(blankPlan);
+              setEditing(true);
+            }} />
+            <SimpleMenuRow icon={LayoutTemplate} label="从模板创建" onPress={() => router.push('/templates')} />
+            <SimpleMenuRow icon={Sparkles} label="AI 生成计划" onPress={() => router.push('/plans/ai-generate')} last />
+          </SurfaceGroup>
+        </>
+      ) : preview ? (
+        <>
+          <View style={styles.section}>
+            <Text accessibilityRole="header" style={[styles.title, { color: colors.textPrimary }]}>{preview.input.name.trim()}</Text>
+            <Text style={[styles.description, { color: colors.textSecondary }]}>
+              {preview.input.splitCount} 分化 · 保存后从第 1 练开始，{preview.activePlanName ? `当前计划将从「${preview.activePlanName}」切换到这份新计划。` : '这份计划将设为当前计划。'}
+            </Text>
+            <Text style={[styles.description, { color: colors.textSecondary }]}>已完成的训练记录会保留。</Text>
+            {preview.draft ? <Text accessibilityLiveRegion="polite" style={[styles.description, { color: colors.danger }]}>
+              还有一份计划训练草稿。启用新计划前，请继续原训练，或确认放弃该草稿。
+            </Text> : null}
           </View>
-          <TextInput
-            accessibilityLabel={`${session.name}名称`}
-            onChangeText={(value) => updateSession(session.id, { name: value })}
-            placeholder="修改训练单元名称"
-            placeholderTextColor={colors.textDim}
-            style={styles.sessionNameInput}
-            value={session.name}
+          <PlanSessionOverview sessions={preview.input.sessions} nextIndex={0} />
+          {error ? <PlanFeedback error message={error} /> : null}
+          <View style={styles.section}>
+            <PlanAction tone={preview.draft ? 'danger' : 'primary'} disabled={saving} onPress={() => void save()}>
+              {saving ? '正在保存…' : preview.draft ? '放弃草稿并创建启用' : '创建并启用'}
+            </PlanAction>
+            {preview.draft ? <PlanAction disabled={saving} onPress={() => router.push('/workout/active')}>继续原训练</PlanAction> : null}
+            <PlanAction disabled={saving} onPress={goBack}>返回编辑</PlanAction>
+          </View>
+        </>
+      ) : (
+        <>
+          <PlanNameAndSplit name={form.name} splitCount={form.splitCount} nameError={form.issue?.field === 'name'}
+            onChangeName={form.setName} onChangeSplit={form.changeSplitCount}
           />
-          {activeSession === index ? (
-            <View>
-              {session.exercises.map((exercise) => (
-                <ExerciseRow
-                  exercise={exercise}
-                  exerciseName={exerciseById.get(exercise.exerciseId)?.chineseName ?? '未知动作'}
-                  key={exercise.id}
-                  onRemove={() => removeExercise(session.id, exercise.id)}
-                  onUpdate={(prescription) => updateExercise(session.id, exercise.id, prescription)}
-                />
-              ))}
-              <Pressable onPress={() => { setActiveSession(index); setPicking(true); }} style={styles.addButton}>
-                <Plus color={colors.signal} size={17} />
-                <Text style={styles.addButtonText}>添加动作</Text>
-              </Pressable>
-            </View>
-          ) : null}
-        </View>
-      ))}
-
-      {error ? <Text style={styles.error}>{error}</Text> : null}
-      <Pressable accessibilityRole="button" onPress={save} style={styles.saveButton}>
-        <Text style={styles.saveButtonText}>保存并启用计划</Text>
-      </Pressable>
+          <PlanSessionEditor sessions={form.sessions} onChange={form.setSessions} expandedSessionId={form.expandedSessionId}
+            onExpandedSessionChange={form.setExpandedSessionId} onInputErrorChange={form.setInputIssue}
+            {...(form.issue ? { error: form.issue } : {})}
+          />
+          {form.issue ? <PlanFeedback error message={form.issue.message} /> : null}
+          <PlanAction tone="primary" onPress={openPreview}>预览新计划</PlanAction>
+        </>
+      )}
     </Screen>
   );
 }
 
-function ExerciseRow({ exercise, exerciseName, onRemove, onUpdate }: { exercise: DraftExercise; exerciseName: string; onRemove: () => void; onUpdate: (prescription: ExercisePrescription) => void }) {
-  const prescription = exercise.prescription;
-  const fullExercise = exerciseById.get(exercise.exerciseId);
-  return (
-    <View style={styles.exerciseRow}>
-      <View style={styles.exerciseHeader}>
-        {fullExercise ? (
-          <ExerciseImage containerStyle={styles.rowThumbnail} exercise={fullExercise} fallbackIconSize={16} />
-        ) : null}
-        <Text style={styles.exerciseName}>{exerciseName}</Text>
-        <Pressable accessibilityLabel="移除动作" hitSlop={8} onPress={onRemove}><X color={colors.textDim} size={17} /></Pressable>
-      </View>
-      <View style={styles.prescriptionRow}>
-        <PrescriptionNumber label="组数" max={20} onChange={(value) => onUpdate({ ...prescription, sets: value })} value={prescription.sets} />
-        <PrescriptionNumber label="次" onChange={(value) => onUpdate({ ...prescription, repMin: value, repMax: value })} value={prescription.repMin ?? 8} />
-        <PrescriptionNumber label="组间休息（秒）" onChange={(value) => onUpdate({ ...prescription, restSeconds: value })} value={prescription.restSeconds ?? 90} />
-      </View>
-    </View>
-  );
-}
-
-function PrescriptionNumber({ label, max, value, onChange }: { label: string; max?: number; value: number; onChange: (value: number) => void }) {
-  return (
-    <View style={styles.numberField}>
-      <Text style={styles.numberLabel}>{label}</Text>
-      <View style={styles.numberStepper}>
-        <Pressable accessibilityLabel={`减少${label}`} onPress={() => onChange(Math.max(1, value - 1))} style={styles.stepButton}><Text style={styles.stepText}>−</Text></Pressable>
-        <Text style={styles.numberValue}>{value}</Text>
-        <Pressable accessibilityLabel={`增加${label}`} onPress={() => onChange(max == null ? value + 1 : Math.min(max, value + 1))} style={styles.stepButton}><Text style={styles.stepText}>+</Text></Pressable>
-      </View>
-    </View>
-  );
-}
-
 const styles = StyleSheet.create({
-  content: { paddingHorizontal: spacing.lg, paddingTop: spacing.sm },
-  nav: { height: 46, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: spacing.md },
-  navButton: { width: 42, height: 42, borderRadius: 14, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
-  navTitle: { ...typography.label, color: colors.textMuted, fontSize: 13, flex: 1, textAlign: 'center' },
-  navSpace: { width: 42 },
-  eyebrow: { ...typography.data, color: colors.signal, fontSize: 10 },
-  title: { ...typography.display, color: colors.text, fontSize: 31, marginTop: 4 },
-  intro: { ...typography.body, color: colors.textMuted, fontSize: 13, lineHeight: 20, marginTop: spacing.sm, maxWidth: 520 },
-  aiEntryButton: { marginTop: spacing.lg, flexDirection: 'row', alignItems: 'center', gap: spacing.md, padding: spacing.lg, borderRadius: radii.lg, borderWidth: 1, borderColor: colors.signal, backgroundColor: colors.signalSoft },
-  aiEntryCopy: { flex: 1 },
-  aiEntryTitle: { ...typography.label, color: colors.signal, fontSize: 15 },
-  aiEntryDesc: { ...typography.body, color: colors.textMuted, fontSize: 11, marginTop: 2 },
-  field: { marginTop: spacing.xl },
-  label: { ...typography.label, color: colors.textMuted, fontSize: 12, marginBottom: spacing.sm },
-  input: { height: 50, borderRadius: radii.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface, color: colors.text, paddingHorizontal: spacing.lg, fontSize: 15 },
-  chips: { flexDirection: 'row', gap: spacing.sm },
-  splitChip: { flex: 1, minWidth: 56, borderRadius: radii.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface, paddingVertical: spacing.md, alignItems: 'center' },
-  splitChipOn: { borderColor: colors.signal, backgroundColor: colors.signalSoft },
-  splitNumber: { ...typography.data, color: colors.text, fontSize: 20 },
-  splitNumberOn: { color: colors.signal },
-  splitLabel: { ...typography.label, color: colors.textDim, fontSize: 10, marginTop: 2 },
-  splitLabelOn: { color: colors.signal },
-  sessionCard: { marginTop: spacing.lg, borderRadius: radii.lg, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface, padding: spacing.md },
-  sessionHeader: { flexDirection: 'row', alignItems: 'center' },
-  sessionHeaderMain: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, flex: 1 },
-  sessionTitle: { ...typography.title, color: colors.text, fontSize: 15, flexShrink: 1 },
-  sessionCount: { ...typography.body, color: colors.textDim, fontSize: 11, marginLeft: 'auto' },
-  sessionNameInput: { height: 44, borderRadius: radii.sm, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.ink, color: colors.text, paddingHorizontal: spacing.md, marginTop: spacing.sm, fontSize: 13 },
-  addButton: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.xs, height: 42, borderRadius: radii.md, borderWidth: 1, borderStyle: 'dashed', borderColor: colors.border, marginTop: spacing.sm },
-  addButtonText: { ...typography.label, color: colors.signal, fontSize: 12 },
-  exerciseRow: { marginTop: spacing.sm, borderRadius: radii.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.ink, padding: spacing.md },
-  exerciseHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.sm },
-  rowThumbnail: { width: 40, height: 40, borderRadius: radii.sm },
-  exerciseName: { ...typography.label, color: colors.text, fontSize: 14, flex: 1 },
-  prescriptionRow: { flexDirection: 'row', gap: spacing.md, marginTop: spacing.md, flexWrap: 'wrap' },
-  numberField: { gap: spacing.xs },
-  numberLabel: { ...typography.body, color: colors.textDim, fontSize: 10 },
-  numberStepper: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
-  stepButton: { width: 30, height: 30, borderRadius: 10, backgroundColor: colors.surfaceMuted, alignItems: 'center', justifyContent: 'center' },
-  stepText: { ...typography.data, color: colors.text, fontSize: 16 },
-  numberValue: { ...typography.data, color: colors.signal, fontSize: 15, minWidth: 28, textAlign: 'center' },
-  error: { ...typography.body, color: colors.danger, fontSize: 12, marginTop: spacing.lg },
-  saveButton: { marginTop: spacing.xxl, height: 50, borderRadius: radii.pill, backgroundColor: colors.signal, alignItems: 'center', justifyContent: 'center' },
-  saveButtonText: { ...typography.label, color: colors.ink, fontSize: 14 },
+  content: { gap: spacing.lg },
+  section: { gap: spacing.sm },
+  title: typography.section,
+  description: typography.supporting,
 });

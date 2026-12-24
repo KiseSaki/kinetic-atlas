@@ -1,223 +1,146 @@
-import { Screen } from '@/components/Screen';
-import { MenuRow } from '@/components/shared/MenuRow';
-import { SummaryStat } from '@/components/shared/SummaryStat';
-import { VolumeTrendChart, formatVolume } from '@/components/shared/VolumeTrendChart';
-import { MonthCalendar } from '@/components/training/MonthCalendar';
-import { toLocalDateKey } from '@/services/calendar-service';
-import { computeCurrentStreak, computeCycleStats, computeExerciseFrequency, computeTrainingVolume, computeVolumeTrend, countWorkoutFrequency } from '@/services/statistics-service';
-import { useUserStore } from '@/stores/user-store';
-import { colors, radii, spacing, typography } from '@/theme/tokens';
 import { useRouter } from 'expo-router';
-import { BarChart3, Bot, ClipboardCheck, Flame, ListChecks, Sparkles } from 'lucide-react-native';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { BarChart3, ChevronRight, ClipboardCheck, History, MessageCircle, Pause, Play, Wrench } from 'lucide-react-native';
+import { Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { Screen } from '@/components/Screen';
+import { StatePanel } from '@/components/StatePanel';
+import { SimpleMenuRow } from '@/components/shared/SimpleMenuRow';
+import { WorkoutEntryButton } from '@/components/training/WorkoutEntryButton';
+import { WorkoutEntryDialog } from '@/components/training/WorkoutEntryDialog';
+import { goalDescription } from '@/components/training/WorkoutGoalProgress';
+import { useWorkoutEntry } from '@/hooks/use-workout-entry';
+import { countConfirmedWorkoutSets } from '@/services/training-cycle-service';
+import { findWorkoutPlan, workoutSessionForPlan } from '@/services/workout-entry-service';
+import { projectWorkoutGoals } from '@/services/workout-goal-service';
+import { useUserStore } from '@/stores/user-store';
+import { useAppearance } from '@/theme/appearance-context';
+import { appearanceTokens } from '@/theme/tokens';
+
+const { radii, spacing, touchTargets, typography } = appearanceTokens;
+const setupActions = [
+  { label: '创建计划', path: '/plans/create' },
+  { label: '挑选模板', path: '/templates' },
+  { label: '导入计划', path: '/plans/import' },
+] as const;
 
 export default function TrainingScreen() {
   const router = useRouter();
-  const plans = useUserStore((state) => state.plans);
-  const activePlanId = useUserStore((state) => state.activePlanId);
-  const activeWorkout = useUserStore((state) => state.activeWorkout);
-  const workoutLogs = useUserStore((state) => state.workoutLogs);
-  const startWorkout = useUserStore((state) => state.startWorkout);
+  const { theme: { colors } } = useAppearance();
+  const { width } = useWindowDimensions();
+  const { entry, beginWorkout, beginFreeWorkout, beginPlanWorkout, startablePlanId, dialog, begin, closeDialog, startError } = useWorkoutEntry();
 
-  const activePlan = plans.find((item) => item.id === activePlanId) ?? plans[0];
-  const currentSession = activePlan ? activePlan.sessions[activePlan.currentSessionIndex] : undefined;
-  const cycleDone = activePlan ? activePlan.sessions.filter((_, index) => index < activePlan.currentSessionIndex).length : 0;
-
-  const now = new Date();
-  const todayKey = toLocalDateKey(now);
-  const monthLogs = workoutLogs.filter((log) => log.localDate.startsWith(todayKey.slice(0, 7)));
-  const recentLogs = [...workoutLogs].sort((a, b) => b.completedAt.localeCompare(a.completedAt)).slice(0, 5);
-
-  // 统计全部由历史日志重算，不持久化派生数据
-  const frequency = countWorkoutFrequency(workoutLogs, now);
-  const cycleStats = computeCycleStats(workoutLogs);
-  const volume = computeTrainingVolume(workoutLogs);
-  const streak = computeCurrentStreak(workoutLogs, todayKey);
-  const frequentExercises = computeExerciseFrequency(workoutLogs).slice(0, 3);
-  const volumeTrend = computeVolumeTrend(workoutLogs, now, 8);
-  const maxTrendSets = Math.max(...volumeTrend.map((point) => point.totalSets), 1);
-
-  const beginWorkout = () => {
-    if (!activeWorkout) {
-      if (!activePlan) return;
-      startWorkout(activePlan.id);
-    }
-    router.push('/workout/active');
-  };
+  const currentPlan = useUserStore((state) => findWorkoutPlan(state.plans, state.activePlanId));
+  const nextSession = currentPlan && workoutSessionForPlan(currentPlan);
+  const resuming = entry.kind === 'resume' ? entry : undefined;
+  const planDraft = resuming?.draft.source === 'plan' ? resuming.draft : undefined;
+  const sameSession = !!(planDraft && planDraft.planId === currentPlan?.id && planDraft.planSessionId === nextSession?.id);
+  const goals = planDraft && projectWorkoutGoals(planDraft);
+  const paused = !!resuming?.draft.pausedAt;
+  const canSwitchDraft = resuming && !resuming.pendingSave && !paused;
+  const showFreeEntry = entry.kind === 'start' || entry.kind === 'start-free' || (canSwitchDraft && !!planDraft);
+  const switchPlanId = canSwitchDraft && resuming.draft.source === 'free' ? startablePlanId : undefined;
+  const draftTitle = planDraft
+    ? planDraft.planSnapshot?.sessionName.trim() || resuming?.session?.name.trim() || '计划训练'
+    : '自由训练';
+  const draftNote = resuming?.pendingSave ? ''
+    : planDraft && (!resuming?.plan || resuming.plan.archivedAt || !resuming.session) ? '原计划不可用，仍可查看草稿'
+      : goals ? goalDescription(goals)
+        : resuming ? `草稿已确认 ${countConfirmedWorkoutSets(resuming.draft.exercises)} 组${planDraft ? ' · 开练目标未记录' : ''}` : '';
+  const draftStatus = resuming?.pendingSave ? '待保存打卡' : paused ? '已暂停' : '训练中';
+  const ResumeIcon = resuming?.pendingSave ? ClipboardCheck : paused ? Pause : Play;
+  const planTitle = currentPlan?.name.trim() || (entry.kind === 'start-free' && entry.reason === 'archived' ? '计划已归档' : '还未启用计划');
+  const raised = { backgroundColor: colors.surfaceRaised };
+  const supporting = [typography.supporting, { color: colors.textSecondary }];
 
   return (
-    <Screen scroll contentStyle={styles.content}>
-      <Text style={styles.eyebrow}>TRAINING</Text>
-      <Text style={styles.title}>训练</Text>
+    <Screen scroll contentStyle={{ ...styles.content, paddingHorizontal: width <= 344 ? spacing.lg : spacing.page }}>
+      <WorkoutEntryDialog state={dialog} error={startError} onClose={closeDialog} onBegin={begin} />
+      <Text accessibilityRole="header" style={[styles.title, { color: colors.textPrimary }]}>训练</Text>
 
-      {!activePlan ? (
-        <View style={styles.emptyCard}>
-          <Text style={styles.emptyTitle}>还没有循环训练计划</Text>
-          <Text style={styles.emptyBody}>创建一份三至七分化的计划后，按周期依次完成打卡，在日历中留下训练记录。</Text>
-          <Pressable accessibilityRole="button" onPress={() => router.push('/plans')} style={styles.primaryButton}><Text style={styles.primaryButtonText}>去创建计划</Text></Pressable>
-        </View>
-      ) : (
-        <Pressable accessibilityRole="button" onPress={beginWorkout} style={styles.planCard}>
-          <View style={styles.planCardTop}>
-            <View>
-              <Text style={styles.planEyebrow}>当前计划 · 周期 {activePlan.cycleNumber}</Text>
-              <Text style={styles.planName}>{activePlan.name}</Text>
-            </View>
-            <View style={styles.startButton}><ClipboardCheck color={colors.ink} size={16} /><Text style={styles.startButtonText}>{activeWorkout ? '继续训练' : '开始训练'}</Text></View>
+      {entry.kind === 'restoring' ? <StatePanel kind="loading" title={entry.label} message="正在读取本机的计划和草稿。" /> : (
+        <View style={[styles.plan, raised]}>
+          <View style={styles.planHeading}>
+            <Text accessibilityRole="header" style={[styles.planTitle, { color: colors.textPrimary }]}>{planTitle}</Text>
+            <Pressable accessibilityRole="button" onPress={() => router.push('/plans')}
+              style={({ pressed }) => [styles.manage, pressed && styles.pressed]}>
+              <Text style={[styles.linkLabel, { color: colors.actionPrimary }]}>我的计划</Text>
+              <ChevronRight size={16} color={colors.actionPrimary} accessible={false} />
+            </Pressable>
           </View>
-          <Text style={styles.planNext}>下一练：{currentSession?.name ?? '-'}</Text>
-          <View style={styles.cycleTrack}>
-            {activePlan.sessions.map((session, index) => (
-              <View key={session.id} style={[styles.cycleNode, index < activePlan.currentSessionIndex && styles.cycleNodeDone, index === activePlan.currentSessionIndex && styles.cycleNodeCurrent]}>
-                <Text style={[styles.cycleNodeText, (index < activePlan.currentSessionIndex || index === activePlan.currentSessionIndex) && styles.cycleNodeTextOn]}>{index + 1}</Text>
+          {currentPlan && nextSession ? (
+            !sameSession && <View style={styles.entryRow}>
+              <View style={styles.entryCopy}>
+                <Text style={[typography.label, { color: colors.textSecondary }]}>
+                  下一练 · 第 {currentPlan.cycleNumber} 轮{nextSession.isDeload ? ' · 减量' : ''}
+                </Text>
+                <Text style={[styles.sessionName, { color: colors.textPrimary }]}>
+                  {nextSession.name.trim() || `第 ${currentPlan.currentSessionIndex + 1} 练`}
+                </Text>
               </View>
-            ))}
-          </View>
-          <Text style={styles.cycleMeta}>第 {activePlan.currentSessionIndex + 1} / {activePlan.splitCount} 练 · 已完成 {cycleDone} 练</Text>
-        </Pressable>
+              {entry.kind === 'start' && <WorkoutEntryButton compact label={entry.label} icon={Play} onPress={beginWorkout} />}
+            </View>
+          ) : (
+            <>
+              {currentPlan && <Text style={supporting}>当前计划没有可用的下一练。</Text>}
+              <View style={styles.setup}>
+                {setupActions.map(({ label, path }, index) => (
+                  <Pressable key={path} accessibilityRole="button" onPress={() => router.push(path)}
+                    style={({ pressed }) => [
+                      styles.setupAction,
+                      index === 0 && { backgroundColor: colors.surfaceInset },
+                      pressed && styles.pressed,
+                    ]}>
+                    <Text style={[styles.linkLabel, { color: colors.actionPrimary }]}>{label}</Text>
+                  </Pressable>
+                ))}
+              </View>
+            </>
+          )}
+          {resuming && (
+            <View style={[styles.entryRow, styles.draft, { borderTopColor: colors.divider }]}>
+              <View style={styles.entryCopy}>
+                <Text style={[typography.label, { color: colors.textSecondary }]}>{draftStatus}</Text>
+                <Text style={[styles.sessionName, { color: colors.textPrimary }]}>{draftTitle}</Text>
+                {draftNote && <Text style={supporting}>{draftNote}</Text>}
+              </View>
+              <WorkoutEntryButton compact label={resuming.label} icon={ResumeIcon} onPress={beginWorkout} />
+            </View>
+          )}
+          {startError && !dialog && <Text accessibilityRole="alert" accessibilityLiveRegion="polite"
+            style={[typography.supporting, { color: colors.danger }]}>{startError}</Text>}
+        </View>
       )}
 
-      <View style={styles.quickRow}>
-        <Pressable accessibilityRole="button" onPress={() => router.push('/plans')} style={styles.quickCard}>
-          <ListChecks color={colors.signal} size={20} />
-          <Text style={styles.quickLabel}>我的计划</Text>
-        </Pressable>
-        <Pressable accessibilityRole="button" onPress={() => router.push('/templates')} style={styles.quickCard}>
-          <Sparkles color={colors.signal} size={20} />
-          <Text style={styles.quickLabel}>计划模板</Text>
-        </Pressable>
+      <View style={[styles.menu, raised]}>
+        <SimpleMenuRow icon={BarChart3} label="训练复盘" onPress={() => router.push('/ai/analysis')} />
+        <SimpleMenuRow icon={History} label="训练数据" onPress={() => router.push('/progress')} last />
       </View>
-
-      <View style={styles.section}>
-        <View style={styles.sectionHeader}>
-          <Text style={styles.sectionTitle}>训练统计</Text>
-          <View style={styles.streakBadge}>
-            <Flame color={streak > 0 ? colors.signal : colors.textDim} size={13} />
-            <Text style={[styles.streakText, streak > 0 && styles.streakTextOn]}>连续训练 {streak} 天</Text>
-          </View>
-        </View>
-        <View style={styles.summaryRow}>
-          <SummaryStat label="本周打卡" value={String(frequency.week)} />
-          <SummaryStat label="本月打卡" value={String(frequency.month)} />
-          <SummaryStat label="完成周期" value={String(cycleStats.completedCycles)} />
-        </View>
-        <View style={styles.summaryRow}>
-          <SummaryStat label="累计训练" value={String(frequency.total)} />
-          <SummaryStat label="总组数" value={String(volume.totalSets)} />
-          <SummaryStat label="训练容量" value={formatVolume(volume.totalVolumeKg)} />
-        </View>
-        <Text style={styles.statsHint}>统计由训练历史实时重算，仅供参考；连续天数只作轻量反馈，不构成任何打卡要求。</Text>
-      </View>
-
-      <View style={styles.section}>
-        <View style={styles.sectionHeader}>
-          <Text style={styles.sectionTitle}>训练容量趋势</Text>
-          <BarChart3 color={colors.textDim} size={16} />
-        </View>
-        <VolumeTrendChart max={maxTrendSets} points={volumeTrend} />
-        <Text style={styles.statsHint}>近 8 周每周总组数，组数统计正式组与递减组。</Text>
-      </View>
-
-      {frequentExercises.length ? (
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>常练动作</Text>
-          <View style={styles.links}>
-            {frequentExercises.map((item) => (
-              <View key={item.exerciseId} style={styles.menuRow}>
-                <View style={styles.menuIcon}><Flame color={colors.signal} size={16} /></View>
-                <View style={styles.menuCopy}><Text style={styles.menuLabel}>{item.name}</Text><Text style={styles.menuMeta}>共完成 {item.workouts} 次训练</Text></View>
-              </View>
-            ))}
-          </View>
-        </View>
-      ) : null}
-
-      <View style={styles.section}>
-        <View style={styles.sectionHeader}>
-          <Text style={styles.sectionTitle}>本月训练</Text>
-          <Pressable accessibilityRole="button" onPress={() => router.push('/calendar')}><Text style={styles.sectionLink}>完整日历</Text></Pressable>
-        </View>
-        <View style={styles.summaryRow}>
-          <SummaryStat label="本月打卡" value={String(monthLogs.length)} />
-          <SummaryStat label="训练记录" value={String(workoutLogs.length)} />
-        </View>
-        <MonthCalendar
-          logs={workoutLogs}
-          month={now.getMonth() + 1}
-          onSelectDate={(key) => router.push({ pathname: '/calendar', params: { date: key } })}
-          selected={null}
-          today={todayKey}
-          year={now.getFullYear()}
-        />
-      </View>
-
-      {recentLogs.length ? (
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>最近打卡</Text>
-          <View style={styles.links}>
-            {recentLogs.map((log) => (
-              <MenuRow
-                key={log.id}
-                icon={ClipboardCheck}
-                label={log.sessionNameSnapshot}
-                meta={`${log.localDate} · ${log.planNameSnapshot}${log.completedCycle ? ' · 完成整周期' : ''}`}
-                onPress={() => router.push(`/workout/log/${log.id}`)}
-              />
-            ))}
-          </View>
-        </View>
-      ) : null}
-
-      <View style={styles.section}>
-        <Text style={styles.sectionTitle}>AI 训练工具</Text>
-        <View style={styles.links}>
-          <MenuRow icon={Bot} label="AI 健身问答" meta="对话式训练指导 · 动作纠正" onPress={() => router.push('/ai/chat')} />
-          <MenuRow icon={BarChart3} label="AI 训练分析" meta="历史数据分析 · 周期建议" onPress={() => router.push('/ai/analysis')} />
-        </View>
+      <View style={[styles.menu, raised]}>
+        {showFreeEntry && <SimpleMenuRow icon={Play} label="自由训练" onPress={beginFreeWorkout} />}
+        {switchPlanId && <SimpleMenuRow icon={Play} label="开始计划训练" onPress={() => beginPlanWorkout(switchPlanId)} />}
+        <SimpleMenuRow icon={MessageCircle} label="AI 健身问答" onPress={() => router.push('/ai/chat')} />
+        <SimpleMenuRow icon={Wrench} label="训练工具" onPress={() => router.push('/training-tools')} last />
       </View>
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  content: { paddingHorizontal: spacing.lg, paddingTop: spacing.sm },
-  eyebrow: { ...typography.data, color: colors.signal, fontSize: 10 },
-  title: { ...typography.display, color: colors.text, fontSize: 31, marginTop: 4 },
-  emptyCard: { marginTop: spacing.lg, padding: spacing.xl, borderRadius: radii.lg, borderWidth: 1, borderStyle: 'dashed', borderColor: colors.border, backgroundColor: colors.surface, alignItems: 'center' },
-  emptyTitle: { ...typography.title, color: colors.text, fontSize: 18, textAlign: 'center' },
-  emptyBody: { ...typography.body, color: colors.textMuted, fontSize: 13, lineHeight: 20, textAlign: 'center', marginTop: spacing.sm, maxWidth: 360 },
-  primaryButton: { marginTop: spacing.lg, height: 42, paddingHorizontal: spacing.xl, borderRadius: radii.pill, backgroundColor: colors.signal, alignItems: 'center', justifyContent: 'center' },
-  primaryButtonText: { ...typography.label, color: colors.ink, fontSize: 13 },
-  planCard: { marginTop: spacing.lg, borderRadius: radii.lg, borderWidth: 1, borderColor: colors.signal, backgroundColor: colors.surface, padding: spacing.lg },
-  planCardTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.md },
-  planEyebrow: { ...typography.data, color: colors.signal, fontSize: 9 },
-  planName: { ...typography.title, color: colors.text, fontSize: 20, marginTop: 4 },
-  startButton: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, height: 40, paddingHorizontal: spacing.lg, borderRadius: radii.pill, backgroundColor: colors.signal },
-  startButtonText: { ...typography.label, color: colors.ink, fontSize: 12 },
-  planNext: { ...typography.body, color: colors.textMuted, fontSize: 12, marginTop: spacing.md },
-  cycleTrack: { flexDirection: 'row', gap: spacing.sm, marginTop: spacing.lg },
-  cycleNode: { flex: 1, height: 40, borderRadius: radii.md, backgroundColor: colors.surfaceMuted, alignItems: 'center', justifyContent: 'center' },
-  cycleNodeDone: { backgroundColor: colors.signalSoft },
-  cycleNodeCurrent: { borderWidth: 2, borderColor: colors.signal, backgroundColor: colors.signal },
-  cycleNodeText: { ...typography.data, color: colors.textDim, fontSize: 13 },
-  cycleNodeTextOn: { color: colors.ink },
-  cycleMeta: { ...typography.body, color: colors.textDim, fontSize: 11, marginTop: spacing.sm },
-  quickRow: { flexDirection: 'row', gap: spacing.md, marginTop: spacing.lg },
-  quickCard: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: spacing.md, height: 56, paddingHorizontal: spacing.lg, borderRadius: radii.md, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
-  quickLabel: { ...typography.label, color: colors.text, fontSize: 14 },
-  section: { marginTop: spacing.xxl },
-  sectionHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: spacing.md },
-  sectionTitle: { ...typography.title, color: colors.text, fontSize: 18 },
-  sectionLink: { ...typography.label, color: colors.signal, fontSize: 12 },
-  summaryRow: { flexDirection: 'row', gap: spacing.md, marginBottom: spacing.md },
-  statsHint: { ...typography.body, color: colors.textDim, fontSize: 10, marginTop: spacing.md, lineHeight: 15 },
-  streakBadge: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
-  streakText: { ...typography.label, color: colors.textDim, fontSize: 11 },
-  streakTextOn: { color: colors.signal },
-  links: { borderRadius: radii.lg, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, paddingHorizontal: spacing.md, overflow: 'hidden' },
-  menuRow: { minHeight: 64, flexDirection: 'row', alignItems: 'center', gap: spacing.md, borderBottomWidth: 1, borderBottomColor: colors.border },
-  menuIcon: { width: 36, height: 36, borderRadius: 12, backgroundColor: colors.signalSoft, alignItems: 'center', justifyContent: 'center' },
-  menuCopy: { flex: 1 },
-  menuLabel: { ...typography.label, color: colors.text, fontSize: 14 },
-  menuMeta: { ...typography.body, color: colors.textDim, fontSize: 10, marginTop: 3 },
+  content: { alignSelf: 'center', width: '100%', maxWidth: 640, paddingTop: spacing.lg, gap: spacing.lg },
+  title: { ...typography.title, fontWeight: '800' },
+  plan: { borderRadius: radii.panel, paddingHorizontal: spacing.lg, paddingTop: spacing.md, paddingBottom: spacing.lg, gap: spacing.sm },
+  planHeading: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  planTitle: { ...typography.section, fontSize: 22, lineHeight: 30, fontWeight: '700', flex: 1, minWidth: 0 },
+  manage: { minHeight: touchTargets.minimum, flexDirection: 'row', alignItems: 'center', gap: spacing.xs, maxWidth: '44%' },
+  linkLabel: { ...typography.supporting, fontWeight: '600', flexShrink: 1 },
+  entryRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: spacing.md },
+  entryCopy: { flexGrow: 1, flexShrink: 1, flexBasis: 104, gap: spacing.xs },
+  sessionName: { ...typography.body, fontWeight: '600' },
+  draft: { borderTopWidth: StyleSheet.hairlineWidth, paddingTop: spacing.md },
+  setup: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs },
+  setupAction: {
+    minHeight: touchTargets.minimum, maxWidth: '100%', justifyContent: 'center',
+    paddingHorizontal: spacing.md, paddingVertical: spacing.xs, borderRadius: radii.control,
+  },
+  menu: { borderRadius: radii.panel, overflow: 'hidden' },
+  pressed: { opacity: 0.72 },
 });

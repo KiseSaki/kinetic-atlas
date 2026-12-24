@@ -1,356 +1,214 @@
 import { useRouter } from 'expo-router';
-import { Sparkles } from 'lucide-react-native';
-import { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ArrowLeft, Check, LayoutTemplate, Play, Plus, Sparkles } from 'lucide-react-native';
+import { useEffect, useRef, useState } from 'react';
+import { BackHandler, Pressable, StyleSheet, Text, useWindowDimensions, View, type ScrollView } from 'react-native';
 import { Chip } from '@/components/Chip';
 import { NumericWheelPicker } from '@/components/NumericWheelPicker';
-import { Screen } from '@/components/Screen';
+import { OnboardingWelcome } from '@/components/onboarding/OnboardingWelcome';
 import { StepIndicator } from '@/components/onboarding/StepIndicator';
-import {
-  getOnboardingDefaults,
-  onboardingStateToProfilePatch,
-  ONBOARDING_STEPS,
-  type OnboardingState,
-} from '@/services/onboarding-service';
+import { PlanFeedback } from '@/components/plans/PlanPage';
+import { Screen } from '@/components/Screen';
+import { ActionButton } from '@/components/shared/ActionButton';
+import { SimpleMenuRow } from '@/components/shared/SimpleMenuRow';
+import { SurfaceGroup } from '@/components/shared/SurfaceGroup';
+import { getOnboardingDefaults, onboardingSubmission, ONBOARDING_STEPS, validateOnboardingStep, type OnboardingState, type OnboardingStepId } from '@/services/onboarding-service';
 import { useUserStore } from '@/stores/user-store';
-import { colors, radii, spacing, typography } from '@/theme/tokens';
+import { useAppearance } from '@/theme/appearance-context';
+import { appearanceTokens } from '@/theme/tokens';
 import type { TrainingGoal } from '@/types/exercise';
-import type { ExperienceLevel } from '@/types/profile';
+import type { SplitCount } from '@/types/training';
 import { equipmentLabel, goalLabels } from '@/utils/labels';
 
-const GOALS: TrainingGoal[] = [
-  'hypertrophy', 'strength', 'beginner', 'home', 'bodyweight',
-  'dumbbell', 'gym', 'isolation', 'low-stability', 'unilateral', 'progression',
+const { layout, typography, spacing, touchTargets } = appearanceTokens;
+const goals: readonly TrainingGoal[] = [
+  'hypertrophy', 'strength', 'beginner', 'home', 'bodyweight', 'dumbbell', 'gym', 'isolation', 'low-stability', 'unilateral', 'progression',
 ];
-const EQUIPMENT = ['body weight', 'dumbbell', 'barbell', 'cable', 'leverage machine', 'band', 'kettlebell'];
-const EXPERIENCES: { value: ExperienceLevel; label: string }[] = [
-  { value: 'beginner', label: '新手' },
-  { value: 'intermediate', label: '有经验' },
-  { value: 'advanced', label: '高阶' },
-];
-const LOCATIONS: { value: 'home' | 'gym' | 'outdoor'; label: string }[] = [
-  { value: 'home', label: '居家' },
-  { value: 'gym', label: '健身房' },
-  { value: 'outdoor', label: '户外' },
-];
+const equipment = ['body weight', 'dumbbell', 'barbell', 'cable', 'leverage machine', 'band', 'kettlebell'];
+const experience = [['beginner', '新手'], ['intermediate', '有经验'], ['advanced', '高阶']] as const;
+const locations = [['home', '居家'], ['gym', '健身房'], ['outdoor', '户外']] as const;
+const stepCopy = {
+  goal: { title: '训练目标' },
+  experience: { title: '训练经验' },
+  equipment: { title: '可用器械', description: '可多选。' },
+  location: { title: '训练地点' },
+  body: { title: '身体数据', description: '可选。身高和体重可用于查看 BMI。' },
+  frequency: { title: '训练节奏', description: '每轮最后一练打卡后，开始下一轮。' },
+  'create-plan': { title: '开始训练' },
+} satisfies Record<Exclude<OnboardingStepId, 'welcome'>, { title: string; description?: string }>;
+type Destination = 'home' | 'free' | 'templates' | 'manual' | 'ai';
 
 export default function OnboardingScreen() {
   const router = useRouter();
-  const updateProfile = useUserStore((state) => state.updateProfile);
-  const addBodyWeight = useUserStore((state) => state.addBodyWeight);
-  const completeOnboarding = useUserStore((state) => state.completeOnboarding);
-
+  const { theme: { colors } } = useAppearance();
+  const { width } = useWindowDimensions();
+  const gutter = width <= layout.compactWidth ? spacing.lg : spacing.page;
   const [step, setStep] = useState(0);
-  const [data, setData] = useState<OnboardingState>(() => getOnboardingDefaults());
+  const [data, setData] = useState<OnboardingState>(getOnboardingDefaults);
+  const [error, setError] = useState<string | null>(null);
+  const scroll = useRef<ScrollView>(null);
+  const stepId = ONBOARDING_STEPS[step]!;
 
-  const totalSteps = ONBOARDING_STEPS.length;
-  const currentStepId = ONBOARDING_STEPS[step]!;
+  const moveTo = (index: number) => {
+    setStep(index);
+    setError(null);
+    scroll.current?.scrollTo({ y: 0, animated: false });
+  };
 
-  /** 保存收集的数据并完成引导，可指定跳转目标 */
-  const finish = (redirect?: '/plans/create' | '/plans/ai-generate') => {
-    updateProfile(onboardingStateToProfilePatch(data));
-    if (data.weightKg !== undefined && data.weightKg > 0) {
-      addBodyWeight(data.weightKg, 'onboarding');
+  useEffect(() => {
+    if (!step) return;
+    const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
+      moveTo(step - 1);
+      return true;
+    });
+    return () => subscription.remove();
+  }, [step]);
+
+  const finish = (destination: Destination) => {
+    const store = useUserStore.getState();
+    if (store.onboardingCompleted || store.persistenceError || !useUserStore.persist.hasHydrated()) return;
+    if (destination === 'free' && !store.activeWorkout && !store.pendingWorkoutSave) {
+      const result = store.startFreeWorkout();
+      if (result.status === 'blocked') {
+        setError(result.message);
+        return;
+      }
     }
-    completeOnboarding();
-    router.replace(redirect ?? '/(tabs)');
+    const submitted = onboardingSubmission(stepId, data);
+    if (submitted) {
+      store.updateProfile(submitted.profile);
+      if (submitted.weightKg !== undefined) store.addBodyWeight(submitted.weightKg, 'onboarding');
+    }
+    store.completeOnboarding();
+    if (destination === 'free') router.replace('/workout/active');
+    else if (destination === 'manual') router.replace('/plans/create');
+    else if (destination === 'ai') router.replace('/plans/ai-generate');
+    else if (destination === 'templates') router.replace('/templates');
+    else router.replace('/(tabs)');
   };
 
-  /** 跳过全部，不写入任何数据 */
-  const skipAll = () => {
-    completeOnboarding();
-    router.replace('/(tabs)');
+  const next = () => {
+    if ((stepId === 'body' || stepId === 'frequency') && !validateOnboardingStep(stepId, data)) {
+      setError('请查看这一页的输入。');
+      return;
+    }
+    moveTo(step + 1);
   };
 
-  /** 进入下一步 */
-  const handleNext = () => {
-    if (step < totalSteps - 1) {
-      setStep(step + 1);
+  const skipOptional = () => {
+    const updated = { ...data };
+    if (stepId === 'body') {
+      delete updated.gender;
+      delete updated.age;
+      delete updated.heightCm;
+      delete updated.weightKg;
     } else {
-      finish();
+      delete updated.preferredSplitCount;
+      delete updated.preferredSessionDurationMin;
     }
+    setData(updated);
+    moveTo(step + 1);
   };
 
-  /** 跳过当前步骤（保持默认值），直接进入下一步 */
-  const handleSkip = () => {
-    if (step < totalSteps - 1) {
-      setStep(step + 1);
-    }
-  };
-
+  if (stepId === 'welcome') {
+    return <OnboardingWelcome onSetup={next} onTemplates={() => finish('templates')} onSkip={() => finish('home')} />;
+  }
+  const copy = stepCopy[stepId];
+  const setupSteps = ONBOARDING_STEPS.length - 1;
   return (
-    <Screen>
-      <View style={styles.header}>
-        <StepIndicator current={step} total={totalSteps} />
-        <Text style={styles.stepCount}>{step + 1} / {totalSteps}</Text>
-      </View>
-
-      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
-        {currentStepId === 'welcome' && <WelcomeStep />}
-        {currentStepId === 'goal' && (
-          <GoalStep selected={data.goal} onSelect={(goal) => setData({ ...data, goal })} />
-        )}
-        {currentStepId === 'experience' && (
-          <ExperienceStep selected={data.experience} onSelect={(experience) => setData({ ...data, experience })} />
-        )}
-        {currentStepId === 'equipment' && (
-          <EquipmentStep selected={data.availableEquipment} onToggle={toggleEquipment(data, setData)} />
-        )}
-        {currentStepId === 'location' && (
-          <LocationStep selected={data.location} onSelect={(location) => setData({ ...data, location })} />
-        )}
-        {currentStepId === 'body' && (
-          <BodyStep
-            gender={data.gender}
-            onGenderSelect={(gender) => setData({ ...data, gender })}
-            age={data.age}
-            heightCm={data.heightCm}
-            weightKg={data.weightKg}
-            onAgeChange={(v) => setData({ ...data, age: v })}
-            onHeightChange={(v) => setData({ ...data, heightCm: v })}
-            onWeightChange={(v) => setData({ ...data, weightKg: v })}
-          />
-        )}
-        {currentStepId === 'frequency' && (
-          <FrequencyStep
-            splitCount={data.preferredSplitCount}
-            duration={data.preferredSessionDurationMin}
-            onSplitCountChange={(v) => setData({ ...data, preferredSplitCount: v as 3 | 4 | 5 | 6 | 7 })}
-            onDurationChange={(v) => setData({ ...data, preferredSessionDurationMin: v })}
-          />
-        )}
-        {currentStepId === 'create-plan' && (
-          <CreatePlanStep
-            onManualCreate={() => finish('/plans/create')}
-            onAIGenerate={() => finish('/plans/ai-generate')}
-            onSkip={() => finish()}
-          />
-        )}
-      </ScrollView>
-
-      {currentStepId !== 'create-plan' && (
-        <View style={styles.nav}>
-          {currentStepId === 'welcome' ? (
-            <Pressable accessibilityRole="button" onPress={skipAll} style={styles.skipButton}>
-              <Text style={styles.skipText}>跳过全部</Text>
-            </Pressable>
-          ) : (
-            <Pressable accessibilityRole="button" onPress={handleSkip} style={styles.skipButton}>
-              <Text style={styles.skipText}>跳过</Text>
-            </Pressable>
-          )}
-          <Pressable accessibilityRole="button" onPress={handleNext} style={styles.nextButton}>
-            <Text style={styles.nextText}>{currentStepId === 'welcome' ? '开始设置' : '下一步'}</Text>
+    <Screen scroll layout="standard" scrollRef={scroll} contentStyle={styles.content}
+      header={(
+        <View style={[styles.top, { paddingHorizontal: gutter }]}>
+          <Pressable accessibilityRole="button" accessibilityLabel="上一步" onPress={() => moveTo(step - 1)}
+            style={styles.back}>
+            <ArrowLeft color={colors.textPrimary} size={20} />
           </Pressable>
+          <StepIndicator current={step - 1} total={setupSteps} />
         </View>
       )}
+      footer={stepId === 'create-plan' ? undefined : (
+        <View style={[styles.footer, { paddingHorizontal: gutter, borderTopColor: colors.divider }]}>
+          {stepId === 'body' || stepId === 'frequency' ? (
+            <ActionButton onPress={skipOptional}>跳过此步</ActionButton>
+          ) : null}
+          <ActionButton style={styles.next} tone="primary" onPress={next}>下一步</ActionButton>
+        </View>
+      )}
+    >
+      <View style={styles.heading}>
+        <Text accessibilityRole="header" style={[styles.title, { color: colors.textPrimary }]}>{copy.title}</Text>
+        {'description' in copy && <Text style={[typography.supporting, { color: colors.textSecondary }]}>{copy.description}</Text>}
+      </View>
+      {stepId === 'goal' ? <View style={styles.choices}>
+        {goals.map((value) => <Chip key={value} label={goalLabels[value]} selected={data.goal === value}
+          onPress={() => setData((current) => ({ ...current, goal: value }))} />)}
+      </View> : null}
+      {stepId === 'experience' ? <View style={styles.choices}>
+        {experience.map(([value, label]) => <Chip key={value} label={label} selected={data.experience === value}
+          onPress={() => setData((current) => ({ ...current, experience: value }))} />)}
+      </View> : null}
+      {stepId === 'equipment' ? <View style={styles.choices}>
+        {equipment.map((value) => <Chip key={value} label={equipmentLabel(value)} selected={data.availableEquipment.includes(value)}
+          onPress={() => setData((current) => ({ ...current, availableEquipment: current.availableEquipment.includes(value)
+            ? current.availableEquipment.filter((item) => item !== value) : [...current.availableEquipment, value] }))} />)}
+      </View> : null}
+      {stepId === 'location' ? <View style={styles.choices}>
+        {locations.map(([value, label]) => <Chip key={value} label={label} selected={data.location === value}
+          onPress={() => setData((current) => ({ ...current, location: value }))} />)}
+      </View> : null}
+      {stepId === 'body' ? (
+        <>
+          <View style={styles.heading}>
+            <Text style={[typography.body, { color: colors.textPrimary }]}>性别</Text>
+            <View style={styles.choices}>
+              <Chip label="未设置" selected={!data.gender} onPress={() => setData((current) => {
+                const updated = { ...current };
+                delete updated.gender;
+                return updated;
+              })} />
+              <Chip label="男" selected={data.gender === 'male'} onPress={() => setData((current) => ({ ...current, gender: 'male' }))} />
+              <Chip label="女" selected={data.gender === 'female'} onPress={() => setData((current) => ({ ...current, gender: 'female' }))} />
+            </View>
+          </View>
+          <View style={styles.wheels}>
+            <NumericWheelPicker label="年龄" unit="岁" value={data.age} min={10} max={100} initialValue={25}
+              onChange={(age) => setData((current) => ({ ...current, age }))} />
+            <NumericWheelPicker label="身高" unit="cm" value={data.heightCm} min={100} max={250} initialValue={170}
+              onChange={(heightCm) => setData((current) => ({ ...current, heightCm }))} />
+            <NumericWheelPicker label="体重" unit="kg" value={data.weightKg} min={20} max={300} step={0.1} initialValue={70}
+              onChange={(weightKg) => setData((current) => ({ ...current, weightKg }))} />
+          </View>
+        </>
+      ) : null}
+      {stepId === 'frequency' ? <View style={styles.wheels}>
+        <NumericWheelPicker label="每轮训练次数" unit="练" value={data.preferredSplitCount} min={3} max={7}
+          onChange={(value) => setData((current) => ({ ...current, preferredSplitCount: value as SplitCount }))} />
+        <NumericWheelPicker label="每次训练时长" unit="分钟" value={data.preferredSessionDurationMin} min={15} max={120} step={5} initialValue={60}
+          onChange={(preferredSessionDurationMin) => setData((current) => ({ ...current, preferredSessionDurationMin }))} />
+      </View> : null}
+      {stepId === 'create-plan' ? <View style={styles.heading}>
+        <ActionButton icon={Play} tone="primary" onPress={() => finish('free')}>开始自由训练</ActionButton>
+        <SurfaceGroup>
+          <SimpleMenuRow icon={LayoutTemplate} label="挑选模板" onPress={() => finish('templates')} />
+          <SimpleMenuRow icon={Plus} label="手动建计划" onPress={() => finish('manual')} />
+          <SimpleMenuRow icon={Sparkles} label="AI 辅助方案" onPress={() => finish('ai')} />
+          <SimpleMenuRow icon={Check} label="完成设置" onPress={() => finish('home')} last />
+        </SurfaceGroup>
+      </View> : null}
+      {error ? <PlanFeedback error message={error} /> : null}
     </Screen>
   );
 }
 
-/** 切换器械多选 */
-function toggleEquipment(
-  data: OnboardingState,
-  setData: (state: OnboardingState) => void,
-): (value: string) => void {
-  return (value: string) => {
-    const current = data.availableEquipment;
-    const next = current.includes(value)
-      ? current.filter((item) => item !== value)
-      : [...current, value];
-    setData({ ...data, availableEquipment: next });
-  };
-}
-
-function StepHeader({ eyebrow, title, description }: { eyebrow: string; title: string; description: string }) {
-  return (
-    <View style={styles.stepHeader}>
-      <Text style={styles.eyebrow}>{eyebrow}</Text>
-      <Text style={styles.title}>{title}</Text>
-      <Text style={styles.description}>{description}</Text>
-    </View>
-  );
-}
-
-function WelcomeStep() {
-  return (
-    <View style={styles.welcome}>
-      <Text style={styles.welcomeEyebrow}>KINETIC ATLAS</Text>
-      <Text style={styles.welcomeTitle}>欢迎使用</Text>
-      <Text style={styles.welcomeBody}>
-        这是一款循环训练计划管理工具，帮助你科学安排训练单元、记录打卡进度并追踪体重变化。{'\n\n'}
-        接下来花 1 分钟设置你的训练偏好和身体数据，也可以随时跳过。
-      </Text>
-    </View>
-  );
-}
-
-function GoalStep({ selected, onSelect }: { selected: TrainingGoal; onSelect: (goal: TrainingGoal) => void }) {
-  return (
-    <View>
-      <StepHeader eyebrow="STEP 02" title="训练目标" description="选择你的主要训练目标，影响推荐权重" />
-      <View style={styles.chips}>
-        {GOALS.map((goal) => (
-          <Chip key={goal} label={goalLabels[goal]} selected={selected === goal} onPress={() => onSelect(goal)} />
-        ))}
-      </View>
-    </View>
-  );
-}
-
-function ExperienceStep({ selected, onSelect }: { selected: ExperienceLevel; onSelect: (v: ExperienceLevel) => void }) {
-  return (
-    <View>
-      <StepHeader eyebrow="STEP 03" title="训练经验" description="你的训练经验水平" />
-      <View style={styles.chips}>
-        {EXPERIENCES.map((item) => (
-          <Chip key={item.value} label={item.label} selected={selected === item.value} onPress={() => onSelect(item.value)} tone="cyan" />
-        ))}
-      </View>
-    </View>
-  );
-}
-
-function EquipmentStep({ selected, onToggle }: { selected: string[]; onToggle: (value: string) => void }) {
-  return (
-    <View>
-      <StepHeader eyebrow="STEP 04" title="可用器械" description="选择你目前可以使用的器械，可多选" />
-      <View style={styles.chips}>
-        {EQUIPMENT.map((item) => (
-          <Chip key={item} label={equipmentLabel(item)} selected={selected.includes(item)} onPress={() => onToggle(item)} />
-        ))}
-      </View>
-    </View>
-  );
-}
-
-function LocationStep({ selected, onSelect }: { selected: 'home' | 'gym' | 'outdoor'; onSelect: (v: 'home' | 'gym' | 'outdoor') => void }) {
-  return (
-    <View>
-      <StepHeader eyebrow="STEP 05" title="训练地点" description="你通常在哪里训练" />
-      <View style={styles.chips}>
-        {LOCATIONS.map((item) => (
-          <Chip key={item.value} label={item.label} selected={selected === item.value} onPress={() => onSelect(item.value)} />
-        ))}
-      </View>
-    </View>
-  );
-}
-
-function BodyStep({
-  gender,
-  onGenderSelect,
-  age,
-  heightCm,
-  weightKg,
-  onAgeChange,
-  onHeightChange,
-  onWeightChange,
-}: {
-  gender: 'male' | 'female' | undefined;
-  onGenderSelect: (v: 'male' | 'female') => void;
-  age: number | undefined;
-  heightCm: number | undefined;
-  weightKg: number | undefined;
-  onAgeChange: (v: number) => void;
-  onHeightChange: (v: number) => void;
-  onWeightChange: (v: number) => void;
-}) {
-  return (
-    <View>
-      <StepHeader eyebrow="STEP 06" title="身体数据" description="性别和年龄供 AI 计划生成参考，身高用于计算 BMI，体重可记录趋势" />
-      <Text style={styles.fieldLabel}>性别</Text>
-      <View style={styles.chips}>
-        <Chip label="男" selected={gender === 'male'} onPress={() => onGenderSelect('male')} />
-        <Chip label="女" selected={gender === 'female'} onPress={() => onGenderSelect('female')} tone="cyan" />
-      </View>
-      <View style={styles.bodyDataRow}>
-        <NumericWheelPicker label="年龄" unit="岁" value={age} min={10} max={100} initialValue={25} onChange={onAgeChange} />
-        <NumericWheelPicker label="身高" unit="cm" value={heightCm} min={100} max={250} initialValue={170} onChange={onHeightChange} />
-      </View>
-      <View style={styles.bodyDataRow}>
-        <NumericWheelPicker label="体重" unit="kg" value={weightKg} min={20} max={300} step={0.1} initialValue={70} onChange={onWeightChange} />
-      </View>
-    </View>
-  );
-}
-
-function FrequencyStep({
-  splitCount,
-  duration,
-  onSplitCountChange,
-  onDurationChange,
-}: {
-  splitCount: number | undefined;
-  duration: number | undefined;
-  onSplitCountChange: (v: number) => void;
-  onDurationChange: (v: number) => void;
-}) {
-  return (
-    <View>
-      <StepHeader eyebrow="STEP 07" title="训练轮次偏好" description="一轮包含多少练，以及每次大约训练多久" />
-      <View style={styles.bodyDataRow}>
-        <NumericWheelPicker label="每轮训练次数" unit="练" value={splitCount} min={3} max={7} initialValue={3} onChange={onSplitCountChange} />
-        <NumericWheelPicker label="每次训练时长" unit="分钟" value={duration} min={15} max={120} step={5} initialValue={60} onChange={onDurationChange} />
-      </View>
-    </View>
-  );
-}
-
-function CreatePlanStep({
-  onManualCreate,
-  onAIGenerate,
-  onSkip,
-}: {
-  onManualCreate: () => void;
-  onAIGenerate: () => void;
-  onSkip: () => void;
-}) {
-  return (
-    <View>
-      <StepHeader eyebrow="STEP 08" title="创建计划" description="现在创建你的第一个训练计划，或稍后再创建" />
-      <Pressable accessibilityRole="button" onPress={onManualCreate} style={styles.planButton}>
-        <Text style={styles.planButtonTitle}>手动创建</Text>
-        <Text style={styles.planButtonDesc}>自行选择分化数、训练单元和动作</Text>
-      </Pressable>
-      <Pressable accessibilityRole="button" onPress={onAIGenerate} style={styles.planButton}>
-        <View style={styles.planButtonHeader}>
-          <Sparkles color={colors.signal} size={16} />
-          <Text style={styles.planButtonTitle}>AI 智能生成</Text>
-        </View>
-        <Text style={styles.planButtonDesc}>根据偏好和动作库自动生成计划</Text>
-      </Pressable>
-      <Pressable accessibilityRole="button" onPress={onSkip} style={styles.planButtonSecondary}>
-        <Text style={styles.planButtonSecondaryText}>稍后再说</Text>
-      </Pressable>
-    </View>
-  );
-}
-
 const styles = StyleSheet.create({
-  header: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingHorizontal: spacing.lg, paddingTop: spacing.sm, paddingBottom: spacing.md },
-  stepCount: { ...typography.label, color: colors.textMuted, fontSize: 11 },
-  content: { paddingHorizontal: spacing.lg, paddingBottom: spacing.xxl, flexGrow: 1 },
-  nav: { flexDirection: 'row', gap: spacing.md, paddingHorizontal: spacing.lg, paddingBottom: spacing.lg, paddingTop: spacing.sm },
-  skipButton: { flex: 1, height: 50, borderRadius: radii.pill, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
-  skipText: { ...typography.label, color: colors.textMuted, fontSize: 14 },
-  nextButton: { flex: 2, height: 50, borderRadius: radii.pill, backgroundColor: colors.signal, alignItems: 'center', justifyContent: 'center' },
-  nextText: { ...typography.label, color: colors.ink, fontSize: 14 },
-  stepHeader: { marginBottom: spacing.xl },
-  eyebrow: { ...typography.data, color: colors.signal, fontSize: 10 },
-  title: { ...typography.display, color: colors.text, fontSize: 28, marginTop: 4 },
-  description: { ...typography.body, color: colors.textMuted, fontSize: 13, lineHeight: 20, marginTop: spacing.sm },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
-  fieldLabel: { ...typography.label, color: colors.textMuted, fontSize: 12, marginTop: spacing.lg, marginBottom: spacing.xs },
-  bodyDataRow: { flexDirection: 'row', gap: spacing.lg, marginTop: spacing.lg },
-  welcome: { flex: 1, justifyContent: 'center', paddingVertical: spacing.huge },
-  welcomeEyebrow: { ...typography.data, color: colors.signal, fontSize: 11, letterSpacing: 2 },
-  welcomeTitle: { ...typography.display, color: colors.text, fontSize: 34, marginTop: spacing.sm },
-  welcomeBody: { ...typography.body, color: colors.textMuted, fontSize: 14, lineHeight: 24, marginTop: spacing.lg },
-  planButton: { borderRadius: radii.lg, borderWidth: 1, borderColor: colors.signal, backgroundColor: colors.signalSoft, padding: spacing.lg, marginTop: spacing.md },
-  planButtonTitle: { ...typography.label, color: colors.signal, fontSize: 15 },
-  planButtonDesc: { ...typography.body, color: colors.textMuted, fontSize: 12, marginTop: spacing.xs },
-  planButtonHeader: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
-  planButtonSecondary: { borderRadius: radii.lg, borderWidth: 1, borderColor: colors.border, backgroundColor: 'transparent', padding: spacing.lg, marginTop: spacing.md, alignItems: 'center' },
-  planButtonSecondaryText: { ...typography.label, color: colors.textMuted, fontSize: 14 },
+  top: { width: '100%', maxWidth: layout.contentWidth, alignSelf: 'center', minHeight: touchTargets.android, flexDirection: 'row',
+    alignItems: 'center', gap: spacing.md, paddingTop: spacing.lg },
+  back: { width: touchTargets.android, height: touchTargets.android, alignItems: 'flex-start', justifyContent: 'center' },
+  content: { gap: spacing.lg },
+  title: { ...typography.title, fontWeight: '800' },
+  heading: { gap: spacing.sm },
+  choices: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
+  wheels: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.lg },
+  footer: { width: '100%', maxWidth: layout.contentWidth, alignSelf: 'center', borderTopWidth: StyleSheet.hairlineWidth,
+    flexDirection: 'row', paddingVertical: spacing.sm, gap: spacing.sm },
+  next: { flex: 1, minWidth: 0 },
 });

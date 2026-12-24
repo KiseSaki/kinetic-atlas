@@ -1,10 +1,22 @@
-import type { ExerciseFilters, ExerciseType, NormalizedExercise } from '@/types/exercise';
+import type { CatalogExercise, ExerciseFilters, ExerciseType } from '@/types/exercise';
 
 export interface ExerciseFilterRouteParams {
   equipment?: string | string[];
   beginner?: string | string[];
   type?: string | string[];
 }
+
+export const libraryQuickFilters = [
+  { label: '徒手训练', params: { equipment: 'body weight' } },
+  { label: '哑铃训练', params: { equipment: 'dumbbell' } },
+  { label: '杠铃训练', params: { equipment: 'barbell' } },
+  { label: '固定器械', params: { equipment: 'leverage machine' } },
+  { label: '绳索训练', params: { equipment: 'cable' } },
+  { label: '弹力带', params: { equipment: 'band' } },
+  { label: '新手动作', params: { beginner: '1' } },
+  { label: '复合动作', params: { type: 'compound' } },
+  { label: '孤立动作', params: { type: 'isolation' } },
+] as const;
 
 export const emptyFilters: ExerciseFilters = {
   bodyParts: [],
@@ -24,7 +36,7 @@ function firstRouteParam(value: string | string[] | undefined): string {
   return Array.isArray(value) ? (value[0] ?? '') : (value ?? '');
 }
 
-/** 将首页快捷入口参数转换为动作库筛选，供页面重复进入时重新应用。 */
+/** 动作库地址与快捷入口共用同一组筛选参数。 */
 export function filtersFromRouteParams(params: ExerciseFilterRouteParams): ExerciseFilters {
   const equipment = firstRouteParam(params.equipment);
   const exerciseType = firstRouteParam(params.type);
@@ -36,7 +48,7 @@ export function filtersFromRouteParams(params: ExerciseFilterRouteParams): Exerc
   };
 }
 
-function includesEverySelected(value: string | string[], selected: string[]): boolean {
+function includesEverySelected(value: string | string[] | undefined, selected: string[]): boolean {
   if (!selected.length) return true;
   const values = Array.isArray(value) ? value : [value];
   return selected.some((item) => values.includes(item));
@@ -50,27 +62,28 @@ function normalizeQuery(query: string): string[] {
     .filter(Boolean);
 }
 
-export function matchesSearch(exercise: NormalizedExercise, query: string): boolean {
-  const tokens = normalizeQuery(query);
+export function matchesSearch(exercise: CatalogExercise, query: string): boolean {
+  const tokens = normalizeQuery('source' in exercise ? query.normalize('NFKC') : query);
   return !tokens.length || tokens.every((token) => exercise.searchText.includes(token));
 }
 
-export function searchScore(exercise: NormalizedExercise, query: string): number {
-  const normalized = query.trim().toLowerCase();
+export function searchScore(exercise: CatalogExercise, query: string): number {
+  const custom = 'source' in exercise;
+  const normalized = (custom ? query.normalize('NFKC') : query).trim().toLowerCase();
   if (!normalized) return 0;
-  const english = exercise.name.toLowerCase();
-  const chinese = exercise.chineseName.toLowerCase();
+  const english = (custom ? exercise.name.normalize('NFKC') : exercise.name).toLowerCase();
+  const chinese = (custom ? exercise.chineseName.normalize('NFKC') : exercise.chineseName).toLowerCase();
   if (chinese === normalized || english === normalized) return 100;
   if (chinese.startsWith(normalized) || english.startsWith(normalized)) return 70;
   if (chinese.includes(normalized) || english.includes(normalized)) return 50;
   return matchesSearch(exercise, query) ? 20 : -1;
 }
 
-export function filterExercises(
-  items: NormalizedExercise[],
+export function filterExercises<T extends CatalogExercise>(
+  items: readonly T[],
   query: string,
   filters: ExerciseFilters,
-): NormalizedExercise[] {
+): T[] {
   const result = items.filter((exercise) => {
     if (!matchesSearch(exercise, query)) return false;
     if (!includesEverySelected(exercise.bodyPart, filters.bodyParts)) return false;

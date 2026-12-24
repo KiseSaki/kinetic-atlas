@@ -1,35 +1,22 @@
-import type { TrainingPlan } from '@/types/training';
+import { initialPlanReminderSnapshot, type PlanReminderSettings } from './plan-reminder-state';
+import type { WorkoutRestNotification } from './workout-rest-reminders';
 
-/**
- * Web 端空实现。训练提醒仅 Android 平台可用。
- */
+/** 系统本地提醒当前只在 Android 提供。 */
+export function supportsPlanReminders(): boolean { return false; }
 
-export const REMINDER_NOTIFICATION_ID = 'kinetic-atlas-reminder';
-export const REMINDER_CHANNEL_ID = 'training-reminders';
+export const planReminderSettings: PlanReminderSettings = {
+  getSnapshot: () => initialPlanReminderSnapshot,
+  getServerSnapshot: () => initialPlanReminderSnapshot,
+  subscribe: () => () => undefined,
+  async run() { return { ok: false, message: '当前平台不支持计划提醒。' }; },
+};
 
-export async function getReminderPermissions(): Promise<{ granted: boolean; canAskAgain: boolean }> {
-  return { granted: false, canAskAgain: false };
-}
+export function supportsWorkoutRestNotifications(): boolean { return false; }
 
-export async function requestReminderPermissions(): Promise<boolean> {
-  return false;
-}
+export function supportsWorkoutRestFeedback(): boolean { return false; }
 
-export async function ensureReminderChannel(): Promise<void> {}
+export async function enableWorkoutRestNotifications(): Promise<boolean> { return false; }
 
-export function isValidReminderTime(hour: number, minute: number): boolean {
-  return Number.isInteger(hour) && hour >= 0 && hour <= 23
-    && Number.isInteger(minute) && minute >= 0 && minute <= 59;
-}
+export async function reconcileWorkoutRestNotification(_rest: WorkoutRestNotification | null): Promise<void> {}
 
-export interface ReminderConfig {
-  hour: number;
-  minute: number;
-  enabled: boolean;
-}
-
-export async function scheduleReminders(_plans: TrainingPlan[], _config: Omit<ReminderConfig, 'enabled'>): Promise<void> {}
-
-export async function cancelAllReminders(): Promise<void> {}
-
-export async function sendTestNotification(): Promise<void> {}
+export function playWorkoutRestFeedback(): void {}

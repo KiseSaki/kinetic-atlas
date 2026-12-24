@@ -2,15 +2,23 @@
   "expo": {
     "name": "力迹",
     "slug": "kinetic-atlas",
-    "version": "0.1.0",
+    "version": "2.2.10",
     "icon": "./assets/icon.png",
     "orientation": "portrait",
-    "userInterfaceStyle": "dark",
+    "userInterfaceStyle": "automatic",
+    "backgroundColor": "#E3EFF6",
     "scheme": "kineticatlas",
     "plugins": [
       "expo-router",
+      ["expo-splash-screen", {
+        "backgroundColor": "#E3EFF6",
+        "image": "./assets/splash-icon.png",
+        "imageWidth": 156,
+        "dark": { "backgroundColor": "#1B1528", "image": "./assets/splash-icon.png" }
+      }],
       "expo-image",
       "expo-notifications",
+      ["expo-secure-store", { "configureAndroidBackup": true, "faceIDPermission": false }],
       "expo-sharing"
     ],
     "experiments": {
@@ -26,11 +34,18 @@
       "bundleIdentifier": "com.local.kineticatlas"
     },
     "android": {
-      "package": "com.local.kineticatlas",
+      "package": "io.github.kisesaki.kineticatlas",
+      "versionCode": 20292,
+      "blockedPermissions": [
+        "android.permission.SYSTEM_ALERT_WINDOW",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE"
+      ],
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
-        "monochromeImage": "./assets/adaptive-icon.png",
-        "backgroundColor": "#0A0C0E"
+        "backgroundImage": "./assets/adaptive-icon-background.png",
+        "monochromeImage": "./assets/adaptive-icon-monochrome.png",
+        "backgroundColor": "#2F335E"
       }
     },
     "extra": {

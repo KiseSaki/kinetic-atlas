@@ -18,9 +18,10 @@ vi.mock('@react-native-async-storage/async-storage', () => ({
 }));
 
 describe('体重记录 store 闭环', () => {
-  beforeEach(() => {
+  beforeEach(async () => {
     storage.clear();
-    useUserStore.setState({
+    await useUserStore.persist.rehydrate();
+    await useUserStore.setState({
       favorites: [],
       recentViewed: [],
       recentSearches: [],
@@ -30,10 +31,10 @@ describe('体重记录 store 闭环', () => {
       activeWorkout: null,
       workoutLogs: [],
       workoutSkips: [],
-      workoutRestStartedAt: null,
       lastSyncedAt: null,
       lastRemoteModified: null,
       bodyWeightRecords: [],
+      bodyWeightDeletions: [],
       onboardingCompleted: false,
     });
   });
@@ -51,10 +52,10 @@ describe('体重记录 store 闭环', () => {
     expect(useUserStore.getState().bodyWeightRecords[0]!.source).toBe('manual');
   });
 
-  it('deleteBodyWeight 按 ID 删除记录', () => {
+  it('deleteBodyWeight 按 ID 删除记录', async () => {
     useUserStore.getState().addBodyWeight(70);
     const id = useUserStore.getState().bodyWeightRecords[0]!.id;
-    useUserStore.getState().deleteBodyWeight(id);
+    await expect(useUserStore.getState().deleteBodyWeight(id)).resolves.toBe(true);
     expect(useUserStore.getState().bodyWeightRecords).toHaveLength(0);
   });
 
@@ -65,8 +66,9 @@ describe('体重记录 store 闭环', () => {
 });
 
 describe('打卡完成时记录体重', () => {
-  beforeEach(() => {
+  beforeEach(async () => {
     storage.clear();
+    await useUserStore.persist.rehydrate();
     useUserStore.setState({
       favorites: [],
       recentViewed: [],
@@ -75,9 +77,9 @@ describe('打卡完成时记录体重', () => {
       plans: [],
       activePlanId: null,
       activeWorkout: null,
+      pendingWorkoutSave: null,
       workoutLogs: [],
       workoutSkips: [],
-      workoutRestStartedAt: null,
       lastSyncedAt: null,
       lastRemoteModified: null,
       bodyWeightRecords: [],
@@ -126,9 +128,9 @@ function makePlan() {
           { id: 'pe1', exerciseId: '0025', order: 0, prescription: { sets: 3, repMin: 8, repMax: 12 } },
         ],
       },
-      { name: '第 2 练', exercises: [{ id: 'pe2', exerciseId: '0025', order: 0, prescription: { sets: 3 } }] },
-      { name: '第 3 练', exercises: [{ id: 'pe3', exerciseId: '0025', order: 0, prescription: { sets: 3 } }] },
-      { name: '第 4 练', exercises: [{ id: 'pe4', exerciseId: '0025', order: 0, prescription: { sets: 3 } }] },
+      { name: '第 2 练', exercises: [{ id: 'pe2', exerciseId: '0025', order: 0, prescription: { sets: 3, repMin: 8, repMax: 12 } }] },
+      { name: '第 3 练', exercises: [{ id: 'pe3', exerciseId: '0025', order: 0, prescription: { sets: 3, repMin: 8, repMax: 12 } }] },
+      { name: '第 4 练', exercises: [{ id: 'pe4', exerciseId: '0025', order: 0, prescription: { sets: 3, repMin: 8, repMax: 12 } }] },
     ],
   });
   return { plan };

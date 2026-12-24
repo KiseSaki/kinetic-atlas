@@ -1,17 +1,20 @@
 import { useRouter } from 'expo-router';
-import { ArrowLeft } from 'lucide-react-native';
+import { ChevronDown, ChevronUp } from 'lucide-react-native';
+import { useState, type ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import type { ReactNode } from 'react';
 import { Chip } from '@/components/Chip';
 import { NumericWheelPicker } from '@/components/NumericWheelPicker';
+import { PageHeader } from '@/components/PageHeader';
 import { Screen } from '@/components/Screen';
-import { calculateBMI, formatBMI, latestWeight } from '@/services/body-weight-service';
+import { SurfaceGroup } from '@/components/shared/SurfaceGroup';
 import { useUserStore } from '@/stores/user-store';
-import { colors, spacing, typography } from '@/theme/tokens';
+import { useAppearance } from '@/theme/appearance-context';
+import { appearanceTokens } from '@/theme/tokens';
 import type { TrainingGoal } from '@/types/exercise';
 import type { ExperienceLevel } from '@/types/profile';
 import { equipmentLabel, goalLabels } from '@/utils/labels';
 
+const { iconSizes, spacing, touchTargets, typography } = appearanceTokens;
 const goals: TrainingGoal[] = ['hypertrophy', 'strength', 'beginner', 'home', 'bodyweight', 'dumbbell', 'gym', 'isolation', 'low-stability', 'unilateral', 'progression'];
 const equipment = ['body weight', 'dumbbell', 'barbell', 'cable', 'leverage machine', 'band', 'kettlebell'];
 const bodyParts = [
@@ -26,13 +29,10 @@ const experiences: { value: ExperienceLevel; label: string }[] = [
 
 export default function PersonalizationScreen() {
   const router = useRouter();
+  const { theme: { colors } } = useAppearance();
+  const [advanced, setAdvanced] = useState(false);
   const profile = useUserStore((state) => state.profile);
   const updateProfile = useUserStore((state) => state.updateProfile);
-  const bodyWeightRecords = useUserStore((state) => state.bodyWeightRecords);
-
-  const latest = latestWeight(bodyWeightRecords);
-  const bmi = calculateBMI(latest?.weightKg ?? 0, profile.heightCm);
-
   const toggleEquipment = (value: string) => {
     updateProfile({
       availableEquipment: profile.availableEquipment.includes(value)
@@ -54,28 +54,24 @@ export default function PersonalizationScreen() {
   };
 
   return (
-    <Screen scroll contentStyle={styles.content}>
-      <View style={styles.nav}>
-        <Pressable accessibilityLabel="返回" onPress={() => router.back()} style={styles.back}><ArrowLeft color={colors.text} size={21} /></Pressable>
-        <Text style={styles.navTitle}>个性化</Text>
-        <View style={styles.navSpace} />
-      </View>
-
-      <Text style={styles.eyebrow}>YOUR TRAINING LENS</Text>
-      <Text style={styles.title}>我的训练偏好</Text>
-      <Text style={styles.intro}>这些设置只影响本地推荐与排序，不会进行医学诊断。</Text>
-
-      <SettingSection title="训练目标" description="推荐权重会随目标变化">
-        <View style={styles.chips}>{goals.map((goal) => <Chip key={goal} label={goalLabels[goal]} onPress={() => updateProfile({ goal })} selected={profile.goal === goal} />)}</View>
+    <Screen scroll layout="standard" contentStyle={styles.content}>
+      <PageHeader title="训练偏好" description="偏好会影响动作推荐和训练方案。" style={styles.heading}
+        onBack={() => router.canGoBack() ? router.back() : router.replace('/profile')} />
+      <SettingSection title="训练目标">
+        <View accessibilityRole="radiogroup" accessibilityLabel="训练目标" style={styles.chips}>
+          {goals.map((goal) => <Chip key={goal} selectionRole="radio" label={goalLabels[goal]} onPress={() => updateProfile({ goal })} selected={profile.goal === goal} />)}
+        </View>
       </SettingSection>
 
-      <SettingSection title="训练经验" description="影响学习成本和动作稳定性的权重">
-        <View style={styles.chips}>{experiences.map((item) => <Chip key={item.value} label={item.label} onPress={() => updateProfile({ experience: item.value })} selected={profile.experience === item.value} tone="cyan" />)}</View>
+      <SettingSection title="训练经验">
+        <View accessibilityRole="radiogroup" accessibilityLabel="训练经验" style={styles.chips}>
+          {experiences.map((item) => <Chip key={item.value} selectionRole="radio" label={item.label} onPress={() => updateProfile({ experience: item.value })} selected={profile.experience === item.value} />)}
+        </View>
       </SettingSection>
 
-      <SettingSection title="训练地点" description="用于调整器械可获得性">
-        <View style={styles.chips}>
-          {(['home', 'gym', 'outdoor'] as const).map((location) => <Chip key={location} label={location === 'home' ? '居家' : location === 'gym' ? '健身房' : '户外'} onPress={() => updateProfile({ location })} selected={profile.location === location} />)}
+      <SettingSection title="训练地点">
+        <View accessibilityRole="radiogroup" accessibilityLabel="训练地点" style={styles.chips}>
+          {(['home', 'gym', 'outdoor'] as const).map((location) => <Chip key={location} selectionRole="radio" label={location === 'home' ? '居家' : location === 'gym' ? '健身房' : '户外'} onPress={() => updateProfile({ location })} selected={profile.location === location} />)}
         </View>
       </SettingSection>
 
@@ -83,67 +79,58 @@ export default function PersonalizationScreen() {
         <View style={styles.chips}>{equipment.map((item) => <Chip key={item} label={equipmentLabel(item)} onPress={() => toggleEquipment(item)} selected={profile.availableEquipment.includes(item)} />)}</View>
       </SettingSection>
 
-      <SettingSection title="偏好部位" description="命中偏好部位的动作会获得额外推荐权重">
-        <View style={styles.chips}>{bodyParts.map((item) => <Chip key={item.value} label={item.label} onPress={() => toggleListValue('preferredBodyParts', item.value)} selected={profile.preferredBodyParts.includes(item.value)} tone="cyan" />)}</View>
-      </SettingSection>
-
-      <SettingSection title="排除器械" description="被排除的器械不会进入个性化推荐">
-        <View style={styles.chips}>{equipment.filter((item) => item !== 'body weight').map((item) => <Chip key={item} label={equipmentLabel(item)} onPress={() => toggleListValue('excludedEquipment', item)} selected={profile.excludedEquipment.includes(item)} />)}</View>
-      </SettingSection>
-
-      <SettingSection title="回避动作模式" description="仅用于筛选推荐，不代表医疗禁忌；疼痛或伤病请咨询专业人员">
-        <View style={styles.chips}>{movementPatterns.map((item) => <Chip key={item} label={item} onPress={() => toggleListValue('avoidedPatterns', item)} selected={profile.avoidedPatterns.includes(item)} />)}</View>
-      </SettingSection>
-
-      <SettingSection title="身体数据" description="身高用于计算 BMI，性别和年龄仅供 AI 计划生成参考">
-        <View style={styles.chips}>
-          <Chip label="男" onPress={() => updateProfile({ gender: 'male' })} selected={profile.gender === 'male'} />
-          <Chip label="女" onPress={() => updateProfile({ gender: 'female' })} selected={profile.gender === 'female'} tone="cyan" />
-        </View>
-        <View style={styles.bodyDataRow}>
-          <NumericWheelPicker label="年龄" unit="岁" value={profile.age} min={10} max={100} initialValue={25} onChange={(value) => updateProfile({ age: value })} />
-          <NumericWheelPicker label="身高" unit="cm" value={profile.heightCm} min={100} max={250} initialValue={170} onChange={(value) => updateProfile({ heightCm: value })} />
-        </View>
-        {latest ? (
-          <View style={styles.bmiRow}>
-            <Text style={styles.bmiLabel}>最近体重</Text>
-            <Text style={styles.bmiValue}>{latest.weightKg} kg</Text>
-            <Text style={styles.bmiLabel}>BMI</Text>
-            <Text style={[styles.bmiValue, { color: colors.cyan }]}>{formatBMI(bmi)}</Text>
-          </View>
-        ) : null}
-      </SettingSection>
-
-      <SettingSection title="训练轮次偏好" description="每轮训练次数和每次训练时长，用于 AI 计划生成时控制计划规模">
+      <SettingSection title="训练轮次偏好" description="每轮训练次数与每练可用时间供方案预览参考">
         <View style={styles.bodyDataRow}>
           <NumericWheelPicker label="每轮训练次数" unit="练" value={profile.preferredSplitCount} min={3} max={7} onChange={(value) => updateProfile({ preferredSplitCount: value as 3 | 4 | 5 | 6 | 7 })} />
           <NumericWheelPicker label="训练时长" unit="分钟" value={profile.preferredSessionDurationMin} min={15} max={120} step={5} initialValue={60} onChange={(value) => updateProfile({ preferredSessionDurationMin: value })} />
         </View>
       </SettingSection>
+      <SurfaceGroup>
+        <Pressable accessibilityRole="button" accessibilityState={{ expanded: advanced }} aria-expanded={advanced}
+          onPress={() => setAdvanced(!advanced)} style={({ pressed }) => [styles.disclosure, pressed && { backgroundColor: colors.surfaceInset }]}>
+          <View style={styles.disclosureCopy}>
+            <Text style={[typography.section, { color: colors.textPrimary }]}>更多训练偏好</Text>
+            <Text style={[typography.supporting, { color: colors.textSecondary }]}>偏好部位、排除器械和回避动作模式</Text>
+          </View>
+          {advanced ? <ChevronUp color={colors.actionPrimary} size={iconSizes.navigation} accessible={false} />
+            : <ChevronDown color={colors.actionPrimary} size={iconSizes.navigation} accessible={false} />}
+        </Pressable>
+        {advanced ? <View style={styles.advancedOptions}>
+          <SettingSection title="偏好部位" description="优先推荐符合部位偏好的动作。" nested>
+            <View style={styles.chips}>{bodyParts.map((item) => <Chip key={item.value} label={item.label} onPress={() => toggleListValue('preferredBodyParts', item.value)} selected={profile.preferredBodyParts.includes(item.value)} />)}</View>
+          </SettingSection>
+          <SettingSection title="排除器械" description="被排除的器械不会进入个性化推荐。" nested>
+            <View style={styles.chips}>{equipment.filter((item) => item !== 'body weight').map((item) => <Chip key={item} label={equipmentLabel(item)} onPress={() => toggleListValue('excludedEquipment', item)} selected={profile.excludedEquipment.includes(item)} />)}</View>
+          </SettingSection>
+          <SettingSection title="回避动作模式" description="用于筛选推荐。如有疼痛或伤病，请咨询专业人员。" nested>
+            <View style={styles.chips}>{movementPatterns.map((item) => <Chip key={item} label={item} onPress={() => toggleListValue('avoidedPatterns', item)} selected={profile.avoidedPatterns.includes(item)} />)}</View>
+          </SettingSection>
+        </View> : null}
+      </SurfaceGroup>
     </Screen>
   );
 }
 
-function SettingSection({ title, description, children }: { title: string; description: string; children: ReactNode }) {
-  return <View style={styles.section}><Text style={styles.sectionTitle}>{title}</Text><Text style={styles.sectionDescription}>{description}</Text><View style={styles.sectionBody}>{children}</View></View>;
+function SettingSection({ title, description, children, nested }: { title: string; description?: string; children: ReactNode; nested?: boolean }) {
+  const { theme: { colors } } = useAppearance();
+  const Container = nested ? View : SurfaceGroup;
+  return (
+    <Container style={nested ? styles.nestedSection : styles.section}>
+      <Text accessibilityRole="header" style={[typography.section, { color: colors.textPrimary }]}>{title}</Text>
+      {description ? <Text style={[typography.supporting, { color: colors.textSecondary }]}>{description}</Text> : null}
+      {children}
+    </Container>
+  );
 }
 
 const styles = StyleSheet.create({
-  content: { paddingHorizontal: spacing.lg, paddingTop: spacing.sm },
-  nav: { height: 46, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: spacing.md },
-  back: { width: 42, height: 42, borderRadius: 14, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
-  navTitle: { ...typography.label, color: colors.textMuted, fontSize: 13 },
-  navSpace: { width: 42 },
-  eyebrow: { ...typography.data, color: colors.signal, fontSize: 10 },
-  title: { ...typography.display, color: colors.text, fontSize: 31, marginTop: 4 },
-  intro: { ...typography.body, color: colors.textMuted, fontSize: 13, lineHeight: 20, marginTop: spacing.sm },
-  section: { marginTop: spacing.xxl, paddingBottom: spacing.lg, borderBottomWidth: 1, borderBottomColor: colors.border },
-  sectionTitle: { ...typography.title, color: colors.text, fontSize: 18 },
-  sectionDescription: { ...typography.body, color: colors.textDim, fontSize: 11, marginTop: 4 },
-  sectionBody: { marginTop: spacing.md },
+  content: { gap: spacing.lg },
+  heading: { marginBottom: 0 },
+  section: { gap: spacing.sm, padding: spacing.lg },
+  nestedSection: { gap: spacing.sm },
+  disclosure: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, minHeight: touchTargets.android, padding: spacing.lg },
+  disclosureCopy: { flex: 1, minWidth: 0, gap: spacing.xs },
+  advancedOptions: { gap: spacing.lg, paddingHorizontal: spacing.lg, paddingBottom: spacing.lg },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
-  bodyDataRow: { flexDirection: 'row', gap: spacing.lg, marginTop: spacing.md },
-  bmiRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginTop: spacing.md, padding: spacing.md, borderRadius: 10, backgroundColor: colors.surfaceMuted },
-  bmiLabel: { ...typography.body, color: colors.textDim, fontSize: 10 },
-  bmiValue: { ...typography.data, color: colors.signal, fontSize: 14 },
+  bodyDataRow: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md },
 });

@@ -59,7 +59,7 @@ describe('持久化迁移 v7 -> v8（AI 字段）', () => {
     const migrated = migratePersistedState(state);
     expect(migrated.chatSessions).toHaveLength(1);
     expect(migrated.chatSessions[0]!.title).toBe('测试对话');
-    expect(migrated.aiSettings.apiKey).toBe('sk-test-key');
+    expect(migrated.aiSettings.apiKey).toBe('');
     expect(migrated.aiSettings.consentAccepted).toBe(true);
     expect(migrated.aiSettings.enabled).toBe(false);
   });
@@ -71,7 +71,7 @@ describe('持久化迁移 v7 -> v8（AI 字段）', () => {
       aiSettings: { apiKey: 'sk-test' },
     };
     const migrated = migratePersistedState(state);
-    expect(migrated.aiSettings.apiKey).toBe('sk-test');
+    expect(migrated.aiSettings.apiKey).toBe('');
     expect(migrated.aiSettings.consentAccepted).toBe(false);
     expect(migrated.aiSettings.enabled).toBe(true);
   });

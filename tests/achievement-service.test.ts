@@ -11,6 +11,7 @@ function makeLogs(count: number, options: { localDates?: string[]; completedCycl
     const localDate = options.localDates?.[index] ?? `2026-08-${(index + 1).toString().padStart(2, '0')}`;
     const completedCycle = options.completedCycles?.[index] ?? false;
     return {
+      source: 'plan',
       id: `log-${index}`,
       sourceDraftId: `wd-${index}`,
       planId: 'plan-1',
@@ -112,14 +113,19 @@ describe('成就指标重算', () => {
     ];
     const metrics = computeAchievementMetrics(logs);
     expect(metrics.uniqueExercises).toBe(0);
-    expect(metrics.totalVolumeKg).toBe(0);
+    expect(metrics.totalVolumeKg).toBeNull();
   });
 
-  it('计时组不参与容量统计', () => {
+  it('热身、计时以及旧汇总都不产生负重容量成就', () => {
     const logs = makeLogs(1);
+    const exercise = logs[0]!.exercises[0]!;
     logs[0]!.exercises = [
-      { planExerciseId: 'pe1', exerciseId: 'ex-1', chineseNameSnapshot: 'A', englishNameSnapshot: 'A', completed: true, sets: [{ id: 's1', type: 'timed', durationSeconds: 60 }] },    ];
+      { ...exercise, sets: [{ id: 's1', type: 'timed', durationSeconds: 60 }, { id: 's2', type: 'warmup', reps: 8, weightKg: 50 }] },
+      { planExerciseId: 'pe-summary', exerciseId: '0032', chineseNameSnapshot: '深蹲', englishNameSnapshot: 'Squat', completed: true, actualSets: 9, actualReps: 200, actualWeightKg: 90 },
+    ];
     const metrics = computeAchievementMetrics(logs);
-    expect(metrics.totalVolumeKg).toBe(0);
+    expect(metrics.uniqueExercises).toBe(2);
+    expect(metrics.totalVolumeKg).toBeNull();
+    expect(checkAchievements({ workoutLogs: logs, workoutSkips: [], todayKey: '2026-08-06' }).map(({ id }) => id)).not.toContain('volume-10k');
   });
 });

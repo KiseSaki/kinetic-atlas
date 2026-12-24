@@ -1,136 +1,134 @@
 import { useRouter } from 'expo-router';
-import { Archive, ArrowLeft, ChevronRight, Plus } from 'lucide-react-native';
-import { useState } from 'react';
+import { Archive, ChevronDown, ChevronRight, FileUp, Plus } from 'lucide-react-native';
+import { useState, useSyncExternalStore } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { PlanAction, PlanFeedback, PlanPageHeading } from '@/components/plans/PlanPage';
 import { Screen } from '@/components/Screen';
-import { StatePanel } from '@/components/StatePanel';
+import { SurfaceGroup } from '@/components/shared/SurfaceGroup';
+import { useDraftPlanGuard } from '@/components/training/useDraftPlanGuard';
+import { planReminderSettings, supportsPlanReminders } from '@/services/notification-service';
+import { planSections } from '@/services/plan-editor-service';
+import { reminderScheduleLabel } from '@/services/plan-reminder-state';
 import { useUserStore } from '@/stores/user-store';
-import { colors, radii, spacing, typography } from '@/theme/tokens';
+import { useAppearance } from '@/theme/appearance-context';
+import { appearanceTokens } from '@/theme/tokens';
 import type { TrainingPlan } from '@/types/training';
+
+const { layout, spacing, touchTargets, typography } = appearanceTokens;
 
 export default function PlansScreen() {
   const router = useRouter();
+  const { theme: { colors } } = useAppearance();
   const plans = useUserStore((state) => state.plans);
   const activePlanId = useUserStore((state) => state.activePlanId);
   const activatePlan = useUserStore((state) => state.activatePlan);
   const restorePlan = useUserStore((state) => state.restorePlan);
-  const [tab, setTab] = useState<'active' | 'archived'>('active');
+  const reminder = useSyncExternalStore(planReminderSettings.subscribe, planReminderSettings.getSnapshot, planReminderSettings.getServerSnapshot);
+  const [showArchived, setShowArchived] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const { changePlan, draftConflictDialog } = useDraftPlanGuard(setError);
+  const { active, other, archived } = planSections(plans, activePlanId);
+  const reminderProblem = reminder.config || reminder.scheduled?.length ? reminder.issue : null;
 
-  const activePlans = plans.filter((plan) => !plan.archivedAt);
-  const archivedPlans = plans.filter((plan) => plan.archivedAt);
-  const shown = tab === 'active' ? activePlans : archivedPlans;
+  const openPlan = (id: string) => router.push({ pathname: '/plans/[id]', params: { id } });
+  const renderPlan = (plan: TrainingPlan, index = 0) => (
+    <PlanCard key={plan.id} plan={plan} current={plan.id === activePlanId} divided={index > 0}
+      reminderLabel={supportsPlanReminders() && plan.reminderEnabled ? reminderScheduleLabel(reminder, plan.id) : undefined}
+      onOpen={() => openPlan(plan.id)} onChange={() => {
+      if (plan.archivedAt) {
+        setError(null);
+        restorePlan(plan.id);
+      } else {
+        changePlan((draftId) => activatePlan(plan.id === activePlanId ? null : plan.id, draftId));
+      }
+    }} />
+  );
 
   return (
-    <Screen contentStyle={styles.screen}>
-      <View style={styles.nav}>
-        <Pressable accessibilityLabel="返回" onPress={() => router.back()} style={styles.navButton}><ArrowLeft color={colors.text} size={21} /></Pressable>
-        <Text style={styles.navTitle}>我的计划</Text>
-        <Pressable accessibilityLabel="创建计划" onPress={() => router.push('/plans/create')} style={styles.navButton}><Plus color={colors.signal} size={21} /></Pressable>
+    <Screen scroll layout="standard" contentStyle={styles.content}>
+      {draftConflictDialog}
+      <PlanPageHeading title="我的计划"
+        onBack={() => router.canGoBack() ? router.back() : router.replace('/(tabs)/training')}
+      />
+      <View style={styles.entryActions}>
+        <View style={styles.entryAction}><PlanAction icon={Plus} tone="primary" onPress={() => router.push('/plans/create')}>创建计划</PlanAction></View>
+        <View style={styles.entryAction}><PlanAction icon={FileUp} onPress={() => router.push('/plans/import')}>导入计划</PlanAction></View>
       </View>
-      <View style={styles.header}>
-        <Text style={styles.eyebrow}>TRAINING PLANS</Text>
-        <Text style={styles.title}>循环训练计划</Text>
-        <Text style={styles.intro}>训练按周期推进，不绑定自然周；完成一次打卡后进入下一练。</Text>
-      </View>
+      {error ? <PlanFeedback message={error} error /> : null}
+      {reminderProblem ? <View>
+        <PlanFeedback message={reminderProblem} error />
+        <PlanAction onPress={() => router.push('/settings/reminders')}>核对本机提醒</PlanAction>
+      </View> : null}
 
-      <View style={styles.tabs}>
-        <Pressable accessibilityRole="button" accessibilityState={{ selected: tab === 'active' }} onPress={() => setTab('active')} style={[styles.tab, tab === 'active' && styles.tabOn]}>
-          <Text style={[styles.tabText, tab === 'active' && styles.tabTextOn]}>进行中 · {activePlans.length}</Text>
-        </Pressable>
-        <Pressable accessibilityRole="button" accessibilityState={{ selected: tab === 'archived' }} onPress={() => setTab('archived')} style={[styles.tab, tab === 'archived' && styles.tabOn]}>
-          <Text style={[styles.tabText, tab === 'archived' && styles.tabTextOn]}>已归档 · {archivedPlans.length}</Text>
-        </Pressable>
+      <View style={styles.section}>
+        <Text accessibilityRole="header" style={[styles.sectionLabel, { color: colors.textSecondary }]}>当前计划</Text>
+        {active ? <SurfaceGroup>{renderPlan(active)}</SurfaceGroup>
+          : <Text style={[styles.description, { color: colors.textSecondary }]}>还未启用计划。</Text>}
       </View>
+      {other.length ? <View style={styles.section}>
+        <Text accessibilityRole="header" style={[styles.sectionLabel, { color: colors.textSecondary }]}>其他计划</Text>
+        <SurfaceGroup>{other.map(renderPlan)}</SurfaceGroup>
+      </View> : null}
 
-      {shown.length ? (
-        <View style={styles.list}>
-          {shown.map((plan) => (
-            <PlanCard
-              active={plan.id === activePlanId}
-              archived={Boolean(plan.archivedAt)}
-              key={plan.id}
-              onOpen={() => router.push(`/plans/${plan.id}`)}
-              onRestore={() => restorePlan(plan.id)}
-              onToggleActive={() => activatePlan(plan.id === activePlanId ? null : plan.id)}
-              plan={plan}
-            />
-          ))}
-        </View>
-      ) : tab === 'active' ? (
-        <StatePanel
-          actionLabel="创建第一个计划"
-          message="创建一份三至七分化的计划，每一练从动作库添加目标动作并设置组次。"
-          onAction={() => router.push('/plans/create')}
-          title="还没有训练计划"
-        />
-      ) : (
-        <StatePanel message="归档的计划不会出现在首页，恢复后即可继续使用。训练历史始终保留。" title="没有已归档的计划" />
-      )}
-      {archivedPlans.length ? (
-        <Text style={styles.hint}>已归档计划不再参与首页打卡与推荐，训练历史始终保留；恢复后回到进行中。</Text>
-      ) : null}
+      <SurfaceGroup>
+        <Pressable accessibilityRole="button" accessibilityState={{ expanded: showArchived }} aria-expanded={showArchived} onPress={() => setShowArchived(!showArchived)}
+          style={({ pressed }) => [styles.archiveHeader, pressed && { backgroundColor: colors.surfaceInset }]}>
+          <Archive color={colors.textSecondary} size={20} accessible={false} />
+          <Text style={[styles.sectionTitle, styles.grow, { color: colors.textPrimary }]}>已归档 · {archived.length}</Text>
+          {showArchived ? <ChevronDown color={colors.textSecondary} size={18} /> : <ChevronRight color={colors.textSecondary} size={18} />}
+        </Pressable>
+        {showArchived ? (
+          archived.length ? archived.map((plan, index) => renderPlan(plan, index + 1))
+            : <Text style={[styles.description, styles.archiveEmpty, { color: colors.textSecondary }]}>暂无已归档的计划。</Text>
+        ) : null}
+      </SurfaceGroup>
     </Screen>
   );
 }
 
-function PlanCard({ plan, active, archived, onOpen, onToggleActive, onRestore }: { plan: TrainingPlan; active: boolean; archived: boolean; onOpen: () => void; onToggleActive: () => void; onRestore: () => void }) {
-  const current = plan.sessions[plan.currentSessionIndex];
-  const progress = current ? `${plan.currentSessionIndex + 1} / ${plan.splitCount}` : '-';
+function PlanCard({ plan, current, divided, reminderLabel, onOpen, onChange }: {
+  plan: TrainingPlan; current: boolean; divided: boolean; reminderLabel: string | undefined; onOpen: () => void; onChange: () => void;
+}) {
+  const { theme: { colors } } = useAppearance();
+  const session = plan.sessions[plan.currentSessionIndex];
+  const next = session?.name.trim() || `第 ${plan.currentSessionIndex + 1} 练`;
+  const label = plan.archivedAt ? '恢复计划' : current ? '停用当前计划' : '启用计划';
   return (
-    <View style={styles.card}>
-      <Pressable accessibilityRole="button" onPress={onOpen} style={styles.cardMain}>
-        <View style={styles.cardCopy}>
-          <Text style={styles.planName}>{plan.name}</Text>
-          <Text style={styles.planMeta}>第 {progress} 练 · 周期 {plan.cycleNumber} · {plan.splitCount} 分化</Text>
-          {current ? <Text style={styles.planNext}>下一练：{current.name}</Text> : null}
+    <View style={[styles.card, divided && styles.divided, { borderColor: colors.divider }]}>
+      <Pressable accessibilityRole="button" onPress={onOpen} style={({ pressed }) => [styles.cardOpen, pressed && styles.pressed]}>
+        <View style={styles.grow}>
+          <Text style={[styles.sectionTitle, { color: colors.textPrimary }]}>{plan.name}</Text>
+          <Text style={[styles.description, { color: colors.textSecondary }]}>
+            {plan.splitCount} 分化 · 第 {plan.cycleNumber} 轮
+            {session && !plan.archivedAt ? ` · 下一练 ${next}${session.isDeload ? ' · 减量' : ''}` : ''}
+          </Text>
+          {reminderLabel && <Text style={[styles.description, { color: colors.textSecondary }]}>{reminderLabel}</Text>}
         </View>
-        <ChevronRight color={colors.textDim} size={18} />
+        <ChevronRight color={colors.textSecondary} size={20} />
       </Pressable>
-      {archived ? (
-        <Pressable accessibilityRole="button" onPress={onRestore} style={styles.restoreButton}>
-          <Archive color={colors.signal} size={15} />
-          <Text style={styles.restoreText}>恢复计划</Text>
-        </Pressable>
-      ) : (
-        <Pressable
-          accessibilityLabel={active ? '停用当前计划' : '启用计划'}
-          accessibilityState={{ selected: active }}
-          onPress={onToggleActive}
-          style={[styles.activeButton, active && styles.activeButtonOn]}
-        >
-          <Text style={[styles.activeText, active && styles.activeTextOn]}>{active ? '已启用' : '启用'}</Text>
-        </Pressable>
-      )}
+      <Pressable accessibilityRole="button" accessibilityLabel={`${label}，${plan.name}`} onPress={onChange}
+        style={({ pressed }) => [styles.inlineAction, { borderColor: colors.divider }, pressed && styles.pressed]}>
+        <Text style={[styles.inlineLabel, { color: colors.actionPrimary }]}>{label}</Text>
+      </Pressable>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  screen: { paddingTop: spacing.sm },
-  nav: { height: 46, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: spacing.lg },
-  navButton: { width: 42, height: 42, borderRadius: 14, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
-  navTitle: { ...typography.label, color: colors.textMuted, fontSize: 13 },
-  header: { paddingHorizontal: spacing.lg, paddingTop: spacing.lg, paddingBottom: spacing.md },
-  eyebrow: { ...typography.data, color: colors.signal, fontSize: 10 },
-  title: { ...typography.display, color: colors.text, fontSize: 31, marginTop: 4 },
-  intro: { ...typography.body, color: colors.textMuted, fontSize: 12, lineHeight: 18, marginTop: spacing.sm, maxWidth: 520 },
-  tabs: { flexDirection: 'row', gap: spacing.sm, paddingHorizontal: spacing.lg, marginBottom: spacing.md },
-  tab: { flex: 1, height: 38, borderRadius: radii.pill, borderWidth: 1, borderColor: colors.border, alignItems: 'center', justifyContent: 'center' },
-  tabOn: { backgroundColor: colors.signal, borderColor: colors.signal },
-  tabText: { ...typography.label, color: colors.textMuted, fontSize: 12 },
-  tabTextOn: { color: colors.ink },
-  list: { paddingHorizontal: spacing.lg, paddingTop: spacing.sm, gap: spacing.md },
-  card: { borderRadius: radii.lg, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface, padding: spacing.lg },
-  cardMain: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
-  cardCopy: { flex: 1, minWidth: 0 },
-  planName: { ...typography.title, color: colors.text, fontSize: 17 },
-  planMeta: { ...typography.body, color: colors.textMuted, fontSize: 11, marginTop: 4 },
-  planNext: { ...typography.label, color: colors.signal, fontSize: 11, marginTop: 6 },
-  activeButton: { marginTop: spacing.md, height: 34, borderRadius: radii.pill, borderWidth: 1, borderColor: colors.border, alignItems: 'center', justifyContent: 'center', paddingHorizontal: spacing.lg, alignSelf: 'flex-start' },
-  activeButtonOn: { backgroundColor: colors.signal, borderColor: colors.signal },
-  activeText: { ...typography.label, color: colors.textMuted, fontSize: 12 },
-  activeTextOn: { color: colors.ink },
-  restoreButton: { marginTop: spacing.md, height: 34, borderRadius: radii.pill, borderWidth: 1, borderColor: colors.signal, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.xs, paddingHorizontal: spacing.lg, alignSelf: 'flex-start' },
-  restoreText: { ...typography.label, color: colors.signal, fontSize: 12 },
-  hint: { ...typography.body, color: colors.textDim, fontSize: 10, textAlign: 'center', marginTop: spacing.xl, paddingHorizontal: spacing.lg },
+  content: { gap: spacing.lg },
+  entryActions: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
+  entryAction: { flexGrow: 1, flexBasis: 128 },
+  section: { gap: spacing.xs },
+  sectionTitle: { ...typography.body, fontWeight: '600' },
+  sectionLabel: { ...typography.supporting, fontWeight: '600', paddingHorizontal: spacing.xs },
+  description: typography.supporting,
+  archiveHeader: { minHeight: layout.menuRowHeight, flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingHorizontal: spacing.lg, paddingVertical: spacing.sm },
+  archiveEmpty: { paddingHorizontal: spacing.lg, paddingBottom: spacing.md },
+  grow: { flex: 1, minWidth: 0 },
+  card: { paddingHorizontal: spacing.lg },
+  divided: { borderTopWidth: StyleSheet.hairlineWidth },
+  cardOpen: { minHeight: touchTargets.android, flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: spacing.md },
+  inlineAction: { minHeight: touchTargets.android, borderTopWidth: StyleSheet.hairlineWidth, alignItems: 'flex-start', justifyContent: 'center', paddingVertical: spacing.sm },
+  inlineLabel: { ...typography.supporting, fontWeight: '600' },
+  pressed: { opacity: 0.72 },
 });

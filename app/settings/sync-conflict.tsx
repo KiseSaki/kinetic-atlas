@@ -1,193 +1,125 @@
-import { useRouter } from 'expo-router';
-import { ArrowLeft, Check, CloudDownload, CloudUpload, RefreshCcw } from 'lucide-react-native';
-import { useState } from 'react';
-import { ActivityIndicator, Alert as RNAlert, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
-import { Screen } from '@/components/Screen';
-import { applyLocalOverRemote, applyMergeSync, applyRemoteOverLocal, getActiveSyncConfig, probeRemoteFile } from '@/services/sync-service';
+import { useFocusEffect, useRouter } from 'expo-router';
+import { CloudDownload, CloudUpload, RefreshCcw } from 'lucide-react-native';
+import { useCallback, useState } from 'react';
+import { StyleSheet, Text, View } from 'react-native';
+import { PlanAction, PlanFeedback } from '@/components/plans/PlanPage';
+import { BackupCounts, backupPrivacyScope, formatSettingsTimestamp } from '@/components/settings/BackupCounts';
+import { SettingsPage } from '@/components/settings/SettingsPage';
+import { SurfaceGroup } from '@/components/shared/SurfaceGroup';
+import { SyncDraftComparison, useSyncOperation } from '@/components/settings/SyncDraftDecision';
+import { deletionImpactText, downloadSync, mergeSync, overwriteImpact, readSyncPreview, remoteVersionText, uploadSync, type SyncPreview } from '@/components/settings/sync-actions';
+import { chatDeletionImpact } from '@/services/backup-service';
+import { BODY_WEIGHT_SOURCE_LABELS } from '@/services/body-weight-service';
+import { getActiveSyncConfig, missingRemoteVersion, probeRemoteFile, SyncDraftCancelledError } from '@/services/sync-service';
 import { useUserStore } from '@/stores/user-store';
-import { colors, radii, spacing, typography } from '@/theme/tokens';
+import { useAppearance } from '@/theme/appearance-context';
+import { appearanceTokens } from '@/theme/tokens';
+
+const { typography, spacing } = appearanceTokens;
 
 export default function SyncConflictScreen() {
   const router = useRouter();
-  const importBackup = useUserStore((state) => state.importBackup);
-  const setSyncMeta = useUserStore((state) => state.setSyncMeta);
-  const getState = useUserStore.getState;
-
-  const [busy, setBusy] = useState<'local' | 'remote' | 'merge' | null>(null);
-  const [message, setMessage] = useState<{ kind: 'ok' | 'error' | 'info'; text: string } | null>(null);
-
+  const { theme: { colors } } = useAppearance();
+  const lastSyncedAt = useUserStore((state) => state.lastSyncedAt);
   const config = getActiveSyncConfig();
-  const local = getState();
+  const [review, setReview] = useState<SyncPreview | null>(null);
+  const { busy, run, feedback } = useSyncOperation(config, setReview);
+  const back = () => router.canGoBack() ? router.back() : router.replace('/settings/sync');
+  useFocusEffect(useCallback(() => () => setReview(null), []));
 
-  const flash = (kind: 'ok' | 'error' | 'info', text: string) => setMessage({ kind, text });
+  const load = () => run('read', async ({ isCurrent }) => {
+    if (!config) return;
+    setReview(null);
+    const info = await probeRemoteFile(config);
+    if (!isCurrent()) return;
+    if (!info.exists) throw new Error('远程尚无备份。可返回同步页面上传本机备份。');
+    const preview = await readSyncPreview(config, info.lastModified);
+    if (isCurrent()) setReview(preview);
+  });
 
-  const confirmWeb = (title: string, messageText: string, onConfirm: () => void) => {
-    if (Platform.OS === 'web' && typeof window !== 'undefined') {
-      if (window.confirm(`${title}\n\n${messageText}`)) onConfirm();
-      return;
+  const apply = (action: 'upload' | 'download' | 'merge') => run(action, async (request) => {
+    if (!config || !review) return;
+    try {
+      const perform = { upload: uploadSync, download: downloadSync, merge: mergeSync }[action];
+      const result = await perform(config, request, review);
+      if (result && request.isCurrent()) setReview(null);
+      return result;
+    } catch (error) {
+      if (request.isCurrent() && !(error instanceof SyncDraftCancelledError)) setReview(null);
+      throw error;
     }
-    RNAlert.alert(title, messageText, [
-      { text: '取消', style: 'cancel' },
-      { text: '确认', onPress: onConfirm },
-    ]);
-  };
+  });
 
-  if (!config) {
-    return (
-      <Screen contentStyle={styles.screen}>
-        <View style={styles.nav}>
-          <Pressable accessibilityLabel="返回" onPress={() => router.back()} style={styles.navButton}><ArrowLeft color={colors.text} size={21} /></Pressable>
-          <Text style={styles.navTitle}>处理冲突</Text>
-          <View style={styles.navSpace} />
-        </View>
-        <Text style={styles.eyebrow}>CONFLICT</Text>
-        <Text style={styles.title}>未找到同步配置</Text>
-        <Text style={styles.intro}>请先在“设置 → 远程同步”页填写 WebDAV 地址与凭据，并测试连接成功后，再回来处理冲突。</Text>
-        <Pressable accessibilityRole="button" onPress={() => router.replace('/settings/sync')} style={styles.primaryButton}><Text style={styles.primaryButtonText}>前往同步设置</Text></Pressable>
-      </Screen>
-    );
-  }
-
-  const handleKeepLocal = () => {
-    confirmWeb(
-      '保留本地并覆盖远程',
-      '会用当前本地数据覆盖远程文件，远程上之后产生的数据将被丢弃。确定继续吗？',
-      async () => {
-        try {
-          setBusy('local');
-          const info = await probeRemoteFile(config);
-          const now = new Date().toISOString();
-          await applyLocalOverRemote(local, config, now);
-          setSyncMeta(now, info.lastModified ?? now);
-          flash('ok', '已用本地数据覆盖远程，并记录本次同步时间。');
-          router.back();
-        } catch (error) {
-          flash('error', error instanceof Error ? error.message : '操作失败');
-          setBusy(null);
-        }
-      },
-    );
-  };
-
-  const handleKeepRemote = () => {
-    confirmWeb(
-      '保留远程并覆盖本地',
-      '会用远程内容覆盖本地训练数据，本地最近产生的数据将被丢弃，且不可撤销。确定继续吗？',
-      async () => {
-        try {
-          setBusy('remote');
-          const info = await probeRemoteFile(config);
-          const { backup } = await applyRemoteOverLocal(config);
-          importBackup(JSON.stringify({ app: 'kinetic-atlas', backupVersion: 1, exportedAt: new Date().toISOString(), data: backup }));
-          const now = new Date().toISOString();
-          setSyncMeta(now, info.lastModified ?? now);
-          flash('ok', '已用远程内容覆盖本地，并记录本次同步时间。');
-          router.back();
-        } catch (error) {
-          flash('error', error instanceof Error ? error.message : '操作失败');
-          setBusy(null);
-        }
-      },
-    );
-  };
-
-  const handleManualMerge = () => {
-    confirmWeb(
-      '合并两端数据',
-      '将按动作 ID 把远程与本地数据合并：重复计划取较新版本，重复记录只保留一份，然后重新上传。确定继续吗？',
-      async () => {
-        try {
-          setBusy('merge');
-          const now = new Date().toISOString();
-          await applyMergeSync(local, config, now);
-          setSyncMeta(now, now);
-          flash('ok', '合并完成并已上传，两端数据保持一致。');
-          router.back();
-        } catch (error) {
-          flash('error', error instanceof Error ? error.message : '操作失败');
-          setBusy(null);
-        }
-      },
-    );
-  };
-
+  const notice = [typography.supporting, { color: colors.textSecondary }];
   return (
-    <Screen scroll contentStyle={styles.content}>
-      <View style={styles.nav}>
-        <Pressable accessibilityLabel="返回" onPress={() => router.back()} style={styles.navButton}><ArrowLeft color={colors.text} size={21} /></Pressable>
-        <Text style={styles.navTitle}>处理冲突</Text>
-        <View style={styles.navSpace} />
+    <SettingsPage title="处理同步冲突" description="比较两端备份，再选择覆盖或合并。" onBack={back}>
+      <View style={styles.section}>
+        {!config ? (
+          <>
+            <PlanFeedback error message="未找到当前会话的 WebDAV 配置。" />
+            <PlanAction tone="primary" onPress={() => router.replace('/settings/sync')}>前往同步设置</PlanAction>
+          </>
+        ) : (
+          <>
+            <Text style={notice}>{lastSyncedAt ? `上次同步 ${formatSettingsTimestamp(lastSyncedAt)}` : '本机尚未与远程同步'}</Text>
+            <Text style={notice}>{backupPrivacyScope}</Text>
+            <PlanAction icon={CloudDownload} disabled={!!busy} tone={review ? 'secondary' : 'primary'} onPress={load}>
+              {busy ? '正在处理…' : review ? '重新读取两端' : '读取两端备份'}
+            </PlanAction>
+          </>
+        )}
+        {feedback}
+        {review ? (
+          <>
+            {review.comparison ? (
+              <View style={styles.group}>
+                <Text accessibilityRole="header" style={[typography.section, { color: colors.textPrimary }]}>训练草稿</Text>
+                <SyncDraftComparison comparison={review.comparison} />
+              </View>
+            ) : null}
+            {review.bodyWeightConflicts.length > 0 && (
+              <SurfaceGroup style={styles.panel}>
+                <Text accessibilityRole="header" style={[typography.section, { color: colors.textPrimary }]}>体重更正待核对</Text>
+                {review.bodyWeightConflicts.map(({ local, remote }) => (
+                  <View key={local.id} style={styles.group}>
+                    <Text style={[typography.body, { color: colors.textPrimary }]}>{local.localDate} 的体重</Text>
+                    <Text style={notice}>本机 · {local.weightKg.toFixed(1)} kg · {BODY_WEIGHT_SOURCE_LABELS[local.source]}</Text>
+                    <Text style={notice}>远端 · {remote.weightKg.toFixed(1)} kg · {BODY_WEIGHT_SOURCE_LABELS[remote.source]}{remote.localDate === local.localDate ? '' : ` · ${remote.localDate}`}</Text>
+                  </View>
+                ))}
+                <Text style={notice}>请重新读取核对，或在下方明确选择保留哪一端。覆盖同时影响训练备份。</Text>
+              </SurfaceGroup>
+            )}
+            <SurfaceGroup style={styles.panel}>
+              <BackupCounts title="本机数据" backup={review.local} />
+              <BackupCounts title="远程备份" backup={review.remote}
+                timestamp={remoteVersionText(review.remoteModified ?? review.remote.exportedAt, review.version)} />
+              <BackupCounts title={review.bodyWeightConflicts.length ? '可合并数据预览' : '合并后预览'} backup={review.merged} />
+              <Text style={[typography.body, { color: colors.textPrimary }]}>{deletionImpactText(chatDeletionImpact(review.local.data, review.remote.data))}</Text>
+            </SurfaceGroup>
+            <Text style={notice}>两端的会话、组合和体重删除记录都会保留。下载只更新本机，合并或上传后其他设备才能同步删除。合并时可单独选择如何保留不同的训练草稿。</Text>
+            {!review.version && <Text style={notice}>{missingRemoteVersion}</Text>}
+            <PlanAction icon={RefreshCcw} tone="primary" disabled={!!busy || !review.version || review.bodyWeightConflicts.length > 0} onPress={() => void apply('merge')}>合并本地和远程</PlanAction>
+            <SurfaceGroup style={styles.panel}>
+              <Text accessibilityRole="header" style={[typography.section, { color: colors.textPrimary }]}>覆盖操作</Text>
+              <Text style={[typography.supporting, { color: colors.danger }]}>覆盖会替换目标端的整份训练数据，未合并的记录和更正会丢失。</Text>
+              {review.comparison ? <Text style={notice}>{overwriteImpact(review.comparison, '远端')}</Text> : null}
+              <PlanAction icon={CloudUpload} tone="danger" disabled={!!busy || !review.version || !!review.comparison?.local?.logId}
+                onPress={() => void apply('upload')}>保留本地，覆盖远程</PlanAction>
+              {review.comparison ? <Text style={notice}>{overwriteImpact(review.comparison, '本机')}</Text> : null}
+              <PlanAction icon={CloudDownload} tone="danger" disabled={!!busy || !!review.comparison?.remote?.logId}
+                onPress={() => void apply('download')}>保留远程，覆盖本地</PlanAction>
+            </SurfaceGroup>
+          </>
+        ) : null}
+        {config ? <PlanAction onPress={() => router.push('/settings/backup')}>先导出本机备份</PlanAction> : null}
       </View>
-
-      <Text style={styles.eyebrow}>CONFLICT RESOLUTION</Text>
-      <Text style={styles.title}>选择保留哪端</Text>
-      <Text style={styles.intro}>远程备份与本地数据在最近一次同步后都发生了变化。选择一种策略，两端将按该策略统一：</Text>
-
-      <View style={styles.conflictRow}>
-        <View style={styles.rowDot}><CloudUpload color={colors.signal} size={15} /></View>
-        <View style={styles.rowCopy}><Text style={styles.rowTitle}>本地</Text><Text style={styles.rowMeta}>{local.plans.length} 个计划 · {local.workoutLogs.length} 条记录 · {local.workoutSkips.length} 条跳过</Text></View>
-      </View>
-      <View style={styles.conflictRow}>
-        <View style={styles.rowDot}><CloudDownload color={colors.cyan} size={15} /></View>
-        <View style={styles.rowCopy}><Text style={styles.rowTitle}>远程</Text><Text style={styles.rowMeta}>最近一次同步后可能有新增数据，请确认后选择策略</Text></View>
-      </View>
-
-      <Pressable accessibilityRole="button" disabled={busy !== null} onPress={handleKeepLocal} style={styles.optionCard}>
-        <View style={styles.optionIcon}><CloudUpload color={colors.signal} size={18} /></View>
-        <View style={styles.optionCopy}><Text style={styles.optionTitle}>保留本地，覆盖远程</Text><Text style={styles.optionMeta}>以当前本机数据为准，远程文件将被本地上传内容替换。</Text></View>
-        {busy === 'local' ? <ActivityIndicator color={colors.signal} size="small" /> : null}
-      </Pressable>
-
-      <Pressable accessibilityRole="button" disabled={busy !== null} onPress={handleKeepRemote} style={styles.optionCard}>
-        <View style={styles.optionIcon}><CloudDownload color={colors.cyan} size={18} /></View>
-        <View style={styles.optionCopy}><Text style={styles.optionTitle}>保留远程，覆盖本地</Text><Text style={styles.optionMeta}>以远程内容为准，本机训练数据将被远程内容替换。</Text></View>
-        {busy === 'remote' ? <ActivityIndicator color={colors.cyan} size="small" /> : null}
-      </Pressable>
-
-      <Pressable accessibilityRole="button" disabled={busy !== null} onPress={handleManualMerge} style={styles.optionCard}>
-        <View style={styles.optionIcon}><RefreshCcw color={colors.signal} size={18} /></View>
-        <View style={styles.optionCopy}><Text style={styles.optionTitle}>手动合并两端数据</Text><Text style={styles.optionMeta}>按 ID 合并计划、记录与收藏；重复计划取较新版本，合并后重新上传。</Text></View>
-        {busy === 'merge' ? <ActivityIndicator color={colors.signal} size="small" /> : null}
-      </Pressable>
-
-      {message ? (
-        <View style={[styles.message, message.kind === 'ok' ? styles.messageOk : message.kind === 'error' ? styles.messageError : styles.messageInfo]}>
-          {message.kind === 'ok' ? <Check color={colors.signal} size={15} /> : null}
-          <Text style={styles.messageText}>{message.text}</Text>
-        </View>
-      ) : null}
-
-      <Text style={styles.disclaimer}>冲突处理不会自动执行，必须由你明确选择策略。覆盖操作不可撤销，建议在操作前先导出本地备份。</Text>
-    </Screen>
+    </SettingsPage>
   );
 }
 
 const styles = StyleSheet.create({
-  content: { paddingHorizontal: spacing.lg, paddingTop: spacing.sm },
-  screen: { paddingHorizontal: spacing.lg, paddingTop: spacing.sm },
-  nav: { height: 46, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: spacing.md },
-  navButton: { width: 42, height: 42, borderRadius: 14, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
-  navTitle: { ...typography.label, color: colors.textMuted, fontSize: 13 },
-  navSpace: { width: 42 },
-  eyebrow: { ...typography.data, color: colors.signal, fontSize: 10 },
-  title: { ...typography.display, color: colors.text, fontSize: 31, marginTop: 4 },
-  intro: { ...typography.body, color: colors.textMuted, fontSize: 13, lineHeight: 20, marginTop: spacing.sm, maxWidth: 520 },
-  conflictRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, marginTop: spacing.lg, padding: spacing.md, borderRadius: radii.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface },
-  rowDot: { width: 34, height: 34, borderRadius: 11, backgroundColor: colors.signalSoft, alignItems: 'center', justifyContent: 'center' },
-  rowCopy: { flex: 1 },
-  rowTitle: { ...typography.label, color: colors.text, fontSize: 13 },
-  rowMeta: { ...typography.body, color: colors.textDim, fontSize: 11, marginTop: 3 },
-  optionCard: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, marginTop: spacing.lg, padding: spacing.lg, borderRadius: radii.lg, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface },
-  optionIcon: { width: 40, height: 40, borderRadius: 13, backgroundColor: colors.signalSoft, alignItems: 'center', justifyContent: 'center' },
-  optionCopy: { flex: 1 },
-  optionTitle: { ...typography.title, color: colors.text, fontSize: 15 },
-  optionMeta: { ...typography.body, color: colors.textMuted, fontSize: 11, lineHeight: 16, marginTop: 4 },
-  message: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm, marginTop: spacing.lg, padding: spacing.md, borderRadius: radii.md, borderWidth: 1, backgroundColor: colors.surface },
-  messageOk: { borderColor: colors.signal },
-  messageError: { borderColor: colors.danger },
-  messageInfo: { borderColor: colors.cyan },
-  messageText: { ...typography.body, color: colors.text, fontSize: 12, lineHeight: 18, flex: 1 },
-  primaryButton: { marginTop: spacing.xl, height: 44, borderRadius: radii.pill, backgroundColor: colors.signal, alignItems: 'center', justifyContent: 'center' },
-  primaryButtonText: { ...typography.label, color: colors.ink, fontSize: 13 },
-  disclaimer: { ...typography.body, color: colors.textDim, fontSize: 10, lineHeight: 15, marginTop: spacing.xxl },
+  section: { marginTop: spacing.lg, gap: spacing.md },
+  panel: { padding: spacing.lg, gap: spacing.md },
+  group: { marginTop: spacing.sm, gap: spacing.sm },
 });

@@ -72,10 +72,10 @@ describe('持久化迁移 v9 -> v10（AI 模型选择）', () => {
     expect(migrated.aiSettings.selectedModelId).toBe(DEFAULT_DEEPSEEK_MODEL);
   });
 
-  it('迁移保留 API Key、consentAccepted 和 enabled', () => {
+  it('普通迁移移除凭据并保留 consentAccepted 和 enabled', () => {
     const legacy = makeV9State({ apiKey: 'sk-test', consentAccepted: true, enabled: false, selectedModelId: 'deepseek-v4-pro' });
     const migrated = migratePersistedState(legacy);
-    expect(migrated.aiSettings.apiKey).toBe('sk-test');
+    expect(migrated.aiSettings.apiKey).toBe('');
     expect(migrated.aiSettings.consentAccepted).toBe(true);
     expect(migrated.aiSettings.enabled).toBe(false);
     expect(migrated.aiSettings.selectedModelId).toBe('deepseek-v4-pro');

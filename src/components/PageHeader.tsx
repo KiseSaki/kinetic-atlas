@@ -1,32 +1,57 @@
 import { ArrowLeft } from 'lucide-react-native';
 import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
-import { colors, spacing, typography } from '@/theme/tokens';
+import { useScreenTheme } from '@/theme/appearance-context';
+import { appearanceTokens } from '@/theme/tokens';
+
+const { iconSizes, radii, spacing, touchTargets, typography } = appearanceTokens;
 
 interface PageHeaderProps {
   title: string;
+  description?: string | undefined;
   onBack: () => void;
   actions?: ReactNode;
   style?: StyleProp<ViewStyle>;
+  stacked?: boolean;
 }
 
-/** 二级页面统一页头：标题始终相对屏幕居中，不受左右操作区宽度影响。 */
-export function PageHeader({ title, onBack, actions, style }: PageHeaderProps) {
+export function PageHeader({ title, description, onBack, actions, style, stacked = false }: PageHeaderProps) {
+  const { colors } = useScreenTheme();
   return (
-    <View style={[styles.header, style]}>
-      <Pressable accessibilityLabel="返回" onPress={onBack} style={styles.back}>
-        <ArrowLeft color={colors.text} size={21} />
+    <View style={[styles.header, stacked && styles.stacked, style]}>
+      <Pressable
+        accessibilityLabel="返回"
+        accessibilityRole="button"
+        onPress={onBack}
+        style={({ pressed }) => [styles.back, { backgroundColor: pressed ? colors.surfaceRaised : colors.surfaceInset }]}
+      >
+        <ArrowLeft color={colors.textPrimary} size={iconSizes.navigation} accessible={false} />
       </Pressable>
-      <Text numberOfLines={1} pointerEvents="none" style={styles.title}>{title}</Text>
-      {actions ? <View style={styles.actions}>{actions}</View> : <View style={styles.placeholder} />}
+      <Text
+        accessibilityRole="header"
+        pointerEvents="none"
+        style={[typography.title, !stacked && styles.rowTitle, !stacked && !!actions && styles.titleWithActions, { color: colors.textPrimary }]}
+      >
+        {title}
+      </Text>
+      {actions ? <View style={styles.actions}>{actions}</View> : null}
+      {description ? <Text style={[styles.description, { color: colors.textSecondary }]}>{description}</Text> : null}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  header: { height: 46, flexDirection: 'row', alignItems: 'center', marginBottom: spacing.md, position: 'relative' },
-  back: { width: 42, height: 42, borderRadius: 14, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center', zIndex: 1 },
-  title: { ...typography.label, color: colors.textMuted, fontSize: 13, position: 'absolute', left: 52, right: 52, textAlign: 'center' },
-  actions: { marginLeft: 'auto', flexDirection: 'row', alignItems: 'center', zIndex: 1 },
-  placeholder: { width: 42 },
+  header: {
+    minHeight: touchTargets.android, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center',
+    gap: spacing.md, marginBottom: spacing.lg,
+  },
+  stacked: { flexDirection: 'column', flexWrap: 'nowrap', alignItems: 'flex-start', gap: spacing.sm, marginBottom: 0 },
+  back: {
+    minWidth: touchTargets.android, minHeight: touchTargets.android,
+    borderRadius: radii.control, alignItems: 'center', justifyContent: 'center',
+  },
+  rowTitle: { flexGrow: 1, flexShrink: 1, flexBasis: 0, minWidth: 0 },
+  titleWithActions: { flexBasis: 120 },
+  actions: { marginLeft: 'auto', maxWidth: '100%', flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center' },
+  description: { ...typography.supporting, width: '100%' },
 });

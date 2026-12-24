@@ -1,283 +1,133 @@
 import { useRouter } from 'expo-router';
-import { ArrowLeft, Cloud, CloudDownload, CloudUpload, Database, RefreshCcw, ShieldAlert } from 'lucide-react-native';
+import { Cloud, CloudDownload, CloudUpload, Database, RefreshCcw, ShieldAlert } from 'lucide-react-native';
 import { useState } from 'react';
-import { ActivityIndicator, Alert as RNAlert, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
-import { Screen } from '@/components/Screen';
-import { applyMergeSync, detectConflict, downloadRawBackup, probeRemoteFile, setActiveSyncConfig, testConnection, uploadBackup, type SyncConfig } from '@/services/sync-service';
+import { StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActionButton } from '@/components/shared/ActionButton';
+import { SimpleMenuRow } from '@/components/shared/SimpleMenuRow';
+import { SurfaceGroup } from '@/components/shared/SurfaceGroup';
+import { backupPrivacyScope, disclosureText, formatSettingsTimestamp } from '@/components/settings/BackupCounts';
+import { SettingsPage } from '@/components/settings/SettingsPage';
+import { useSyncOperation } from '@/components/settings/SyncDraftDecision';
+import { downloadSync, mergeSync, readSyncPreview, uploadSync } from '@/components/settings/sync-actions';
+import { backupDisclosure } from '@/services/backup-service';
+import { detectConflict, probeRemoteFile, setActiveSyncConfig, testConnection } from '@/services/sync-service';
 import { useUserStore } from '@/stores/user-store';
-import { colors, radii, spacing, typography } from '@/theme/tokens';
+import type { AppearanceColors } from '@/theme/appearance';
+import { useAppearance } from '@/theme/appearance-context';
+import { appearanceTokens } from '@/theme/tokens';
+
+const { radii, spacing, typography } = appearanceTokens;
 
 export default function SyncScreen() {
   const router = useRouter();
-  const importBackup = useUserStore((state) => state.importBackup);
+  const { theme: { colors, scheme } } = useAppearance();
+  const styles = makeStyles(colors);
   const lastSyncedAt = useUserStore((state) => state.lastSyncedAt);
   const lastRemoteModified = useUserStore((state) => state.lastRemoteModified);
-  const setSyncMeta = useUserStore((state) => state.setSyncMeta);
-  const getState = useUserStore.getState;
-
+  const localSummary = useUserStore((state) => disclosureText(backupDisclosure(state)));
   const [baseUrl, setBaseUrl] = useState('');
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
-  const [busy, setBusy] = useState<'test' | 'upload' | 'download' | 'merge' | null>(null);
-  const [message, setMessage] = useState<{ kind: 'ok' | 'error' | 'info'; text: string } | null>(null);
+  const config = { baseUrl, username, password };
+  const { busy, run, feedback } = useSyncOperation(config);
+  const disabled = busy !== null || !baseUrl.trim() || !username.trim() || !password.trim();
 
-  const config = (): SyncConfig => ({ baseUrl, username, password });
+  const handleTest = () => run('test', async ({ isCurrent }) => {
+    const result = await testConnection(config);
+    if (!isCurrent()) return;
+    // 凭据仅保存在会话内存中，供冲突处理页复用。
+    setActiveSyncConfig(config);
+    const writableText = result.writable ? '目录可读，尚未实际写入' : '目录可读，无法核对文件权限';
+    return `连接成功，${writableText}。${result.lastRemoteModified ? `远程备份更新于 ${formatSettingsTimestamp(result.lastRemoteModified)}。` : '暂未读取到远程备份更新时间。'}`;
+  });
 
-  const flash = (kind: 'ok' | 'error' | 'info', text: string) => setMessage({ kind, text });
-
-  const confirmWeb = (title: string, messageText: string, onConfirm: () => void) => {
-    if (Platform.OS === 'web' && typeof window !== 'undefined') {
-      if (window.confirm(`${title}\n\n${messageText}`)) onConfirm();
+  const handleOverwrite = (action: 'upload' | 'download') => run(action, async (request) => {
+    setActiveSyncConfig(config);
+    const info = await probeRemoteFile(config);
+    if (!request.isCurrent()) return;
+    if (detectConflict(info, lastSyncedAt).remoteChangedSinceLastSync) {
+      router.push('/settings/sync-conflict');
       return;
     }
-    RNAlert.alert(title, messageText, [
-      { text: '取消', style: 'cancel' },
-      { text: '确认', onPress: onConfirm },
-    ]);
-  };
+    if (action === 'upload' && !info.exists) return uploadSync(config, request, null);
+    const preview = await readSyncPreview(config, info.lastModified);
+    if (!request.isCurrent()) return;
+    return action === 'upload' ? uploadSync(config, request, preview) : downloadSync(config, request, preview);
+  });
 
-  const handleTest = async () => {
-    try {
-      setBusy('test');
-      const result = await testConnection(config());
-      // 凭据仅保存在会话内存中，供冲突处理页复用，不落盘、不参与持久化
-      setActiveSyncConfig(config());
-      const writableText = result.writable ? '目录可读且可写入' : '目录可读，但当前不能写入（可能只读）';
-      flash('ok', `连接成功：${writableText}${result.lastRemoteModified ? `。远程备份更新于 ${result.lastRemoteModified}` : '。远程还没有备份文件。'}`);
-    } catch (error) {
-      flash('error', error instanceof Error ? error.message : '连接测试失败');
-    } finally {
-      setBusy(null);
-    }
-  };
-
-  const handleUpload = async () => {
-    try {
-      setBusy('upload');
-      setActiveSyncConfig(config());
-      const info = await probeRemoteFile(config());
-      const conflict = detectConflict(info, lastSyncedAt);
-      if (conflict.remoteChangedSinceLastSync) {
-        flash('info', '远程文件在最近一次同步后发生了变化，为避免覆盖他人数据，请选择保留策略。');
-        router.push('/settings/sync-conflict');
-        return;
-      }
-      const now = new Date().toISOString();
-      await uploadBackup(getState(), config(), now);
-      // 上传成功：本地与远程一致，记录远程文件最后修改时间
-      setSyncMeta(now, info.lastModified ?? now);
-      flash('ok', `上传成功，远程备份已更新（包含 ${getState().plans.length} 个计划）。`);
-    } catch (error) {
-      flash('error', error instanceof Error ? error.message : '上传失败');
-    } finally {
-      setBusy(null);
-    }
-  };
-
-  const handleDownload = async () => {
-    try {
-      setBusy('download');
-      setActiveSyncConfig(config());
-      const raw = await downloadRawBackup(config());
-      const summary = summarize(raw);
-      const info = await probeRemoteFile(config());
-      const conflict = detectConflict(info, lastSyncedAt);
-      confirmWeb(
-        '下载并覆盖',
-        conflict.remoteChangedSinceLastSync
-          ? `远程包含 ${summary.plans} 个计划、${summary.logs} 条记录，且在最近一次同步后有更新。直接用远程覆盖可能丢失本地新数据，建议先选择保留策略。确定仍要覆盖吗？`
-          : `远程包含 ${summary.plans} 个计划、${summary.logs} 条记录。下载会用远程内容覆盖本地训练数据，且不可撤销。确定继续吗？`,
-        () => {
-          if (conflict.remoteChangedSinceLastSync) {
-            router.push('/settings/sync-conflict');
-            return;
-          }
-          try {
-            const applied = importBackup(raw);
-            const now = new Date().toISOString();
-            setSyncMeta(now, info.lastModified ?? now);
-            flash('ok', `下载并应用成功：${applied.plans} 个计划、${applied.logs} 条记录。`);
-          } catch (error) {
-            flash('error', error instanceof Error ? error.message : '远程内容无效，无法应用。');
-          }
-        },
-      );
-    } catch (error) {
-      flash('error', error instanceof Error ? error.message : '下载失败');
-    } finally {
-      setBusy(null);
-    }
-  };
-
-  const handleMerge = async () => {
-    try {
-      setBusy('merge');
-      setActiveSyncConfig(config());
-      const now = new Date().toISOString();
-      await applyMergeSync(getState(), config(), now);
-      setSyncMeta(now, now);
-      flash('ok', '合并完成：远程与本地数据已按动作 ID 去重合并，并重新上传。');
-    } catch (error) {
-      flash('error', error instanceof Error ? error.message : '合并失败');
-    } finally {
-      setBusy(null);
-    }
-  };
+  const handleMerge = () => run('merge', (request) => {
+    setActiveSyncConfig(config);
+    return mergeSync(config, request);
+  });
 
   return (
-    <Screen scroll contentStyle={styles.content}>
-      <View style={styles.nav}>
-        <Pressable accessibilityLabel="返回" onPress={() => router.back()} style={styles.navButton}><ArrowLeft color={colors.text} size={21} /></Pressable>
-        <Text style={styles.navTitle}>远程同步</Text>
-        <View style={styles.navSpace} />
-      </View>
+    <SettingsPage title="远程同步" description="用自己的 WebDAV 保管训练备份。凭据仅服务本次会话。">
+      <SurfaceGroup style={styles.group}>
+        <View style={styles.field}>
+          <Text style={styles.label}>WebDAV 地址</Text>
+          <TextInput editable={!busy} keyboardAppearance={scheme} accessibilityLabel="WebDAV 地址" autoCapitalize="none" autoCorrect={false} keyboardType="url" onChangeText={setBaseUrl} placeholder="https://example.com/remote.php/dav/files/用户名/" placeholderTextColor={colors.textSecondary} style={styles.input} value={baseUrl} />
+        </View>
+        <View style={styles.field}>
+          <Text style={styles.label}>用户名</Text>
+          <TextInput editable={!busy} keyboardAppearance={scheme} accessibilityLabel="用户名" autoCapitalize="none" autoCorrect={false} onChangeText={setUsername} placeholder="WebDAV 用户名" placeholderTextColor={colors.textSecondary} style={styles.input} value={username} />
+        </View>
+        <View style={styles.field}>
+          <Text style={styles.label}>密码 / 应用密码</Text>
+          <TextInput editable={!busy} keyboardAppearance={scheme} accessibilityLabel="密码" autoCapitalize="none" autoComplete="off" autoCorrect={false} onChangeText={setPassword} placeholder="WebDAV 密码" placeholderTextColor={colors.textSecondary} secureTextEntry style={styles.input} value={password} />
+        </View>
 
-      <Text style={styles.eyebrow}>WEBDAV SYNC</Text>
-      <Text style={styles.title}>WebDAV 同步</Text>
-      <Text style={styles.intro}>把你自己的 WebDAV 地址、用户名和密码填在这里。没有账号体系，数据直接存到你指定的远程目录；同步只在你手动触发时执行，不会在后台自动进行。</Text>
+        <ActionButton style={styles.test} disabled={disabled} onPress={handleTest}>{busy === 'test' ? '正在测试…' : '测试连接'}</ActionButton>
+      </SurfaceGroup>
 
-      <View style={styles.field}>
-        <Text style={styles.label}>WebDAV 地址</Text>
-        <TextInput accessibilityLabel="WebDAV 地址" autoCapitalize="none" autoCorrect={false} keyboardType="url" onChangeText={setBaseUrl} placeholder="https://example.com/remote.php/dav/files/用户名/" placeholderTextColor={colors.textDim} style={styles.input} value={baseUrl} />
-      </View>
-      <View style={styles.field}>
-        <Text style={styles.label}>用户名</Text>
-        <TextInput accessibilityLabel="用户名" autoCapitalize="none" autoCorrect={false} onChangeText={setUsername} placeholder="WebDAV 用户名" placeholderTextColor={colors.textDim} style={styles.input} value={username} />
-      </View>
-      <View style={styles.field}>
-        <Text style={styles.label}>密码 / 应用密码</Text>
-        <TextInput accessibilityLabel="密码" autoCapitalize="none" autoCorrect={false} onChangeText={setPassword} placeholder="WebDAV 密码" placeholderTextColor={colors.textDim} secureTextEntry style={styles.input} value={password} />
-      </View>
-
-      <Pressable
-        accessibilityRole="button"
-        disabled={busy !== null || !baseUrl.trim() || !username.trim() || !password.trim()}
-        onPress={handleTest}
-        style={[styles.secondaryButton, (busy !== null || !baseUrl.trim() || !username.trim() || !password.trim()) && styles.buttonDisabled]}
-      >
-        {busy === 'test' ? <ActivityIndicator color={colors.cyan} size="small" /> : null}
-        <Text style={styles.secondaryButtonText}>测试连接</Text>
-      </Pressable>
-
-      <View style={styles.statusCard}>
+      <SurfaceGroup style={styles.group}>
         <View style={styles.statusHeader}>
-          <Cloud color={colors.signal} size={17} />
-          <Text style={styles.statusTitle}>同步状态</Text>
+          <Cloud color={colors.actionPrimary} size={17} accessible={false} />
+          <Text accessibilityRole="header" style={styles.statusTitle}>同步状态</Text>
         </View>
-        <Text style={styles.statusLine}>上次同步：{lastSyncedAt ? formatSyncTime(lastSyncedAt) : '从未同步'}</Text>
-        <Text style={styles.statusLine}>远程文件：{lastRemoteModified ? `更新于 ${lastRemoteModified}` : '未知'}</Text>
-      </View>
+        <Text style={styles.statusLine}>上次同步 {lastSyncedAt ? formatSettingsTimestamp(lastSyncedAt) : '从未同步'}</Text>
+        <Text style={styles.statusLine}>远程备份更新 {formatSettingsTimestamp(lastRemoteModified)}</Text>
+        <Text style={styles.statusLine}>本机 {localSummary}</Text>
+        <Text style={styles.statusLine}>{backupPrivacyScope}</Text>
+        <Text style={styles.statusLine}>合并或上传会将已删除会话的标识传到远端。下载只更新本机。其他设备同步前仍可能保留副本。</Text>
+        <Text style={styles.statusLine}>合并前会核对两端数据和草稿。</Text>
+        <ActionButton tone="primary" icon={RefreshCcw} disabled={disabled} onPress={handleMerge} style={styles.test}>{busy === 'merge' ? '正在同步…' : '合并同步'}</ActionButton>
+      </SurfaceGroup>
 
-      <View style={styles.actionRow}>
-        <ActionCard
-          disabled={busy !== null || !baseUrl.trim() || !username.trim() || !password.trim()}
-          icon={CloudUpload}
-          loading={busy === 'upload'}
-          meta="把本地数据写入远程固定文件"
-          onPress={handleUpload}
-          title="上传到远程"
-        />
-        <ActionCard
-          disabled={busy !== null || !baseUrl.trim() || !username.trim() || !password.trim()}
-          icon={CloudDownload}
-          loading={busy === 'download'}
-          meta="下载远程内容并覆盖本地"
-          onPress={handleDownload}
-          title="下载到本地"
-        />
-      </View>
+      <SurfaceGroup style={styles.menu}>
+        <SimpleMenuRow icon={ShieldAlert} label="处理冲突" disabled={disabled}
+          onPress={() => { setActiveSyncConfig(config); router.push('/settings/sync-conflict'); }} />
+        <SimpleMenuRow icon={Database} label="前往数据备份，导出本机 JSON" onPress={() => router.push('/settings/backup')} last />
+      </SurfaceGroup>
 
-      <View style={styles.actionRow}>
-        <ActionCard
-          disabled={busy !== null || !baseUrl.trim() || !username.trim() || !password.trim()}
-          icon={RefreshCcw}
-          loading={busy === 'merge'}
-          meta="两端数据按 ID 合并，重复项去重"
-          onPress={handleMerge}
-          title="合并同步"
-        />
-        <ActionCard
-          disabled={busy !== null || !baseUrl.trim() || !username.trim() || !password.trim()}
-          icon={ShieldAlert}
-          meta="远程已变时选择保留哪端"
-          onPress={() => { setActiveSyncConfig(config()); router.push('/settings/sync-conflict'); }}
-          title="处理冲突"
-        />
-      </View>
+      {feedback}
 
-      {message ? (
-        <View style={[styles.message, message.kind === 'ok' ? styles.messageOk : message.kind === 'error' ? styles.messageError : styles.messageInfo]}>
-          <Text style={styles.messageText}>{message.text}</Text>
+      <SurfaceGroup style={styles.group}>
+        <Text accessibilityRole="header" style={styles.statusTitle}>覆盖操作</Text>
+        <Text style={styles.statusLine}>上传会整份替换远端备份，下载会整份替换本机数据。</Text>
+        <View style={styles.actionRow}>
+          <ActionButton tone="danger" disabled={disabled} style={styles.pairedAction} icon={CloudUpload}
+            onPress={() => void handleOverwrite('upload')}>{busy === 'upload' ? '正在上传…' : '上传到远程'}</ActionButton>
+          <ActionButton tone="danger" disabled={disabled} style={styles.pairedAction} icon={CloudDownload}
+            onPress={() => void handleOverwrite('download')}>{busy === 'download' ? '正在下载…' : '下载到本地'}</ActionButton>
         </View>
-      ) : null}
+      </SurfaceGroup>
 
-      <Pressable accessibilityRole="button" onPress={() => router.push('/settings/backup')} style={styles.backupLink}>
-        <Database color={colors.textDim} size={15} />
-        <Text style={styles.backupLinkText}>想使用本机 JSON 导入导出？前往数据备份</Text>
-      </Pressable>
-
-      <Text style={styles.disclaimer}>同步内容与本地备份一致，包含计划、打卡记录、跳过记录、收藏与个性化设置。远程文件固定名为 kinetic-atlas-backup.json。请只在信任的服务器填写凭据；凭据不会上传到除该服务器外的任何地方。</Text>
-    </Screen>
+      <Text style={styles.disclaimer}>备份包含训练草稿、计划、组合、记录与偏好。草稿保留本次条件和组内数值，不含场地名称。场地档案、短练预设、进阶规则和约定只留在本机。两端的组合删除记录会保留。请只向信任的 WebDAV 服务器提供凭据。</Text>
+    </SettingsPage>
   );
 }
 
-function summarize(raw: string): { plans: number; logs: number } {
-  try {
-    const parsed = JSON.parse(raw) as { data?: { plans?: unknown[]; workoutLogs?: unknown[] } };
-    return { plans: parsed?.data?.plans?.length ?? 0, logs: parsed?.data?.workoutLogs?.length ?? 0 };
-  } catch {
-    return { plans: 0, logs: 0 };
-  }
-}
-
-function formatSyncTime(iso: string): string {
-  try {
-    const date = new Date(iso);
-    return `${date.getFullYear()}-${(date.getMonth() + 1).toString().padStart(2, '0')}-${date.getDate().toString().padStart(2, '0')} ${date.getHours().toString().padStart(2, '0')}:${date.getMinutes().toString().padStart(2, '0')}`;
-  } catch {
-    return iso;
-  }
-}
-
-function ActionCard({ icon: Icon, title, meta, onPress, disabled, loading }: { icon: typeof CloudUpload; title: string; meta: string; onPress: () => void; disabled: boolean; loading?: boolean }) {
-  return (
-    <Pressable accessibilityRole="button" disabled={disabled || loading} onPress={onPress} style={[styles.actionCard, disabled && styles.buttonDisabled]}>
-      {loading ? <ActivityIndicator color={colors.signal} size="small" /> : <Icon color={colors.signal} size={20} />}
-      <Text style={styles.actionCardTitle}>{title}</Text>
-      <Text style={styles.actionCardMeta}>{meta}</Text>
-    </Pressable>
-  );
-}
-
-const styles = StyleSheet.create({
-  content: { paddingHorizontal: spacing.lg, paddingTop: spacing.sm },
-  nav: { height: 46, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: spacing.md },
-  navButton: { width: 42, height: 42, borderRadius: 14, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
-  navTitle: { ...typography.label, color: colors.textMuted, fontSize: 13 },
-  navSpace: { width: 42 },
-  eyebrow: { ...typography.data, color: colors.signal, fontSize: 10 },
-  title: { ...typography.display, color: colors.text, fontSize: 31, marginTop: 4 },
-  intro: { ...typography.body, color: colors.textMuted, fontSize: 13, lineHeight: 20, marginTop: spacing.sm, maxWidth: 520 },
-  field: { marginTop: spacing.lg },
-  label: { ...typography.label, color: colors.textMuted, fontSize: 12, marginBottom: spacing.sm },
-  input: { height: 50, borderRadius: radii.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface, color: colors.text, paddingHorizontal: spacing.lg, fontSize: 15 },
-  secondaryButton: { marginTop: spacing.lg, height: 44, borderRadius: radii.pill, borderWidth: 1, borderColor: colors.cyan, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: spacing.sm },
-  secondaryButtonText: { ...typography.label, color: colors.cyan, fontSize: 13 },
-  buttonDisabled: { opacity: 0.45 },
-  statusCard: { marginTop: spacing.lg, padding: spacing.lg, borderRadius: radii.lg, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface },
+const makeStyles = (colors: AppearanceColors) => StyleSheet.create({
+  field: { gap: spacing.xs },
+  label: { ...typography.body, color: colors.textPrimary },
+  input: { ...typography.body, minHeight: 48, borderRadius: radii.control, borderWidth: 1, borderColor: colors.controlBorder, backgroundColor: colors.surfaceInset, color: colors.textPrimary, paddingHorizontal: spacing.md },
+  test: { marginTop: spacing.xs },
+  group: { marginTop: spacing.lg, padding: spacing.lg, gap: spacing.sm },
+  menu: { marginVertical: spacing.lg },
   statusHeader: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  statusTitle: { ...typography.title, color: colors.text, fontSize: 14 },
-  statusLine: { ...typography.body, color: colors.textMuted, fontSize: 11, marginTop: spacing.sm },
-  actionRow: { flexDirection: 'row', gap: spacing.md, marginTop: spacing.lg },
-  actionCard: { flex: 1, alignItems: 'center', gap: spacing.sm, padding: spacing.lg, borderRadius: radii.lg, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface },
-  actionCardTitle: { ...typography.label, color: colors.text, fontSize: 14, marginTop: spacing.xs },
-  actionCardMeta: { ...typography.body, color: colors.textDim, fontSize: 10, lineHeight: 14, textAlign: 'center' },
-  message: { marginTop: spacing.lg, padding: spacing.md, borderRadius: radii.md, borderWidth: 1, backgroundColor: colors.surface },
-  messageOk: { borderColor: colors.signal },
-  messageError: { borderColor: colors.danger },
-  messageInfo: { borderColor: colors.cyan },
-  messageText: { ...typography.body, color: colors.text, fontSize: 12, lineHeight: 18 },
-  backupLink: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginTop: spacing.lg },
-  backupLinkText: { ...typography.label, color: colors.textDim, fontSize: 11 },
-  disclaimer: { ...typography.body, color: colors.textDim, fontSize: 10, lineHeight: 15, marginTop: spacing.xxl },
+  statusTitle: { ...typography.section, color: colors.textPrimary },
+  statusLine: { ...typography.supporting, color: colors.textSecondary },
+  actionRow: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
+  pairedAction: { flexGrow: 1, flexBasis: 124 },
+  disclaimer: { ...typography.supporting, color: colors.textSecondary, marginTop: spacing.lg },
 });

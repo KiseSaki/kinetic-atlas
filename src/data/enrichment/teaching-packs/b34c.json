@@ -1,0 +1,2166 @@
+{
+  "version": 1,
+  "pack": "B34c",
+  "status": "pending",
+  "origin": "机器对照本地数据与既有目录后起草，待人工逐字段复核。",
+  "entries": [
+    {
+      "exerciseId": "0496",
+      "nameCheck": {
+        "assessment": "needs-review",
+        "note": "“反向腿弯举（长凳支撑）”符合英文名称，但 bench support 未区分胸腹俯卧长凳与以膝、小腿和踝为支撑的器械演示。",
+        "evidence": [
+          "raw:name",
+          "catalog:chineseName",
+          "raw:instruction_steps.en.0",
+          "raw:instruction_steps.en.1",
+          "raw:instruction_steps.en.2",
+          "media:gif_url"
+        ]
+      },
+      "contentCheck": {
+        "note": "中英文都让髋部贴在凳边、上身固定后屈膝。GIF 则固定足踝和小腿，在支撑垫上让躯干向前下降及回起；移动的身体部位和起始支点均不同。",
+        "publicConflict": true,
+        "evidence": [
+          "raw:instruction_steps.en.0",
+          "raw:instruction_steps.en.1",
+          "raw:instruction_steps.en.2",
+          "raw:instruction_steps.en.3",
+          "raw:instruction_steps.zh.0",
+          "raw:instruction_steps.zh.2",
+          "media:gif_url"
+        ]
+      },
+      "fields": {
+        "steps": {
+          "status": "missing",
+          "reason": "文字是胸腹支撑、下肢移动；演示为下肢支撑和躯干移动，需确定教学版本。"
+        },
+        "coachingCues": {
+          "status": "missing",
+          "reason": "支撑条件相反，无法共用身体固定点和控制幅度提示。"
+        },
+        "commonMistakes": {
+          "status": "missing",
+          "reason": "不能把文字要求躯干不动直接用作纠正演示的下落动作。"
+        },
+        "equipment": {
+          "status": "pending",
+          "value": [
+            "原文列自重和可抓握的长凳；GIF 使用腿部承托与踝部固定结构。当前资料未给示范器械设置。"
+          ],
+          "evidence": [
+            "raw:equipment",
+            "raw:instruction_steps.en.0",
+            "raw:instruction_steps.en.1",
+            "media:gif_url"
+          ]
+        }
+      },
+      "relations": {
+        "regressions": {
+          "items": [],
+          "gap": "未确认负重和支点前，降低难度的方法依动作版本而不同。"
+        },
+        "progressions": {
+          "items": [],
+          "gap": "缺与所示踝固定结构对应的明确更难方案。"
+        },
+        "alternatives": {
+          "items": [
+            {
+              "id": "0586",
+              "status": "hold",
+              "origin": "new",
+              "targetStep": 3,
+              "note": "俯卧器械主动屈膝可以对照文字版本，但躯干支撑与 GIF 的器械跪位不同。"
+            },
+            {
+              "id": "0696",
+              "status": "hold",
+              "origin": "new",
+              "targetStep": 3,
+              "note": "目标文字与演示也存在仰卧和跪姿差异，需先分别核对两条。"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "exerciseId": "0055",
+      "nameCheck": {
+        "assessment": "consistent",
+        "note": "barbell lying close-grip press 对应杠铃仰卧窄握推举；原文给的握距以双手约肩宽描述。",
+        "evidence": [
+          "raw:name",
+          "catalog:chineseName",
+          "raw:instruction_steps.en.0",
+          "raw:instruction_steps.en.1",
+          "media:gif_url"
+        ]
+      },
+      "contentCheck": {
+        "note": "原中译把 close grip 写作“紧紧握住”，没有把握距与用力握紧区分。原文写从架上取杆，演示可见杠铃架和仰卧推起、下放，未展示取杆。画面也不能精确判定握距。",
+        "publicConflict": false,
+        "evidence": [
+          "raw:instruction_steps.en.0",
+          "raw:instruction_steps.en.1",
+          "raw:instruction_steps.en.2",
+          "raw:instruction_steps.en.3",
+          "raw:instruction_steps.en.4",
+          "raw:instruction_steps.zh.1",
+          "media:gif_url"
+        ]
+      },
+      "fields": {
+        "steps": {
+          "status": "pending",
+          "value": [
+            "仰卧凳面，双脚有支撑，双手约与肩同宽握住杠铃，从架上把杠稳定到胸部上方。",
+            "屈肘控制下放，手肘靠近身体；到胸部位置短停，再将杠推回。"
+          ],
+          "evidence": [
+            "raw:instruction_steps.en.0",
+            "raw:instruction_steps.en.1",
+            "raw:instruction_steps.en.2",
+            "raw:instruction_steps.en.3",
+            "raw:instruction_steps.en.4"
+          ]
+        },
+        "coachingCues": {
+          "status": "pending",
+          "value": [
+            "开始前先核对左右手距杆中心是否一致。下放保持肘靠近身体，重复用同一胸部位置作为落点参考。"
+          ],
+          "evidence": [
+            "raw:instruction_steps.en.1",
+            "raw:instruction_steps.en.2",
+            "raw:instruction_steps.en.3",
+            "raw:instruction_steps.en.4"
+          ]
+        },
+        "commonMistakes": {
+          "status": "pending",
+          "value": [
+            {
+              "mistake": "把“窄握”误读成加大握紧力度，双手位置仍过宽",
+              "reason": "“紧”是中译歧义，原文限定的是杠上两手间距。",
+              "correction": "在取杆前按原文的约肩宽重新定位双手。"
+            }
+          ],
+          "evidence": [
+            "raw:instruction_steps.en.1",
+            "raw:instruction_steps.en.2",
+            "raw:instruction_steps.zh.1"
+          ]
+        },
+        "equipment": {
+          "status": "pending",
+          "value": [
+            "杠铃、承托仰卧的凳面及取杆架。原文没有交代保护架设置和结束回架过程。"
+          ],
+          "evidence": [
+            "raw:equipment",
+            "raw:instruction_steps.en.0",
+            "raw:instruction_steps.en.2",
+            "media:image"
+          ]
+        }
+      },
+      "relations": {
+        "regressions": {
+          "items": [
+            {
+              "id": "0751",
+              "status": "candidate",
+              "origin": "new",
+              "targetStep": 2,
+              "note": "保留窄距卧推和屈肘贴身，史密斯轨道可减少自由杆平衡要求；负荷应各自比较。"
+            }
+          ]
+        },
+        "progressions": {
+          "items": [],
+          "gap": "目录没有明确延续同一凳位和近肩宽握距的难度层级，不能仅以握法命名排进阶。"
+        },
+        "alternatives": {
+          "items": [
+            {
+              "id": "0030",
+              "status": "candidate",
+              "origin": "new",
+              "targetStep": 2,
+              "note": "器械、姿势和胸侧下放接近，目标原文的握距略窄于肩宽。"
+            },
+            {
+              "id": "0259",
+              "status": "candidate",
+              "origin": "new",
+              "targetStep": 2,
+              "note": "同主目标与窄距水平推，改为撑地自重并改变躯干支撑。"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "exerciseId": "0360",
+      "nameCheck": {
+        "assessment": "consistent",
+        "note": "“哑铃单臂肩推举”保留英文主动作，v. 2 为版本编号。英文步骤和演示记录均可补上站姿。",
+        "evidence": [
+          "raw:name",
+          "catalog:chineseName",
+          "raw:instruction_steps.en.0",
+          "raw:instruction_steps.en.1",
+          "media:gif_url"
+        ]
+      },
+      "contentCheck": {
+        "note": "原始中英文均写单手肩高出发、掌心朝前、垂直推起、慢放回肩高后换手。演示空闲手在腰侧，未体现它是强制设置。",
+        "publicConflict": false,
+        "evidence": [
+          "raw:instruction_steps.en.0",
+          "raw:instruction_steps.en.1",
+          "raw:instruction_steps.en.2",
+          "raw:instruction_steps.en.3",
+          "raw:instruction_steps.zh.2",
+          "media:gif_url"
+        ]
+      },
+      "fields": {
+        "steps": {
+          "status": "pending",
+          "value": [
+            "站稳，将一只哑铃举到同侧肩高，掌心向前。",
+            "控住躯干向头顶推起，短停，缓慢回到同侧肩高。完成该侧次数再换手。"
+          ],
+          "evidence": [
+            "raw:instruction_steps.en.0",
+            "raw:instruction_steps.en.1",
+            "raw:instruction_steps.en.2",
+            "raw:instruction_steps.en.3"
+          ]
+        },
+        "coachingCues": {
+          "status": "pending",
+          "value": [
+            "上推和回程保持胸廓与骨盆方向稳定，回到与起点相同的肩高，不用追求把另一侧也抬高。"
+          ],
+          "evidence": [
+            "raw:instruction_steps.en.0",
+            "raw:instruction_steps.en.1",
+            "raw:instruction_steps.en.2",
+            "media:gif_url"
+          ]
+        },
+        "commonMistakes": {
+          "status": "pending",
+          "value": [
+            {
+              "mistake": "为了举高让躯干向空手侧倾斜",
+              "reason": "把原步骤的垂直上推变成借躯干位置变化的动作。",
+              "correction": "减轻哑铃重量，确认能从肩高上推并回到同一侧肩高。"
+            }
+          ],
+          "evidence": [
+            "raw:instruction_steps.en.0",
+            "raw:instruction_steps.en.1",
+            "raw:instruction_steps.en.2"
+          ]
+        },
+        "equipment": {
+          "status": "pending",
+          "value": [
+            "一只哑铃和足够把手臂举过头的空间。"
+          ],
+          "evidence": [
+            "raw:equipment",
+            "raw:instruction_steps.en.0",
+            "raw:instruction_steps.en.1"
+          ]
+        }
+      },
+      "relations": {
+        "regressions": {
+          "items": [
+            {
+              "id": "0603",
+              "status": "candidate",
+              "origin": "new",
+              "targetStep": 2,
+              "note": "同为肩高开始向上推，改成有靠背和固定轨迹的坐姿机器；不复制原动作的单侧站姿条件。"
+            }
+          ]
+        },
+        "progressions": {
+          "items": [],
+          "gap": "缺可直接比较的站姿单臂同轨迹高难变式。"
+        },
+        "alternatives": {
+          "items": [
+            {
+              "id": "0405",
+              "status": "candidate",
+              "origin": "new",
+              "targetStep": 2,
+              "note": "同为肩高起始的哑铃过顶推，改为坐姿双手。"
+            },
+            {
+              "id": "0361",
+              "status": "hold",
+              "origin": "new",
+              "targetStep": 1,
+              "note": "英文原文基本一致，仅版本号不同，未找到造成独立训练等级或明确替代差异的证据。"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "exerciseId": "0974",
+      "nameCheck": {
+        "assessment": "consistent",
+        "note": "band close-grip pulldown 对应弹力带窄握高位下拉，原文给到约肩宽；名称不自行指定站着或坐着。",
+        "evidence": [
+          "raw:name",
+          "catalog:chineseName",
+          "raw:instruction_steps.en.0",
+          "raw:instruction_steps.en.1",
+          "raw:instruction_steps.en.3",
+          "media:gif_url"
+        ]
+      },
+      "contentCheck": {
+        "note": "中英文字是面向高处锚点站立、后退产生预拉力。GIF 在方凳坐姿、双脚着地，以双手将带拉向上胸。姿势和取预拉力的方法不可合并。",
+        "publicConflict": true,
+        "evidence": [
+          "raw:instruction_steps.en.0",
+          "raw:instruction_steps.en.1",
+          "raw:instruction_steps.en.2",
+          "raw:instruction_steps.en.3",
+          "raw:instruction_steps.en.4",
+          "raw:instruction_steps.zh.1",
+          "raw:instruction_steps.zh.2",
+          "media:gif_url"
+        ]
+      },
+      "fields": {
+        "steps": {
+          "status": "pending",
+          "value": [
+            "两份资料都从高处固定的弹力带向胸前下拉。屈肘将手拉近胸前，短停后受控回位。站立或坐下及起始张力按实际版本复核。"
+          ],
+          "evidence": [
+            "raw:instruction_steps.en.0",
+            "raw:instruction_steps.en.3",
+            "raw:instruction_steps.en.4",
+            "media:gif_url"
+          ]
+        },
+        "coachingCues": {
+          "status": "missing",
+          "reason": "尚未确认站姿后退与坐姿方凳中哪个是本条固定版本，勿合成锚点距离和拉力提示。"
+        },
+        "commonMistakes": {
+          "status": "pending",
+          "value": [
+            {
+              "mistake": "拉到胸前后突然放手或任弹力带拉回",
+              "reason": "失去了两份资料对应的回程控制。",
+              "correction": "持稳带子，让双手沿路线逐步回到起点。"
+            }
+          ],
+          "evidence": [
+            "raw:instruction_steps.en.3",
+            "raw:instruction_steps.en.4",
+            "media:gif_url"
+          ]
+        },
+        "equipment": {
+          "status": "pending",
+          "value": [
+            "可承载弹力带张力的高位固定点与弹力带。演示还用方凳，文字版配置未写凳。"
+          ],
+          "evidence": [
+            "raw:equipment",
+            "raw:instruction_steps.en.0",
+            "raw:instruction_steps.en.1",
+            "raw:instruction_steps.en.2",
+            "media:gif_url"
+          ]
+        }
+      },
+      "relations": {
+        "regressions": {
+          "items": [],
+          "gap": "站距和坐姿支撑尚未统一，不能据此给出同姿势的低难变式。"
+        },
+        "progressions": {
+          "items": [],
+          "gap": "缺同一体位且条件可比的难度进阶材料。"
+        },
+        "alternatives": {
+          "items": [
+            {
+              "id": "0673",
+              "status": "candidate",
+              "origin": "new",
+              "targetStep": 3,
+              "note": "同为主练背阔肌的反握垂直拉，目标有机座与压腿支撑，阻力不来自弹力带。"
+            },
+            {
+              "id": "3117",
+              "status": "hold",
+              "origin": "new",
+              "targetStep": 4,
+              "note": "文字吻合坐姿高位带拉，但只和源 GIF 的坐姿版对应，且需核对本条的凳位。"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "exerciseId": "0594",
+      "nameCheck": {
+        "assessment": "consistent",
+        "note": "lever seated calf raise 对应固定器械坐姿提踵。",
+        "evidence": [
+          "raw:name",
+          "catalog:chineseName",
+          "raw:instruction_steps.en.0",
+          "raw:instruction_steps.en.3",
+          "media:gif_url"
+        ]
+      },
+      "contentCheck": {
+        "note": "英文和中文写“膝盖稍弯、脚掌踏平”作为初始调座条件，随后脚跟悬空。演示的屈膝接近直角、腿上有压垫，原文字没有说明该压垫。共同部分是以前脚掌为支撑提踵。",
+        "publicConflict": true,
+        "evidence": [
+          "raw:instruction_steps.en.0",
+          "raw:instruction_steps.en.1",
+          "raw:instruction_steps.en.2",
+          "raw:instruction_steps.en.3",
+          "raw:instruction_steps.en.4",
+          "raw:instruction_steps.zh.0",
+          "media:gif_url"
+        ]
+      },
+      "fields": {
+        "steps": {
+          "status": "pending",
+          "value": [
+            "坐姿把前脚掌放在踏板上，使脚跟能沿边缘上下移动。扶稳把手后主动抬高脚跟，短停，再控制下放。"
+          ],
+          "evidence": [
+            "raw:instruction_steps.en.1",
+            "raw:instruction_steps.en.2",
+            "raw:instruction_steps.en.3",
+            "raw:instruction_steps.en.4",
+            "media:gif_url"
+          ]
+        },
+        "coachingCues": {
+          "status": "pending",
+          "value": [
+            "在提踵和回程中保留前脚掌的接触点，由脚跟升降带动杠杆。按实际器械核对压垫和膝角。"
+          ],
+          "evidence": [
+            "raw:instruction_steps.en.1",
+            "raw:instruction_steps.en.3",
+            "raw:instruction_steps.en.4",
+            "media:gif_url"
+          ]
+        },
+        "commonMistakes": {
+          "status": "pending",
+          "value": [
+            {
+              "mistake": "脚跟下落时带着前脚掌在踏板上滑动",
+              "reason": "改变了前脚掌支点，不能沿同一行程再抬脚跟。",
+              "correction": "先停住并恢复前脚掌支撑，再从可控制的范围开始。"
+            }
+          ],
+          "evidence": [
+            "raw:instruction_steps.en.1",
+            "raw:instruction_steps.en.3",
+            "raw:instruction_steps.en.4"
+          ]
+        },
+        "equipment": {
+          "status": "pending",
+          "value": [
+            "坐姿提踵固定机、踏板和稳定用把手；GIF 另可见腿上压垫和挂片杠杆，压垫摆位按不同机型复核。"
+          ],
+          "evidence": [
+            "raw:equipment",
+            "raw:instruction_steps.en.0",
+            "raw:instruction_steps.en.1",
+            "raw:instruction_steps.en.2",
+            "media:gif_url"
+          ]
+        }
+      },
+      "relations": {
+        "regressions": {
+          "items": [],
+          "gap": "可选择机器自身适当负荷，现无证据把另一个坐姿变式固定安排为更易。"
+        },
+        "progressions": {
+          "items": [],
+          "gap": "改变坐姿或压垫机构会改变负荷，现有资料没有可比的进阶条件。"
+        },
+        "alternatives": {
+          "items": [
+            {
+              "id": "1379",
+              "status": "candidate",
+              "origin": "new",
+              "targetStep": 3,
+              "note": "同为坐姿前脚掌支撑与提踵，以大腿上的哑铃提供阻力。"
+            },
+            {
+              "id": "0088",
+              "status": "candidate",
+              "origin": "new",
+              "targetStep": 3,
+              "note": "同为坐姿提踵，用大腿上的杠铃替代压垫杠杆，负重稳定条件不同。"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "exerciseId": "0583",
+      "nameCheck": {
+        "assessment": "consistent",
+        "note": "lever kneeling twist 对应固定器械跪姿转体，但名称没有说明肩带或膝托哪一部分转动。",
+        "evidence": [
+          "raw:name",
+          "catalog:chineseName",
+          "raw:instruction_steps.en.0",
+          "raw:instruction_steps.en.2",
+          "media:gif_url"
+        ]
+      },
+      "contentCheck": {
+        "note": "文字用“将躯干扭向一侧”描述动作。GIF 中上身靠在前方支撑并扶住把手，跪垫连同膝和骨盆转向侧方，上身相对固定。转动部件和支撑要求需核对机型。",
+        "publicConflict": true,
+        "evidence": [
+          "raw:instruction_steps.en.0",
+          "raw:instruction_steps.en.1",
+          "raw:instruction_steps.en.2",
+          "raw:instruction_steps.en.3",
+          "raw:instruction_steps.en.4",
+          "raw:instruction_steps.zh.2",
+          "media:gif_url"
+        ]
+      },
+      "fields": {
+        "steps": {
+          "status": "missing",
+          "reason": "文字和演示中相对固定的肢段不同，需确认器械结构后再写运动次序。"
+        },
+        "coachingCues": {
+          "status": "missing",
+          "reason": "缺具体机型的跪垫转向、锁止或行程设置，无法限定动作范围和手的支撑方式。"
+        },
+        "commonMistakes": {
+          "status": "missing",
+          "reason": "未确认谁转动、谁固定前，不能把可见身体转动一概判为代偿。"
+        },
+        "equipment": {
+          "status": "pending",
+          "value": [
+            "带跪垫和手柄的转体机；示范可见前方上身支撑及可转动的跪垫。"
+          ],
+          "evidence": [
+            "raw:equipment",
+            "raw:instruction_steps.en.0",
+            "raw:instruction_steps.en.1",
+            "media:gif_url"
+          ]
+        }
+      },
+      "relations": {
+        "regressions": {
+          "items": [],
+          "gap": "该器械的转动部分未明确，无法让不同姿态的转体承担同一退阶任务。"
+        },
+        "progressions": {
+          "items": [],
+          "gap": "未见同器械行程或负重的可比难度层级。"
+        },
+        "alternatives": {
+          "items": [
+            {
+              "id": "2399",
+              "status": "hold",
+              "origin": "new",
+              "targetStep": 2,
+              "note": "绳索坐姿版本由手持把手带动躯干转动，可对照文字要求；与演示的跪托转动不同。"
+            },
+            {
+              "id": "0243",
+              "status": "hold",
+              "origin": "new",
+              "targetStep": 2,
+              "note": "站姿持绳索转躯干，支撑与阻力路径均不同，待源版本确定后再比较。"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "exerciseId": "0311",
+      "nameCheck": {
+        "assessment": "consistent",
+        "note": "“哑铃满罐式侧平举”对应 full can lateral raise。GIF 顶端看见哑铃长轴接近竖直，可作为拇指朝上变式的线索。",
+        "evidence": [
+          "raw:name",
+          "catalog:chineseName",
+          "raw:instruction_steps.en.0",
+          "raw:instruction_steps.en.2",
+          "media:gif_url"
+        ]
+      },
+      "contentCheck": {
+        "note": "两语原文描述起始掌心朝身、微屈肘抬向两侧及慢回程，与普通侧平举原文近似；GIF 上举位置能看到哑铃长轴接近竖直，但资料不支持补写固定的肩胛平面角度。",
+        "publicConflict": false,
+        "evidence": [
+          "raw:instruction_steps.en.0",
+          "raw:instruction_steps.en.1",
+          "raw:instruction_steps.en.2",
+          "raw:instruction_steps.en.3",
+          "raw:instruction_steps.zh.2",
+          "media:gif_url"
+        ]
+      },
+      "fields": {
+        "steps": {
+          "status": "pending",
+          "value": [
+            "站立双手持哑铃，从身体两侧起步，肘微屈并向侧上方抬起。",
+            "控制到手臂接近水平的顶点，按演示核对手持朝向，短停后受控回程。"
+          ],
+          "evidence": [
+            "raw:instruction_steps.en.0",
+            "raw:instruction_steps.en.1",
+            "raw:instruction_steps.en.2",
+            "raw:instruction_steps.en.3",
+            "media:gif_url"
+          ]
+        },
+        "coachingCues": {
+          "status": "pending",
+          "value": [
+            "比较起始和顶端的握姿，演示的侧上方位置哑铃长轴较直，不从截图设定量化角度。检查肘在回程中保持轻屈。"
+          ],
+          "evidence": [
+            "raw:instruction_steps.en.0",
+            "raw:instruction_steps.en.2",
+            "raw:instruction_steps.en.3",
+            "media:gif_url"
+          ]
+        },
+        "commonMistakes": {
+          "status": "pending",
+          "value": [
+            {
+              "mistake": "用摆身惯性把手抛到顶端",
+              "reason": "难以在原文描述的顶端短停，也难以稳定回程。",
+              "correction": "换轻些的哑铃，在两侧都能停住的位置控制回落。"
+            }
+          ],
+          "evidence": [
+            "raw:instruction_steps.en.1",
+            "raw:instruction_steps.en.2",
+            "raw:instruction_steps.en.3"
+          ]
+        },
+        "equipment": {
+          "status": "pending",
+          "value": [
+            "一对哑铃以及两侧展开手臂的空间。"
+          ],
+          "evidence": [
+            "raw:equipment",
+            "raw:instruction_steps.en.0",
+            "raw:instruction_steps.en.2"
+          ]
+        }
+      },
+      "relations": {
+        "regressions": {
+          "items": [
+            {
+              "id": "0356",
+              "status": "candidate",
+              "origin": "new",
+              "targetStep": 1,
+              "note": "一手扶稳支点，另一手练肩外展，可减少双侧同步及平衡要求；目标抬手掌心向下。"
+            }
+          ]
+        },
+        "progressions": {
+          "items": [],
+          "gap": "本文没有证据表明普通侧平举或改用绳索必然属于更高难。"
+        },
+        "alternatives": {
+          "items": [
+            {
+              "id": "0334",
+              "status": "candidate",
+              "origin": "new",
+              "targetStep": 2,
+              "note": "基础哑铃侧平举保留站姿肩外展，明确微屈肘；不限定满罐变式的顶端手持朝向。"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "exerciseId": "0987",
+      "nameCheck": {
+        "assessment": "consistent",
+        "note": "“弹力带单臂单腿分腿蹲”传达器械、分腿和单手用途，但名称没确定是单手拉弹力带还是扶支撑。",
+        "evidence": [
+          "raw:name",
+          "catalog:chineseName",
+          "raw:instruction_steps.en.0",
+          "raw:instruction_steps.en.1",
+          "raw:instruction_steps.en.2",
+          "media:gif_url"
+        ]
+      },
+      "contentCheck": {
+        "note": "文字一边说把一条腿伸向前，一边要求脚放在身后凳面，且写带绕脚踝、一手扶支撑。GIF 后脚搭箱，手持弹力带，带子向前下方延伸，远端未入镜。不能据文字或 GIF 确认另一端和手的摆位。",
+        "publicConflict": true,
+        "evidence": [
+          "raw:instruction_steps.en.0",
+          "raw:instruction_steps.en.1",
+          "raw:instruction_steps.en.2",
+          "raw:instruction_steps.en.3",
+          "raw:instruction_steps.en.4",
+          "raw:instruction_steps.zh.0",
+          "raw:instruction_steps.zh.1",
+          "media:gif_url"
+        ]
+      },
+      "fields": {
+        "steps": {
+          "status": "pending",
+          "value": [
+            "两份资料的共同下肢动作是分腿位，以前方站立腿屈膝下蹲和起身。演示后方的脚搭于支撑面，带的布置及手的使用方式需先核对。"
+          ],
+          "evidence": [
+            "raw:instruction_steps.en.1",
+            "raw:instruction_steps.en.3",
+            "raw:instruction_steps.en.4",
+            "raw:instruction_steps.en.5",
+            "media:gif_url"
+          ]
+        },
+        "coachingCues": {
+          "status": "missing",
+          "reason": "带绕脚踝或手持低位带会改变阻力方向，缺锚点和实际辅助支撑证据。"
+        },
+        "commonMistakes": {
+          "status": "missing",
+          "reason": "还不能根据画面判定哪些手部或带的位置属于摆位错误。"
+        },
+        "equipment": {
+          "status": "pending",
+          "value": [
+            "弹力带和演示的后脚承托箱。文字另写单手扶持物，GIF 远端不在画面，具体固定方法待核。"
+          ],
+          "evidence": [
+            "raw:equipment",
+            "raw:instruction_steps.en.0",
+            "raw:instruction_steps.en.1",
+            "raw:instruction_steps.en.2",
+            "media:gif_url"
+          ]
+        }
+      },
+      "relations": {
+        "regressions": {
+          "items": [
+            {
+              "id": "2368",
+              "status": "candidate",
+              "origin": "new",
+              "targetStep": 2,
+              "note": "徒手分腿蹲保留前腿屈髋屈膝和分腿支撑，去除弹力带和后脚抬高，独立练站位。"
+            }
+          ]
+        },
+        "progressions": {
+          "items": [],
+          "gap": "先确认弹力带的可见端与施力方向，以免把辅助和阻力混算成进阶。"
+        },
+        "alternatives": {
+          "items": [
+            {
+              "id": "0410",
+              "status": "candidate",
+              "origin": "new",
+              "targetStep": 2,
+              "note": "同主目标和后脚支撑的分腿蹲，改用双手哑铃负重，和文字中的单手辅助不同。"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "exerciseId": "0296",
+      "nameCheck": {
+        "assessment": "consistent",
+        "note": "close-grip press 的窄距含义保留。英文名未写仰卧，中文名称的卧推由动态图中的凳面支持。",
+        "evidence": [
+          "raw:name",
+          "catalog:chineseName",
+          "raw:instruction_steps.en.0",
+          "raw:instruction_steps.en.2",
+          "raw:instruction_steps.en.3",
+          "media:gif_url"
+        ]
+      },
+      "contentCheck": {
+        "note": "原文和中译从坐在平凳写到举铃及转腕后直接给推举起点，没有交代转入仰卧。GIF 的推举段为仰卧、两哑铃靠近胸前；手掌与路线需与文本的掌心朝前、向两侧下放分别复核。",
+        "publicConflict": true,
+        "evidence": [
+          "raw:instruction_steps.en.0",
+          "raw:instruction_steps.en.1",
+          "raw:instruction_steps.en.2",
+          "raw:instruction_steps.en.3",
+          "raw:instruction_steps.en.4",
+          "raw:instruction_steps.zh.1",
+          "raw:instruction_steps.zh.2",
+          "media:gif_url"
+        ]
+      },
+      "fields": {
+        "steps": {
+          "status": "missing",
+          "reason": "坐姿摆位到仰卧推举缺过渡，图文下放路线和握法待核，暂不拼成操作步骤。"
+        },
+        "coachingCues": {
+          "status": "missing",
+          "reason": "既不能从图示确定从坐姿到仰卧的负重转移，也不能直接移用文字转腕。"
+        },
+        "commonMistakes": {
+          "status": "missing",
+          "reason": "需要清楚窄握卧推的手位版本和凳面支撑规范，才可区分正常轨迹与错误。"
+        },
+        "equipment": {
+          "status": "pending",
+          "value": [
+            "一对哑铃和平凳。原始和演示都用这两件器械，起始摆位不同或有缺项。"
+          ],
+          "evidence": [
+            "raw:equipment",
+            "raw:instruction_steps.en.0",
+            "raw:instruction_steps.en.1",
+            "media:gif_url"
+          ]
+        }
+      },
+      "relations": {
+        "regressions": {
+          "items": [],
+          "gap": "原始摆位和握法尚不明确，不能据稳定条件给出同版退阶。"
+        },
+        "progressions": {
+          "items": [],
+          "gap": "双手间距与转腕未核，不能把一根杠铃简单列为难度升级。"
+        },
+        "alternatives": {
+          "items": [
+            {
+              "id": "1731",
+              "status": "hold",
+              "origin": "new",
+              "targetStep": 3,
+              "note": "英文原文也省去躺下转身，名称接近但不能补齐缺失过渡。"
+            },
+            {
+              "id": "0751",
+              "status": "candidate",
+              "origin": "new",
+              "targetStep": 2,
+              "note": "独立证据支持同主目标的窄握水平推，改为固定轨道与一根连接双手的杆。"
+            },
+            {
+              "id": "0259",
+              "status": "candidate",
+              "origin": "new",
+              "targetStep": 2,
+              "note": "保留窄距肘伸和同主目标，改为自重撑地。"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "exerciseId": "0571",
+      "nameCheck": {
+        "assessment": "consistent",
+        "note": "lever alternating narrow grip seated row 对应器械坐姿窄握交替划船。中文步骤中的“紧紧握”需要区分握力和窄距。",
+        "evidence": [
+          "raw:name",
+          "catalog:chineseName",
+          "raw:instruction_steps.en.1",
+          "raw:instruction_steps.en.2",
+          "raw:instruction_steps.en.4",
+          "raw:instruction_steps.en.6",
+          "raw:instruction_steps.zh.2"
+        ]
+      },
+      "contentCheck": {
+        "note": "两语均写坐稳，单手划向躯干、另一手保持原位，慢回后换边。GIF 清楚演示近侧手柄划拉，远侧被部分遮挡，不能从画面验证完整交替；另可见前胸靠垫，文字未说明此配置。",
+        "publicConflict": false,
+        "evidence": [
+          "raw:instruction_steps.en.0",
+          "raw:instruction_steps.en.1",
+          "raw:instruction_steps.en.2",
+          "raw:instruction_steps.en.4",
+          "raw:instruction_steps.en.5",
+          "raw:instruction_steps.en.6",
+          "raw:instruction_steps.zh.2",
+          "media:gif_url"
+        ]
+      },
+      "fields": {
+        "steps": {
+          "status": "pending",
+          "value": [
+            "调好座椅和踏脚位置，坐稳并对握近距手柄。",
+            "单侧把手拉向躯干，另一侧保持原位。慢慢放回，再换另一侧。"
+          ],
+          "evidence": [
+            "raw:instruction_steps.en.0",
+            "raw:instruction_steps.en.1",
+            "raw:instruction_steps.en.2",
+            "raw:instruction_steps.en.4",
+            "raw:instruction_steps.en.5",
+            "raw:instruction_steps.en.6"
+          ]
+        },
+        "coachingCues": {
+          "status": "pending",
+          "value": [
+            "处理单侧手柄时，工作侧的肩胛自然回收，胸部位置保持稳定，不随左右手交换而转动。"
+          ],
+          "evidence": [
+            "raw:instruction_steps.en.3",
+            "raw:instruction_steps.en.4",
+            "raw:instruction_steps.en.5",
+            "raw:instruction_steps.en.6",
+            "media:gif_url"
+          ]
+        },
+        "commonMistakes": {
+          "status": "pending",
+          "value": [
+            {
+              "mistake": "一侧划到一半就开始拉另一手",
+              "reason": "动作偏离每次一侧、另一侧静止的原文约束。",
+              "correction": "逐次放回正在划的手柄，再以另一侧开始下一次。"
+            }
+          ],
+          "evidence": [
+            "raw:instruction_steps.en.4",
+            "raw:instruction_steps.en.6",
+            "raw:instruction_steps.en.7"
+          ]
+        },
+        "equipment": {
+          "status": "pending",
+          "value": [
+            "有近距对握把手的独立双杠杆划船机，座椅与脚部支撑可按设备调整。示范所用机型还可见胸前靠垫。"
+          ],
+          "evidence": [
+            "raw:equipment",
+            "raw:instruction_steps.en.0",
+            "raw:instruction_steps.en.1",
+            "raw:instruction_steps.en.2",
+            "raw:instruction_steps.en.4",
+            "media:gif_url"
+          ]
+        }
+      },
+      "relations": {
+        "regressions": {
+          "items": [
+            {
+              "id": "0588",
+              "status": "candidate",
+              "origin": "new",
+              "targetStep": 4,
+              "note": "同类窄距坐姿划船，双把同拉可简化交替协调；实际配重各自确定。"
+            }
+          ]
+        },
+        "progressions": {
+          "items": [
+            {
+              "id": "0522",
+              "status": "candidate",
+              "origin": "new",
+              "targetStep": 2,
+              "note": "保留交替水平拉，改为站立俯身和独立壶铃，增加没有坐姿或胸前支撑的姿势控制。"
+            }
+          ]
+        },
+        "alternatives": {
+          "items": [
+            {
+              "id": "0214",
+              "status": "candidate",
+              "origin": "new",
+              "targetStep": 2,
+              "note": "同为坐姿上背单臂划拉与换侧，使用单绳柄而不要求另一把手固定。"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "exerciseId": "0300",
+      "nameCheck": {
+        "assessment": "consistent",
+        "note": "“哑铃硬拉”与 dumbbell deadlift 对应，原文和演示均为双哑铃。",
+        "evidence": [
+          "raw:name",
+          "catalog:chineseName",
+          "raw:equipment",
+          "raw:instruction_steps.en.1",
+          "media:gif_url"
+        ]
+      },
+      "contentCheck": {
+        "note": "中英文均从双脚站立和持铃下垂开始，屈髋屈膝下降，再伸髋伸膝站起。演示两侧哑铃降到接近脚边，原文未给最低点的具体高度。",
+        "publicConflict": false,
+        "evidence": [
+          "raw:instruction_steps.en.0",
+          "raw:instruction_steps.en.1",
+          "raw:instruction_steps.en.2",
+          "raw:instruction_steps.en.3",
+          "raw:instruction_steps.zh.1",
+          "raw:instruction_steps.zh.2",
+          "raw:instruction_steps.zh.3",
+          "media:gif_url"
+        ]
+      },
+      "fields": {
+        "steps": {
+          "status": "pending",
+          "value": [
+            "站稳，双手各握一只哑铃，掌心相向，手臂垂在身侧。",
+            "屈髋屈膝，背部保持稳定，让哑铃降向脚边。用脚踩稳地面，伸髋伸膝站起。"
+          ],
+          "evidence": [
+            "raw:instruction_steps.en.0",
+            "raw:instruction_steps.en.1",
+            "raw:instruction_steps.en.2",
+            "raw:instruction_steps.en.3",
+            "media:gif_url"
+          ]
+        },
+        "coachingCues": {
+          "status": "pending",
+          "value": [
+            "把注意力放在髋和膝的移动上，双臂维持下垂，哑铃随身体下降。",
+            "从底部到站直，让髋和膝共同伸展，哑铃沿身体附近回升。"
+          ],
+          "evidence": [
+            "raw:instruction_steps.en.1",
+            "raw:instruction_steps.en.2",
+            "raw:instruction_steps.en.3",
+            "media:gif_url"
+          ]
+        },
+        "commonMistakes": {
+          "status": "pending",
+          "value": [
+            {
+              "mistake": "在末段用手臂把哑铃向上提",
+              "reason": "哑铃高度变化取代了原步骤要求的伸髋伸膝。",
+              "correction": "把双臂重新放长，踩稳地面并起身，让哑铃随身体到达站立位置。"
+            }
+          ],
+          "evidence": [
+            "raw:instruction_steps.en.1",
+            "raw:instruction_steps.en.2",
+            "raw:instruction_steps.en.3",
+            "media:gif_url"
+          ]
+        },
+        "equipment": {
+          "status": "pending",
+          "value": [
+            "一对哑铃，双脚两侧有哑铃下放所需的净空。"
+          ],
+          "evidence": [
+            "raw:equipment",
+            "raw:instruction_steps.en.1",
+            "raw:instruction_steps.en.2",
+            "media:gif_url"
+          ]
+        }
+      },
+      "relations": {
+        "regressions": {
+          "items": [
+            {
+              "id": "0157",
+              "status": "candidate",
+              "origin": "new",
+              "targetStep": 3,
+              "note": "保留屈髋屈膝后伸髋站起。绳索机能设到低于当前哑铃负荷时可减轻阻力，绳索的牵拉方向也会改变。"
+            }
+          ]
+        },
+        "progressions": {
+          "items": [
+            {
+              "id": "0032",
+              "status": "hold",
+              "origin": "new",
+              "targetStep": 2,
+              "note": "杠铃硬拉同样用伸髋伸膝起身，改为身前横杆握持。实际配重和起始高度缺少可比量，暂缓排为进阶。"
+            }
+          ]
+        },
+        "alternatives": {
+          "items": [
+            {
+              "id": "0811",
+              "status": "candidate",
+              "origin": "new",
+              "targetStep": 4,
+              "note": "同为由屈髋屈膝位提起再回落，改用框式杠铃把手，两个哑铃的独立负荷变为单件器械。"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "exerciseId": "1770",
+      "nameCheck": {
+        "assessment": "needs-review",
+        "note": "“腿托集中弯举”可描述用大腿固定肘，也可理解为用手托腿。演示中的腿本身是负荷，名称需区分这两种版本。",
+        "evidence": [
+          "raw:name",
+          "catalog:chineseName",
+          "raw:equipment",
+          "raw:instruction_steps.en.1",
+          "raw:instruction_steps.en.2",
+          "media:gif_url"
+        ]
+      },
+      "contentCheck": {
+        "note": "英文和中文都写双脚着地、单手握哑铃、肘靠大腿内侧。原始器械标签为自重。演示一只脚随着对侧手的弯举抬离地面，手托住抬起的腿，手上未见哑铃。",
+        "publicConflict": true,
+        "evidence": [
+          "raw:equipment",
+          "raw:instruction_steps.en.0",
+          "raw:instruction_steps.en.1",
+          "raw:instruction_steps.en.2",
+          "raw:instruction_steps.en.3",
+          "raw:instruction_steps.zh.0",
+          "raw:instruction_steps.zh.1",
+          "raw:instruction_steps.zh.2",
+          "media:gif_url"
+        ]
+      },
+      "fields": {
+        "steps": {
+          "status": "missing",
+          "reason": "哑铃版要求双脚着地，而演示以腿作为被抬起的负荷。需先确定持握和上臂支撑。"
+        },
+        "coachingCues": {
+          "status": "missing",
+          "reason": "文字的肘抵大腿和演示中前臂托腿是不同的接触点，暂无统一的定位提示。"
+        },
+        "commonMistakes": {
+          "status": "missing",
+          "reason": "抬腿是演示的一部分，却与文字的双脚落地相冲突。错误与纠正需等目标版本确认。"
+        },
+        "equipment": {
+          "status": "pending",
+          "value": [
+            "两份资料均有坐凳。文字另列一只哑铃，演示可见手托腿且器械字段列自重，哑铃需求待按版本确认。"
+          ],
+          "evidence": [
+            "raw:equipment",
+            "raw:instruction_steps.en.0",
+            "raw:instruction_steps.en.1",
+            "raw:instruction_steps.en.2",
+            "media:gif_url"
+          ]
+        }
+      },
+      "relations": {
+        "regressions": {
+          "items": [],
+          "gap": "以腿提供的负荷未量化，无法与较轻的哑铃或绳索阻力建立方向明确的退阶。"
+        },
+        "progressions": {
+          "items": [
+            {
+              "id": "0297",
+              "status": "hold",
+              "origin": "new",
+              "targetStep": 2,
+              "note": "哑铃集中弯举明确写有肘靠大腿以及负重朝肩部移动，对应本条文字，无法按负荷大小与托腿演示排出进阶。"
+            }
+          ]
+        },
+        "alternatives": {
+          "items": [
+            {
+              "id": "1631",
+              "status": "hold",
+              "origin": "new",
+              "targetStep": 2,
+              "note": "坐姿绳索集中弯举也让肘抵大腿内侧，以绳索手柄提供阻力，可对照文字版本，需先确认本条实际动作。"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "exerciseId": "0983",
+      "nameCheck": {
+        "assessment": "consistent",
+        "note": "“弹力带跪姿单臂高位下拉”对应器械、单侧及从高锚点下拉，演示的跪姿具体为前脚踏地、后膝落地。",
+        "evidence": [
+          "raw:name",
+          "catalog:chineseName",
+          "raw:equipment",
+          "raw:instruction_steps.en.0",
+          "raw:instruction_steps.en.1",
+          "raw:instruction_steps.en.3",
+          "media:gif_url"
+        ]
+      },
+      "contentCheck": {
+        "note": "中英文均说明高处固定弹力带，跪姿用单手下拉，肘靠近同侧胸廓。GIF 展示朝前上方的带线和半跪支撑，原文未指定落地的是单膝还是双膝。",
+        "publicConflict": false,
+        "evidence": [
+          "raw:instruction_steps.en.0",
+          "raw:instruction_steps.en.1",
+          "raw:instruction_steps.en.2",
+          "raw:instruction_steps.en.3",
+          "raw:instruction_steps.en.4",
+          "raw:instruction_steps.en.5",
+          "raw:instruction_steps.zh.0",
+          "raw:instruction_steps.zh.1",
+          "raw:instruction_steps.zh.3",
+          "raw:instruction_steps.zh.4",
+          "media:gif_url"
+        ]
+      },
+      "fields": {
+        "steps": {
+          "status": "pending",
+          "value": [
+            "把弹力带接到牢固的高处锚点。按演示以前脚踏地、后膝着地的半跪姿势，单手握带朝锚点伸臂，肘微屈。",
+            "肘向同侧肋部下拉，末端短暂停顿，随后控制弹力带回到伸臂位，做完再换侧。"
+          ],
+          "evidence": [
+            "raw:instruction_steps.en.0",
+            "raw:instruction_steps.en.1",
+            "raw:instruction_steps.en.2",
+            "raw:instruction_steps.en.3",
+            "raw:instruction_steps.en.4",
+            "raw:instruction_steps.en.5",
+            "media:gif_url"
+          ]
+        },
+        "coachingCues": {
+          "status": "pending",
+          "value": [
+            "半跪就位时先核对高锚点和身体的相对位置，起始手臂能沿带线伸向前上方。",
+            "下拉时观察肘与同侧肋部的距离，回程顺着弹力带的斜线缓慢伸臂。"
+          ],
+          "evidence": [
+            "raw:instruction_steps.en.0",
+            "raw:instruction_steps.en.1",
+            "raw:instruction_steps.en.2",
+            "raw:instruction_steps.en.3",
+            "raw:instruction_steps.en.4",
+            "media:gif_url"
+          ]
+        },
+        "commonMistakes": {
+          "status": "pending",
+          "value": [
+            {
+              "mistake": "靠上身大幅后仰拉长弹力带",
+              "reason": "位移主要发生在身体和锚点之间，肘向同侧胸廓移动的训练范围会变。",
+              "correction": "重新摆稳半跪支撑，先以能控制的带阻练习肘向肋部下移。"
+            }
+          ],
+          "evidence": [
+            "raw:instruction_steps.en.1",
+            "raw:instruction_steps.en.3",
+            "raw:instruction_steps.en.4",
+            "media:gif_url"
+          ]
+        },
+        "equipment": {
+          "status": "pending",
+          "value": [
+            "弹力带和稳固高锚点，锚点前方要有半跪及单臂伸展的空间。"
+          ],
+          "evidence": [
+            "raw:equipment",
+            "raw:instruction_steps.en.0",
+            "raw:instruction_steps.en.1",
+            "raw:instruction_steps.en.2",
+            "media:gif_url"
+          ]
+        }
+      },
+      "relations": {
+        "regressions": {
+          "items": [
+            {
+              "id": "0974",
+              "status": "hold",
+              "origin": "new",
+              "targetStep": 3,
+              "note": "同为高位弹力带下拉，双手下拉可分担阻力，但目标文字为站姿，图片为有支撑的低位坐姿。握法和支撑改变也会影响难度。"
+            }
+          ]
+        },
+        "progressions": {
+          "items": [
+            {
+              "id": "3563",
+              "status": "hold",
+              "origin": "new",
+              "targetStep": 4,
+              "note": "换高位绳索保留单臂下拉，可单独选择配重，但站姿和牵拉来源均改变，阻力未对齐。"
+            }
+          ]
+        },
+        "alternatives": {
+          "items": [
+            {
+              "id": "3563",
+              "status": "candidate",
+              "origin": "new",
+              "targetStep": 4,
+              "note": "绳索版同样从高位伸臂开始，把单侧肘拉近身体。以双脚站立和高滑轮配重取代半跪弹力带。"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "exerciseId": "0148",
+      "nameCheck": {
+        "assessment": "consistent",
+        "note": "“绳索交替推举”保留 cable 与 alternate，步骤中的肩高起始及工作手上推支持肩推举含义。",
+        "evidence": [
+          "raw:name",
+          "catalog:chineseName",
+          "raw:equipment",
+          "raw:instruction_steps.en.0",
+          "raw:instruction_steps.en.1",
+          "raw:instruction_steps.en.3",
+          "raw:instruction_steps.en.5",
+          "media:gif_url"
+        ]
+      },
+      "contentCheck": {
+        "note": "中英文都写站姿起手、单手从肩高向上向前推，放回后换另一手。中文“按下”容易读反方向。GIF 显示双手分别握持向下延伸的牵引线，一侧伸臂时另一侧在肩旁，画面未交代连接点。",
+        "publicConflict": false,
+        "evidence": [
+          "raw:instruction_steps.en.0",
+          "raw:instruction_steps.en.1",
+          "raw:instruction_steps.en.2",
+          "raw:instruction_steps.en.3",
+          "raw:instruction_steps.en.4",
+          "raw:instruction_steps.en.5",
+          "raw:instruction_steps.en.6",
+          "raw:instruction_steps.zh.1",
+          "raw:instruction_steps.zh.3",
+          "raw:instruction_steps.zh.4",
+          "raw:instruction_steps.zh.5",
+          "media:gif_url"
+        ]
+      },
+      "fields": {
+        "steps": {
+          "status": "pending",
+          "value": [
+            "双脚站稳，双手握各自的绳索手柄，手放在肩高附近。",
+            "先将一只手向前上方推至伸臂，稍停并控制回到肩高，再由另一手完成同样的推举。"
+          ],
+          "evidence": [
+            "raw:instruction_steps.en.0",
+            "raw:instruction_steps.en.1",
+            "raw:instruction_steps.en.2",
+            "raw:instruction_steps.en.3",
+            "raw:instruction_steps.en.4",
+            "raw:instruction_steps.en.5",
+            "raw:instruction_steps.en.6",
+            "media:gif_url"
+          ]
+        },
+        "coachingCues": {
+          "status": "pending",
+          "value": [
+            "工作侧上推时保持身体朝向稳定，另一侧手柄留在肩旁，待工作侧回到肩高再切换。"
+          ],
+          "evidence": [
+            "raw:instruction_steps.en.1",
+            "raw:instruction_steps.en.2",
+            "raw:instruction_steps.en.3",
+            "raw:instruction_steps.en.4",
+            "raw:instruction_steps.en.5",
+            "media:gif_url"
+          ]
+        },
+        "commonMistakes": {
+          "status": "pending",
+          "value": [
+            {
+              "mistake": "换边前让刚推出的手柄被绳索拉回",
+              "reason": "配重回拉替代了原步骤的下降控制，换边时两侧起始高度也可能不同。",
+              "correction": "先把工作侧慢慢收回肩高，稳定双手后再推出另一侧。"
+            }
+          ],
+          "evidence": [
+            "raw:instruction_steps.en.1",
+            "raw:instruction_steps.en.4",
+            "raw:instruction_steps.en.5",
+            "raw:instruction_steps.en.6",
+            "media:gif_url"
+          ]
+        },
+        "equipment": {
+          "status": "pending",
+          "value": [
+            "能让两侧手柄分别活动的绳索机及一对手柄。GIF 未给滑轮或固定点位置，器械设置需复核。"
+          ],
+          "evidence": [
+            "raw:equipment",
+            "raw:instruction_steps.en.0",
+            "raw:instruction_steps.en.1",
+            "raw:instruction_steps.en.3",
+            "media:gif_url"
+          ]
+        }
+      },
+      "relations": {
+        "regressions": {
+          "items": [
+            {
+              "id": "0405",
+              "status": "hold",
+              "origin": "new",
+              "targetStep": 0,
+              "note": "坐姿哑铃肩推可比较去掉站姿平衡的练习，双手同步且重力线竖直。需确认所用重量及要降低的具体要求。"
+            }
+          ]
+        },
+        "progressions": {
+          "items": [],
+          "gap": "现有资料未给绳索的起始阻力及增量，站姿单臂哑铃与固定器械的阻力方向又不同，缺少可比进阶。"
+        },
+        "alternatives": {
+          "items": [
+            {
+              "id": "0219",
+              "status": "candidate",
+              "origin": "new",
+              "targetStep": 3,
+              "note": "同为绳索站姿肩推，起始手在肩高，双手同步上推。可对照肩部推举任务，牵拉角度和是否逐侧执行有所变化。"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "exerciseId": "1771",
+      "nameCheck": {
+        "assessment": "consistent",
+        "note": "“跪姿臂屈伸”与 bodyweight kneeling triceps extension 的描述以及 GIF 中双膝落地相符。文字安排伸腿后由脚趾支撑，另列内容分歧。",
+        "evidence": [
+          "raw:name",
+          "catalog:chineseName",
+          "raw:equipment",
+          "raw:instruction_steps.en.0",
+          "raw:instruction_steps.en.2",
+          "raw:instruction_steps.en.4",
+          "media:gif_url"
+        ]
+      },
+      "contentCheck": {
+        "note": "英文和中文都先写跪地，随后要求向后伸直双腿，以脚趾和手撑地。演示中双膝留在地面，从屈肘时的前臂贴地附近推回伸臂位，没有改为脚趾支撑。",
+        "publicConflict": true,
+        "evidence": [
+          "raw:instruction_steps.en.0",
+          "raw:instruction_steps.en.1",
+          "raw:instruction_steps.en.2",
+          "raw:instruction_steps.en.3",
+          "raw:instruction_steps.en.4",
+          "raw:instruction_steps.zh.0",
+          "raw:instruction_steps.zh.2",
+          "raw:instruction_steps.zh.3",
+          "raw:instruction_steps.zh.4",
+          "media:gif_url"
+        ]
+      },
+      "fields": {
+        "steps": {
+          "status": "missing",
+          "reason": "双膝支撑和高平板的肩、髋、足位不同，保留两个版本待确认。"
+        },
+        "coachingCues": {
+          "status": "missing",
+          "reason": "前臂近地的弯肘推进与脚趾支撑的下降方式不同，需先选择对应的支撑和活动范围。"
+        },
+        "commonMistakes": {
+          "status": "missing",
+          "reason": "同样的屈髋和膝盖接地在两个版本中含义不同，待版本确认后再判断是否属于动作偏差。"
+        },
+        "equipment": {
+          "status": "pending",
+          "value": [
+            "自重、平整地面和手臂前方的活动空间。双膝跪地或脚趾支撑决定地面的具体接触位置。"
+          ],
+          "evidence": [
+            "raw:equipment",
+            "raw:instruction_steps.en.0",
+            "raw:instruction_steps.en.1",
+            "raw:instruction_steps.en.2",
+            "raw:instruction_steps.en.3",
+            "media:gif_url"
+          ]
+        }
+      },
+      "relations": {
+        "regressions": {
+          "items": [],
+          "gap": "起始支撑有争议，无法用膝盖落地作为本条退阶条件。"
+        },
+        "progressions": {
+          "items": [
+            {
+              "id": "1467",
+              "status": "hold",
+              "origin": "new",
+              "targetStep": 1,
+              "note": "前臂俯卧撑保留伸肘撑起目标且采用伸腿板式位置，可对照更长的身体支撑杠杆，臂部着地点和源动作所用版本仍待核。"
+            }
+          ]
+        },
+        "alternatives": {
+          "items": [
+            {
+              "id": "2398",
+              "status": "hold",
+              "origin": "new",
+              "targetStep": 1,
+              "note": "屈膝窄距俯卧撑保留以双膝及双手支撑和屈伸肘，但胸部下降轨迹不同，需先确定本条是膝撑臂屈伸还是全身平板。"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "exerciseId": "1306",
+      "nameCheck": {
+        "assessment": "consistent",
+        "note": "“增强式俯卧撑”对应 plyo push up，原文明确写出快速发力推离地面和双手接触回落。",
+        "evidence": [
+          "raw:name",
+          "catalog:chineseName",
+          "raw:instruction_steps.en.1",
+          "raw:instruction_steps.en.2",
+          "raw:instruction_steps.en.3",
+          "media:gif_url"
+        ]
+      },
+      "contentCheck": {
+        "note": "中英文一致描述高位支撑、屈肘下降、爆发推离和落手回到原处。GIF 两端显示低位与撑起，过渡以叠影呈现，腾空和接触地面的细节按文字记录。",
+        "publicConflict": false,
+        "evidence": [
+          "raw:instruction_steps.en.0",
+          "raw:instruction_steps.en.1",
+          "raw:instruction_steps.en.2",
+          "raw:instruction_steps.en.3",
+          "raw:instruction_steps.zh.0",
+          "raw:instruction_steps.zh.1",
+          "raw:instruction_steps.zh.2",
+          "raw:instruction_steps.zh.3",
+          "media:gif_url"
+        ]
+      },
+      "fields": {
+        "steps": {
+          "status": "pending",
+          "value": [
+            "做高位俯卧撑支撑，两手略宽于肩。屈肘降下胸部并维持躯干和双腿的排列。",
+            "迅速用双手推地，让双手短暂离开地面，再回到起始位置并控制落手。"
+          ],
+          "evidence": [
+            "raw:instruction_steps.en.0",
+            "raw:instruction_steps.en.1",
+            "raw:instruction_steps.en.2",
+            "raw:instruction_steps.en.3",
+            "media:gif_url"
+          ]
+        },
+        "coachingCues": {
+          "status": "pending",
+          "value": [
+            "以双手能同步回到原手位、落下可控为一次完整重复的标准。落手稳定后再组织下一次下降和推离。"
+          ],
+          "evidence": [
+            "raw:instruction_steps.en.0",
+            "raw:instruction_steps.en.1",
+            "raw:instruction_steps.en.2",
+            "raw:instruction_steps.en.3"
+          ]
+        },
+        "commonMistakes": {
+          "status": "pending",
+          "value": [
+            {
+              "mistake": "推离后双手回落时手位向外滑开",
+              "reason": "失去原步骤要求的手位重置，两侧可能在不同位置撑住身体。",
+              "correction": "缩小推离幅度，练到双手能回到略宽于肩的起始手位并轻柔落下。"
+            }
+          ],
+          "evidence": [
+            "raw:instruction_steps.en.0",
+            "raw:instruction_steps.en.2",
+            "raw:instruction_steps.en.3"
+          ]
+        },
+        "equipment": {
+          "status": "pending",
+          "value": [
+            "自重和平整地面，双手落回原位所需的空间。"
+          ],
+          "evidence": [
+            "raw:equipment",
+            "raw:instruction_steps.en.0",
+            "raw:instruction_steps.en.2",
+            "raw:instruction_steps.en.3",
+            "media:gif_url"
+          ]
+        }
+      },
+      "relations": {
+        "regressions": {
+          "items": [
+            {
+              "id": "0662",
+              "status": "candidate",
+              "origin": "new",
+              "targetStep": 2,
+              "note": "同为双手略宽于肩且保持身体排列的俯卧撑，双手全程支撑，适合先核对下降和推起的控制。"
+            }
+          ]
+        },
+        "progressions": {
+          "items": [
+            {
+              "id": "1273",
+              "status": "candidate",
+              "origin": "new",
+              "targetStep": 3,
+              "note": "保留爆发推离和落手回位，在离地时间内增加击掌。只有能稳定回落时才适合比较追加的空中动作。"
+            }
+          ]
+        },
+        "alternatives": {
+          "items": [
+            {
+              "id": "0545",
+              "status": "hold",
+              "origin": "new",
+              "targetStep": 2,
+              "note": "壶铃增强式俯卧撑同样快速推离双手支撑点，落点改为两个壶铃。支撑面稳定性和手位高度变化，暂缓作等效替代。"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "exerciseId": "1644",
+      "nameCheck": {
+        "assessment": "needs-review",
+        "note": "“绳索下蹲弯举”能概括 cable squatting curl，但可能被读作每次屈肘都同步下蹲。GIF 是先处于低蹲再弯举，命名可在确认版本后明确时序。",
+        "evidence": [
+          "raw:name",
+          "catalog:chineseName",
+          "raw:equipment",
+          "raw:instruction_steps.en.3",
+          "raw:instruction_steps.en.4",
+          "media:gif_url"
+        ]
+      },
+      "contentCheck": {
+        "note": "英文和中文都写下蹲过程中把手柄弯举至肩。GIF 的伸臂和屈肘两端，髋部都保持在低位，变化主要是肘部和手柄位置。中文“电缆”在这里指绳索器械。",
+        "publicConflict": true,
+        "evidence": [
+          "raw:instruction_steps.en.0",
+          "raw:instruction_steps.en.2",
+          "raw:instruction_steps.en.3",
+          "raw:instruction_steps.en.4",
+          "raw:instruction_steps.en.5",
+          "raw:instruction_steps.en.6",
+          "raw:instruction_steps.zh.0",
+          "raw:instruction_steps.zh.3",
+          "raw:instruction_steps.zh.4",
+          "raw:instruction_steps.zh.6",
+          "media:gif_url"
+        ]
+      },
+      "fields": {
+        "steps": {
+          "status": "pending",
+          "value": [
+            "面向低位绳索机，双手反握手柄，先留出可伸臂的距离。",
+            "在动作要求的蹲姿中让手柄向肩部靠近，顶端稍停，再控制回到伸臂位。下蹲与屈肘是否同步待确认。"
+          ],
+          "evidence": [
+            "raw:instruction_steps.en.0",
+            "raw:instruction_steps.en.1",
+            "raw:instruction_steps.en.2",
+            "raw:instruction_steps.en.3",
+            "raw:instruction_steps.en.4",
+            "raw:instruction_steps.en.5",
+            "raw:instruction_steps.en.6",
+            "media:gif_url"
+          ]
+        },
+        "coachingCues": {
+          "status": "pending",
+          "value": [
+            "屈肘段观察上臂与两侧躯干的关系，手柄回程跟随逐步伸肘。把蹲姿的具体时序留到版本复核后确定。"
+          ],
+          "evidence": [
+            "raw:instruction_steps.en.2",
+            "raw:instruction_steps.en.4",
+            "raw:instruction_steps.en.6",
+            "media:gif_url"
+          ]
+        },
+        "commonMistakes": {
+          "status": "pending",
+          "value": [
+            {
+              "mistake": "顶端刚屈完肘就让手柄快速回到低位",
+              "reason": "失去原步骤顶端停顿及伸臂时的受控回程。",
+              "correction": "分清顶端停留和回程，让双肘逐步伸开并保持握持。"
+            }
+          ],
+          "evidence": [
+            "raw:instruction_steps.en.4",
+            "raw:instruction_steps.en.5",
+            "raw:instruction_steps.en.6",
+            "media:gif_url"
+          ]
+        },
+        "equipment": {
+          "status": "pending",
+          "value": [
+            "带低滑轮的绳索机和双手可握的手柄，机前留出进入蹲位和伸臂的空间。"
+          ],
+          "evidence": [
+            "raw:equipment",
+            "raw:instruction_steps.en.0",
+            "raw:instruction_steps.en.1",
+            "raw:instruction_steps.en.2",
+            "raw:instruction_steps.en.3",
+            "media:gif_url"
+          ]
+        }
+      },
+      "relations": {
+        "regressions": {
+          "items": [
+            {
+              "id": "0868",
+              "status": "candidate",
+              "origin": "new",
+              "targetStep": 3,
+              "note": "绳索站姿弯举保留反握屈肘和伸臂回程，去掉保持蹲位或协调下蹲的额外要求。"
+            }
+          ]
+        },
+        "progressions": {
+          "items": [],
+          "gap": "原条目的蹲姿时序尚有冲突，未找到能在同样轨迹上增加可比负荷或动作要求的分级。"
+        },
+        "alternatives": {
+          "items": [
+            {
+              "id": "1641",
+              "status": "candidate",
+              "origin": "new",
+              "targetStep": 2,
+              "note": "坐姿绳索弯举保留同样的反握屈肘及向肩拉柄，座位提供支撑，也省去处理蹲姿的要求。"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "exerciseId": "3235",
+      "nameCheck": {
+        "assessment": "consistent",
+        "note": "“绳索辅助反向腿弯举”保留 cable assisted inverse leg curl 的含义，演示能看到从上方牵引的绳索和膝部支撑。文字的俯卧踝带版本另列。",
+        "evidence": [
+          "raw:name",
+          "catalog:chineseName",
+          "raw:equipment",
+          "raw:instruction_steps.en.0",
+          "raw:instruction_steps.en.1",
+          "raw:instruction_steps.en.3",
+          "media:gif_url"
+        ]
+      },
+      "contentCheck": {
+        "note": "英文和中文均描述低滑轮踝带、俯卧及躯干固定后主动屈膝。GIF 为小腿在滚垫处固定、双膝压在垫上，绳索从高处通往肩侧手持附件，躯干以膝为支点前倾与回正。",
+        "publicConflict": true,
+        "evidence": [
+          "raw:instruction_steps.en.0",
+          "raw:instruction_steps.en.1",
+          "raw:instruction_steps.en.2",
+          "raw:instruction_steps.en.3",
+          "raw:instruction_steps.en.4",
+          "raw:instruction_steps.en.5",
+          "raw:instruction_steps.zh.0",
+          "raw:instruction_steps.zh.1",
+          "raw:instruction_steps.zh.2",
+          "raw:instruction_steps.zh.3",
+          "raw:instruction_steps.zh.5",
+          "media:gif_url"
+        ]
+      },
+      "fields": {
+        "steps": {
+          "status": "missing",
+          "reason": "两份资料分别固定躯干和固定小腿，绳索位置及运动部位同时冲突，无法合写动作步骤。"
+        },
+        "coachingCues": {
+          "status": "missing",
+          "reason": "文字的踝带和主动屈膝提示不能用于 GIF 的高位辅助与跪姿前倾，需核对器械设置。"
+        },
+        "commonMistakes": {
+          "status": "missing",
+          "reason": "躯干移动在演示中是动作本身，文字却要求保持躯干静止，纠正依据须按版本重建。"
+        },
+        "equipment": {
+          "status": "pending",
+          "value": [
+            "文字列低滑轮、踝带及带把手的凳子。演示使用高滑轮绳索、膝垫和固定小腿的滚垫，手在肩侧持绳索附件。需要核实目标器械。"
+          ],
+          "evidence": [
+            "raw:equipment",
+            "raw:instruction_steps.en.0",
+            "raw:instruction_steps.en.1",
+            "raw:instruction_steps.en.2",
+            "media:gif_url"
+          ]
+        }
+      },
+      "relations": {
+        "regressions": {
+          "items": [],
+          "gap": "提高绳索阻力在文字版本可能增加负荷，在演示版本可能增加辅助，未确认配重作用前无法列退阶。"
+        },
+        "progressions": {
+          "items": [],
+          "gap": "固定远端与固定躯干的版本需要分别建立分级，当前缺少可比较的辅助量和行程。"
+        },
+        "alternatives": {
+          "items": [
+            {
+              "id": "2400",
+              "status": "hold",
+              "origin": "new",
+              "targetStep": 3,
+              "note": "目标文字也写低滑轮踝带俯卧弯腿，图片则为跪在器械上。两条资料都需厘清版本后再判断可否替换。"
+            },
+            {
+              "id": "3193",
+              "status": "hold",
+              "origin": "new",
+              "targetStep": 3,
+              "note": "臀腿挺身同样有腿部固定、躯干升降和腘绳肌参与，可用来比对媒体版本。器械支点与辅助方式不同，暂缓确认替代。"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "exerciseId": "0292",
+      "nameCheck": {
+        "assessment": "consistent",
+        "note": "“哑铃俯身单臂划船”与英文和演示均一致，名称未限定是否使用长凳支撑。",
+        "evidence": [
+          "raw:name",
+          "catalog:chineseName",
+          "raw:equipment",
+          "raw:instruction_steps.en.0",
+          "raw:instruction_steps.en.1",
+          "raw:instruction_steps.en.3",
+          "media:gif_url"
+        ]
+      },
+      "contentCheck": {
+        "note": "英文和中文从双脚站立、微屈膝并由髋前倾开始，未写外部支撑。GIF 一手和同侧膝放在平凳上，另一脚落地、另一手持铃划船。中文“髋部向前转动”应按髋折叠、躯干前倾理解。",
+        "publicConflict": true,
+        "evidence": [
+          "raw:instruction_steps.en.0",
+          "raw:instruction_steps.en.1",
+          "raw:instruction_steps.en.2",
+          "raw:instruction_steps.en.3",
+          "raw:instruction_steps.en.4",
+          "raw:instruction_steps.zh.0",
+          "raw:instruction_steps.zh.1",
+          "raw:instruction_steps.zh.2",
+          "raw:instruction_steps.zh.3",
+          "media:gif_url"
+        ]
+      },
+      "fields": {
+        "steps": {
+          "status": "pending",
+          "value": [
+            "躯干前倾并稳定支撑，让工作侧手掌朝内、哑铃垂在肩下。手和膝是否放在长凳上需按版本确认。",
+            "肘贴近身体向后上方拉，将哑铃带近躯干，停片刻后缓慢放回肩下。做完一侧再换侧。"
+          ],
+          "evidence": [
+            "raw:instruction_steps.en.0",
+            "raw:instruction_steps.en.1",
+            "raw:instruction_steps.en.2",
+            "raw:instruction_steps.en.3",
+            "raw:instruction_steps.en.4",
+            "raw:instruction_steps.en.5",
+            "media:gif_url"
+          ]
+        },
+        "coachingCues": {
+          "status": "pending",
+          "value": [
+            "划拉时观察工作侧的肘沿身体附近移动，哑铃起落期间维持躯干朝向。"
+          ],
+          "evidence": [
+            "raw:instruction_steps.en.1",
+            "raw:instruction_steps.en.2",
+            "raw:instruction_steps.en.3",
+            "raw:instruction_steps.en.4",
+            "media:gif_url"
+          ]
+        },
+        "commonMistakes": {
+          "status": "pending",
+          "value": [
+            {
+              "mistake": "用躯干转动把哑铃甩高",
+              "reason": "上身位移替代了原文的肘靠身体和肩胛回收。",
+              "correction": "保持前倾的躯干稳定，将上拉收在能由肘和肩胛带动的范围内。"
+            }
+          ],
+          "evidence": [
+            "raw:instruction_steps.en.1",
+            "raw:instruction_steps.en.2",
+            "raw:instruction_steps.en.3",
+            "raw:instruction_steps.en.4",
+            "media:gif_url"
+          ]
+        },
+        "equipment": {
+          "status": "pending",
+          "value": [
+            "一只哑铃。演示另用平凳支撑一手和同侧膝，原始步骤未列平凳。"
+          ],
+          "evidence": [
+            "raw:equipment",
+            "raw:instruction_steps.en.0",
+            "raw:instruction_steps.en.1",
+            "raw:instruction_steps.en.2",
+            "media:gif_url"
+          ]
+        }
+      },
+      "relations": {
+        "regressions": {
+          "items": [
+            {
+              "id": "1330",
+              "status": "hold",
+              "origin": "new",
+              "targetStep": 3,
+              "note": "目标文字说明手膝支撑，比站姿描述多出接触点，目标图片和握法则有所变化。本条若采用平凳版，已有同类支撑，不能据此定为退阶。"
+            }
+          ]
+        },
+        "progressions": {
+          "items": [
+            {
+              "id": "0293",
+              "status": "hold",
+              "origin": "new",
+              "targetStep": 3,
+              "note": "目标保留站姿髋折叠和举铃划拉，由单手改成双手同步。两个版本的躯干支撑及负重需求尚未对齐。"
+            }
+          ]
+        },
+        "alternatives": {
+          "items": [
+            {
+              "id": "0988",
+              "status": "candidate",
+              "origin": "new",
+              "targetStep": 4,
+              "note": "弹力带版同为单臂划船与肩胛回收，使用站姿、腰高固定点，阻力方向与水平身体下方的哑铃不同。"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "exerciseId": "3563",
+      "nameCheck": {
+        "assessment": "consistent",
+        "note": "“绳索单臂高位下拉”保留高滑轮、单手和向下拉三个要点。",
+        "evidence": [
+          "raw:name",
+          "catalog:chineseName",
+          "raw:equipment",
+          "raw:instruction_steps.en.0",
+          "raw:instruction_steps.en.2",
+          "raw:instruction_steps.en.4",
+          "media:gif_url"
+        ]
+      },
+      "contentCheck": {
+        "note": "文字和演示均为面对高滑轮站立，单手从高处拉至体侧再回升。中文“慢慢松开手柄”宜理解为继续握住手柄、有控制地让绳索回到起始位。",
+        "publicConflict": false,
+        "evidence": [
+          "raw:instruction_steps.en.0",
+          "raw:instruction_steps.en.1",
+          "raw:instruction_steps.en.2",
+          "raw:instruction_steps.en.3",
+          "raw:instruction_steps.en.4",
+          "raw:instruction_steps.en.5",
+          "raw:instruction_steps.en.6",
+          "raw:instruction_steps.en.8",
+          "raw:instruction_steps.zh.0",
+          "raw:instruction_steps.zh.4",
+          "raw:instruction_steps.zh.6",
+          "raw:instruction_steps.zh.8",
+          "media:gif_url"
+        ]
+      },
+      "fields": {
+        "steps": {
+          "status": "pending",
+          "value": [
+            "把单手柄接到高滑轮。面对器械站稳，正手握柄，工作臂朝高滑轮伸开。",
+            "将肘沿体侧拉向下方，短暂停留，再握住手柄慢慢回到伸臂位。完成一侧后换手。"
+          ],
+          "evidence": [
+            "raw:instruction_steps.en.0",
+            "raw:instruction_steps.en.1",
+            "raw:instruction_steps.en.2",
+            "raw:instruction_steps.en.3",
+            "raw:instruction_steps.en.4",
+            "raw:instruction_steps.en.5",
+            "raw:instruction_steps.en.6",
+            "raw:instruction_steps.en.8",
+            "media:gif_url"
+          ]
+        },
+        "coachingCues": {
+          "status": "pending",
+          "value": [
+            "先用脚位把身体稳定在能自由伸臂的位置，拉下时以工作侧的肘贴近体侧为观察点。",
+            "保持握柄直到回程结束，避免配重一拉就带动上身转走。"
+          ],
+          "evidence": [
+            "raw:instruction_steps.en.1",
+            "raw:instruction_steps.en.2",
+            "raw:instruction_steps.en.3",
+            "raw:instruction_steps.en.4",
+            "raw:instruction_steps.en.5",
+            "raw:instruction_steps.en.6",
+            "media:gif_url"
+          ]
+        },
+        "commonMistakes": {
+          "status": "pending",
+          "value": [
+            {
+              "mistake": "回到高位时让手柄突然上弹",
+              "reason": "配重牵回会代替缓慢伸臂，身体也难保持开始时的位置。",
+              "correction": "一直握住手柄，逐步伸肘，回到上方的起始点后再拉下一次。"
+            }
+          ],
+          "evidence": [
+            "raw:instruction_steps.en.2",
+            "raw:instruction_steps.en.3",
+            "raw:instruction_steps.en.6",
+            "media:gif_url"
+          ]
+        },
+        "equipment": {
+          "status": "pending",
+          "value": [
+            "有高滑轮的绳索机和一个单手柄，器械前方留出站姿及单手回升空间。"
+          ],
+          "evidence": [
+            "raw:equipment",
+            "raw:instruction_steps.en.0",
+            "raw:instruction_steps.en.1",
+            "raw:instruction_steps.en.2",
+            "media:gif_url"
+          ]
+        }
+      },
+      "relations": {
+        "regressions": {
+          "items": [
+            {
+              "id": "0198",
+              "status": "candidate",
+              "origin": "new",
+              "targetStep": 0,
+              "note": "用带腿垫的坐式高位下拉减少维持站姿的要求，双手用横杆向胸拉，保留高位下拉和可调负重。"
+            }
+          ]
+        },
+        "progressions": {
+          "items": [],
+          "gap": "资料支持改变滑轮配重，但未提供同工作侧行程的分级动作或负荷条件。"
+        },
+        "alternatives": {
+          "items": [
+            {
+              "id": "0983",
+              "status": "candidate",
+              "origin": "new",
+              "targetStep": 3,
+              "note": "同为从高处将单侧肘拉向肋部，半跪弹力带版替换高滑轮配重并改变下肢支撑。"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

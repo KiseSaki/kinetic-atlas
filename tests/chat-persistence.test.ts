@@ -7,18 +7,22 @@ import {
   type FetchLike,
   type SyncConfig,
 } from '@/services/sync-service';
-import { defaultProfile, type PersistedUserState } from '@/stores/user-persistence';
+import { defaultProfile, migratePersistedState, USER_STATE_STORAGE_KEY, USER_STATE_VERSION, type PersistedUserState } from '@/stores/user-persistence';
 import { useUserStore } from '@/stores/user-store';
 import type { ChatSession } from '@/types/ai';
 
 const storage = new Map<string, string>();
+let nextWrite: (() => Promise<void>) | undefined;
 
 vi.mock('@react-native-async-storage/async-storage', () => ({
   default: {
     getItem: (key: string) => Promise.resolve(storage.get(key) ?? null),
-    setItem: (key: string, value: string) => {
+    getAllKeys: async () => [...storage.keys()],
+    setItem: async (key: string, value: string) => {
+      const wait = nextWrite;
+      nextWrite = undefined;
+      if (wait) await wait();
       storage.set(key, value);
-      return Promise.resolve();
     },
     removeItem: (key: string) => {
       storage.delete(key);
@@ -35,19 +39,23 @@ function makeState(overrides: Partial<PersistedUserState> = {}): PersistedUserSt
     recentViewed: [],
     recentSearches: [],
     compareIds: [],
+    customExercises: [],
     profile: { ...defaultProfile },
     plans: [],
     activePlanId: null,
     activeWorkout: null,
     workoutLogs: [],
+    workoutLogRevisions: [],
     workoutSkips: [],
-    workoutRestStartedAt: null,
+    workoutCombinations: [],
+    workoutCombinationDeletions: [],
     lastSyncedAt: null,
     lastRemoteModified: null,
     achievements: [],
     bodyWeightRecords: [],
     onboardingCompleted: true,
     chatSessions: [],
+    chatSessionDeletions: [],
     aiSettings: { apiKey: '', consentAccepted: false, enabled: true, selectedModelId: 'deepseek-v4-flash' },
     ...overrides,
   };
@@ -70,19 +78,25 @@ function makeChatSession(id: string, title: string, updatedAt: string, messages:
 }
 
 /** 内存版 WebDAV 服务器 */
-function createMemoryServer(initialJson?: string) {
+function createMemoryServer(initialJson?: string, versioned = true) {
   const store = new Map<string, string>();
+  let version = 1;
   if (initialJson) store.set('/dav/kinetic-atlas-backup.json', initialJson);
   const fetchImpl: FetchLike = async (url, init) => {
     const path = new URL(url).pathname;
+    const etag = '"chat-' + version + '"';
     if (init.method === 'PUT') {
+      if (versioned && store.has(path) && init.headers['If-Match'] !== etag) {
+        return { status: 412, text: async () => '', headers: { get: () => null } };
+      }
       store.set(path, init.body ?? '');
+      version += 1;
       return { status: 201, text: async () => '', headers: { get: () => null } };
     }
     if (init.method === 'GET') {
       const body = store.get(path);
       if (!body) return { status: 404, text: async () => '', headers: { get: () => null } };
-      return { status: 200, text: async () => body, headers: { get: () => null } };
+      return { status: 200, text: async () => body, headers: { get: (name) => versioned && name === 'ETag' ? etag : null } };
     }
     if (init.method === 'PROPFIND') {
       if (path.endsWith('/')) return { status: 207, text: async () => '<D:multistatus/>', headers: { get: () => null } };
@@ -94,30 +108,25 @@ function createMemoryServer(initialJson?: string) {
   return { fetchImpl };
 }
 
+function holdOperation() {
+  let begin!: () => void;
+  let release!: () => void;
+  const entered = new Promise<void>((resolve) => { begin = resolve; });
+  const wait = new Promise<void>((resolve) => { release = resolve; });
+  return { entered, release, pause: async () => { begin(); await wait; } };
+}
+
+const current = useUserStore.getState;
+const day = '2026-01-02T00:00:00.000Z';
+const x = makeChatSession('chat-x', '会话 X', day, [{ role: 'user', content: '删除目标正文' }]);
+const y = makeChatSession('chat-y', '会话 Y', day);
+
 describe('聊天会话 store 持久化', () => {
-  beforeEach(() => {
+  beforeEach(async () => {
     storage.clear();
-    useUserStore.setState({
-      favorites: [],
-      recentViewed: [],
-      recentSearches: [],
-      compareIds: [],
-      profile: { ...defaultProfile },
-      plans: [],
-      activePlanId: null,
-      activeWorkout: null,
-      workoutLogs: [],
-      workoutSkips: [],
-      workoutRestStartedAt: null,
-      lastSyncedAt: null,
-      lastRemoteModified: null,
-      achievements: [],
-      bodyWeightRecords: [],
-      onboardingCompleted: true,
-      chatSessions: [],
-      aiSettings: { apiKey: '', consentAccepted: false, enabled: true, selectedModelId: 'deepseek-v4-flash' },
-      achievementToastQueue: [],
-    });
+    nextWrite = undefined;
+    storage.set(USER_STATE_STORAGE_KEY, JSON.stringify({ version: USER_STATE_VERSION, state: makeState() }));
+    await useUserStore.persist.rehydrate();
   });
 
   it('createChatSession 创建新会话并返回 ID', () => {
@@ -187,21 +196,155 @@ describe('聊天会话 store 持久化', () => {
     });
   });
 
-  it('deleteChatSession 删除指定会话', () => {
+  it('deleteChatSession 删除指定会话，迟到消息、重启和重复删除均不能找回正文', async () => {
     const id1 = useUserStore.getState().createChatSession();
     const id2 = useUserStore.getState().createChatSession();
-    useUserStore.getState().deleteChatSession(id1);
+    await useUserStore.getState().addChatMessage(id1, 'user', '被删除的训练问题');
+    expect(await useUserStore.getState().deleteChatSession(id1)).toEqual({ status: 'deleted', count: 1 });
+    expect(await useUserStore.getState().deleteChatSession(id1)).toEqual({ status: 'deleted', count: 0 });
+    useUserStore.getState().addChatMessage(id1, 'assistant', '迟到的回答');
+    await useUserStore.persist.rehydrate();
     const sessions = useUserStore.getState().chatSessions;
     expect(sessions).toHaveLength(1);
     expect(sessions[0]!.id).toBe(id2);
+    expect(useUserStore.getState().chatSessionDeletions).toEqual([id1]);
+    expect(storage.get(USER_STATE_STORAGE_KEY)).not.toMatch(/被删除的训练问题|迟到的回答|pendingChatDeletionIds/);
+    expect(useUserStore.getState().createBackup()).not.toContain('被删除的训练问题');
   });
 
-  it('clearAllChatSessions 清空全部会话', () => {
+  it('clearAllChatSessions 清空全部会话', async () => {
     useUserStore.getState().createChatSession();
     useUserStore.getState().createChatSession();
     useUserStore.getState().createChatSession();
-    useUserStore.getState().clearAllChatSessions();
+    expect(await useUserStore.getState().clearAllChatSessions()).toEqual({ status: 'deleted', count: 3 });
     expect(useUserStore.getState().chatSessions).toEqual([]);
+    expect(useUserStore.getState().chatSessionDeletions).toHaveLength(3);
+  });
+
+  it('v28 旧文件默认无删除，v29 只接收非空标识并去重，已删除的会话不回填', () => {
+    const legacy = makeState({ chatSessions: [x, y] });
+    delete legacy.chatSessionDeletions;
+    expect(migratePersistedState(legacy, 28)).toMatchObject({ chatSessions: [x, y], chatSessionDeletions: [] });
+    expect(migratePersistedState({ ...legacy, chatSessionDeletions: [x.id, x.id] }, USER_STATE_VERSION))
+      .toMatchObject({ chatSessions: [y], chatSessionDeletions: [x.id] });
+    for (const invalid of [null, {}, [' '], [{ id: x.id, title: '不能夹带标题' }]]) {
+      expect(() => migratePersistedState({ ...legacy, chatSessionDeletions: invalid }, USER_STATE_VERSION)).toThrow('聊天删除');
+    }
+  });
+
+  it('确认清空只移除本机已知会话，旧文件的同一 ID 被过滤，未见过的远端会话仍在', async () => {
+    await useUserStore.setState({ chatSessions: [x] });
+    const confirmed = current().chatSessions.map(({ id }) => id);
+    const newer = current().createChatSession();
+    expect(await current().clearAllChatSessions([...confirmed, '本机从未见过'])).toEqual({ status: 'deleted', count: 1 });
+    expect(current().chatSessions.map(({ id }) => id)).toEqual([newer]);
+    expect(current().chatSessionDeletions).toEqual([x.id]);
+    const backup = exportBackup(makeState({ chatSessions: [x, y], chatSessionDeletions: [newer] }), day);
+    expect(await current().importBackup(backup)).toMatchObject({ chatSessions: 1, chatSessionDeletions: 2 });
+    await useUserStore.persist.rehydrate();
+    expect(current().chatSessions).toEqual([y]);
+    expect(current().chatSessionDeletions).toEqual([x.id, newer]);
+    expect(storage.get(USER_STATE_STORAGE_KEY)).not.toContain('删除目标正文');
+  });
+
+  it('删除落盘失败保留原会话，重试不覆盖另一会话的追加、收藏和新会话', async () => {
+    await useUserStore.setState({ chatSessions: [x, y] });
+    const held = holdOperation();
+    nextWrite = async () => { await held.pause(); throw new Error('模拟删除被拒绝'); };
+    const deleting = current().deleteChatSession(x.id);
+    await held.entered;
+    expect(current().pendingChatDeletionIds).toEqual([x.id]);
+    expect(() => current().createBackup()).toThrow('聊天删除');
+    expect(await current().clearAllChatSessions()).toMatchObject({ status: 'blocked' });
+    current().addChatMessage(x.id, 'assistant', '不能写回的答复');
+    current().addChatMessage(y.id, 'user', '等待期间改动');
+    current().toggleFavorite('0662');
+    const fresh = current().createChatSession();
+    held.release();
+    expect(await deleting).toMatchObject({ status: 'blocked', message: expect.stringContaining('重试') });
+    await useUserStore.persist.rehydrate();
+    expect(current().pendingChatDeletionIds).toEqual([]);
+    expect(current().chatSessionDeletions).toEqual([]);
+    expect(current().chatSessions).toMatchObject([x, { id: y.id, messages: [{ content: '等待期间改动' }] }, { id: fresh }]);
+    expect(current().favorites).toEqual(['0662']);
+    expect(await current().deleteChatSession(x.id)).toEqual({ status: 'deleted', count: 1 });
+    expect(current().chatSessions.map(({ id }) => id)).toEqual([y.id, fresh]);
+    expect(current().chatSessionDeletions).toEqual([x.id]);
+  });
+
+  it('同一时刻重新交谈使用新 ID，不复用已删除的会话', async ({ onTestFinished }) => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    const random = vi.spyOn(Math, 'random').mockReturnValue(0.25);
+    onTestFinished(() => { random.mockRestore(); vi.useRealTimers(); });
+    const first = current().createChatSession();
+    await current().deleteChatSession(first);
+    const next = current().createChatSession();
+    expect(next).not.toBe(first);
+    await current().addChatMessage(next, 'user', '新对话');
+    await useUserStore.persist.rehydrate();
+    expect(current().chatSessions).toMatchObject([{ id: next, title: '新对话' }]);
+    expect(current().chatSessionDeletions).toEqual([first]);
+  });
+
+  it('覆盖上传成功回填元数据时等待本机删除，双方删除都不丢失', async () => {
+    await useUserStore.setState({ chatSessions: [x, y] });
+    const held = holdOperation();
+    nextWrite = held.pause;
+    const deleting = current().deleteChatSession(x.id);
+    await held.entered;
+    const writing = current().setSyncMeta(day, day, undefined, [y.id]);
+    held.release();
+    expect(await deleting).toMatchObject({ status: 'deleted' });
+    await writing;
+    await useUserStore.persist.rehydrate();
+    expect(current().chatSessionDeletions).toEqual([x.id, y.id]);
+    expect(current().chatSessions).toEqual([]);
+    expect(current().lastSyncedAt).toBe(day);
+  });
+
+  it('合并 PUT 已发出后删除仍在本机生效，下一次同步传播给离线追加的另一端', async () => {
+    await useUserStore.setState({ chatSessions: [x] });
+    const peer = { ...x, updatedAt: '2026-02-01T00:00:00.000Z', messages: [...x.messages, { ...x.messages[0]!, id: 'later', content: '离线追加' }] };
+    const server = createMemoryServer(exportBackup(makeState({ chatSessions: [peer, y] }), day));
+    const held = holdOperation();
+    const syncing = current().mergeRemoteBackup(config, async (url, request) => {
+      if (request.method === 'PUT') await held.pause();
+      return server.fetchImpl(url, request);
+    });
+    await held.entered;
+    expect(await current().deleteChatSession(x.id)).toMatchObject({ status: 'deleted' });
+    held.release();
+    expect(await syncing).toEqual({ hasNewLocalChanges: true });
+    expect(current().chatSessions).toEqual([y]);
+    expect((await downloadBackup(config, server.fetchImpl)).backup.chatSessions).toContainEqual(peer);
+    await current().mergeRemoteBackup(config, server.fetchImpl);
+    await useUserStore.persist.rehydrate();
+    const remote = (await downloadBackup(config, server.fetchImpl)).backup;
+    expect(remote).toMatchObject({ chatSessions: [y], chatSessionDeletions: [x.id] });
+    expect(current().chatSessions).toEqual([y]);
+    expect(current().chatSessionDeletions).toEqual([x.id]);
+  });
+
+  it('条件写入前新增删除则不上传旧快照，远端无版本时也保留本机删除依据', async () => {
+    await useUserStore.setState({ chatSessions: [x] });
+    const server = createMemoryServer(exportBackup(makeState({ chatSessions: [x, y] }), day), false);
+    const held = holdOperation();
+    const methods: string[] = [];
+    const request: FetchLike = async (url, init) => {
+      methods.push(init.method);
+      if (init.method === 'GET') await held.pause();
+      return server.fetchImpl(url, init);
+    };
+    const syncing = current().mergeRemoteBackup(config, request);
+    await held.entered;
+    expect(await current().deleteChatSession(x.id)).toMatchObject({ status: 'deleted' });
+    held.release();
+    await expect(syncing).rejects.toThrow();
+    await expect(current().mergeRemoteBackup(config, request)).rejects.toThrow('可校验的版本');
+    expect(methods).toEqual(['GET', 'GET']);
+    await useUserStore.persist.rehydrate();
+    expect(current().chatSessionDeletions).toEqual([x.id]);
+    expect(current().chatSessions).toEqual([]);
   });
 
   it('addChatMessage 不影响其他会话', () => {
@@ -262,7 +405,7 @@ describe('聊天会话 WebDAV 同步合并', () => {
     expect(merged.chatSessions).toHaveLength(2);
   });
 
-  it('API Key 不参与同步，上传时置空', async () => {
+  it('上传清除本机密钥和授权，仍保留 AI 启用设置', async () => {
     const server = createMemoryServer();
     const state = makeState({
       aiSettings: { apiKey: 'sk-secret-key', consentAccepted: true, enabled: true, selectedModelId: 'deepseek-v4-flash' },
@@ -270,12 +413,11 @@ describe('聊天会话 WebDAV 同步合并', () => {
     await uploadBackup(state, config, '2026-08-01T00:00:00.000Z', server.fetchImpl);
     const downloaded = await downloadBackup(config, server.fetchImpl);
     expect(downloaded.backup.aiSettings.apiKey).toBe('');
-    // consentAccepted 和 enabled 保留
-    expect(downloaded.backup.aiSettings.consentAccepted).toBe(true);
+    expect(downloaded.backup.aiSettings.consentAccepted).toBe(false);
     expect(downloaded.backup.aiSettings.enabled).toBe(true);
   });
 
-  it('合并时 consentAccepted 取两者为 true', () => {
+  it('合并时沿用本机授权', () => {
     const remote = makeState({
       aiSettings: { apiKey: 'sk-remote', consentAccepted: true, enabled: false, selectedModelId: 'deepseek-v4-flash' },
     });
@@ -283,8 +425,8 @@ describe('聊天会话 WebDAV 同步合并', () => {
       aiSettings: { apiKey: 'sk-local', consentAccepted: false, enabled: true, selectedModelId: 'deepseek-v4-flash' },
     });
     const merged = mergeTopLevelFields(remote, local);
-    expect(merged.aiSettings.apiKey).toBe('sk-local');
-    expect(merged.aiSettings.consentAccepted).toBe(true);
+    expect(merged.aiSettings.apiKey).toBe('');
+    expect(merged.aiSettings.consentAccepted).toBe(false);
     expect(merged.aiSettings.enabled).toBe(true);
   });
 

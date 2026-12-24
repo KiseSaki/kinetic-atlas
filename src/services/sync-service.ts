@@ -1,5 +1,21 @@
-import { exportBackup, parseBackup, summarizeBackup, type BackupSummary } from '@/services/backup-service';
-import { migratePersistedState, type PersistedUserState } from '@/stores/user-persistence';
+import { exerciseById } from '@/data';
+import { backupDisclosure, chatDeletionImpact, exportBackup, parseBackup, restoreCustomExerciseNotes, summarizeBackup, type BackupSummary } from '@/services/backup-service';
+import { BodyWeightConflictError, overwriteBodyWeightData, previewBodyWeightMerge } from '@/services/body-weight-sync-service';
+import type { BodyWeightData } from '@/types/body-weight';
+import { mergeChatSessionDeletions, retainChatSessions } from '@/services/chat-deletion-service';
+import { normalizeCompareIds } from '@/services/compare-selection';
+import { assertSyncCurrent, decideSyncDraft, SyncDraftCancelledError, syncDraftReview, uploadDraftReview, type SyncDraftOptions } from '@/services/sync-draft-service';
+import { sanitizedAIFields, type PersistedUserState } from '@/stores/user-persistence';
+import { mergeWorkoutCombinationDeletions, retainWorkoutCombinations } from '@/services/workout-combination-service';
+import { mergeOriginalWorkoutLogs, repairLegacyWorkoutLogSetIds } from '@/services/workout-log-identity';
+import { mergeWorkoutLogRevisions } from '@/services/workout-log-revision-service';
+import type { ChatSession } from '@/types/ai';
+import type { CustomExercise } from '@/types/exercise';
+
+export {
+  describeSyncDraftSide, SyncDraftCancelledError, type ResolveSyncDraft, type SyncDraftChoice,
+  type SyncDraftOptions, type SyncDraftReview, type SyncDraftSummary,
+} from '@/services/sync-draft-service';
 
 /**
  * WebDAV 远程同步纯函数。
@@ -22,6 +38,7 @@ export type WebDavMethod = 'PUT' | 'GET' | 'PROPFIND' | 'HEAD';
 export type FetchLike = (url: string, init: {
   method: WebDavMethod;
   headers: Record<string, string>;
+  signal?: AbortSignal;
   body?: string;
 }) => Promise<{ status: number; text: () => Promise<string>; headers: { get: (name: string) => string | null } }>;
 
@@ -53,6 +70,8 @@ function basicAuthHeader(username: string, password: string): string {
 export interface WebDavResult {
   status: number;
   body: string;
+  etag: string | null;
+  lastModified: string | null;
 }
 
 /** 发送一次 WebDAV 请求；网络层错误统一转成带中文说明的异常，不静默失败。 */
@@ -62,21 +81,39 @@ export async function requestWebDav(
   config: SyncConfig,
   body?: string,
   fetchImpl: FetchLike = globalThis.fetch as unknown as FetchLike,
+  conditions: Record<string, string> = {},
 ): Promise<WebDavResult> {
-  let response: Awaited<ReturnType<FetchLike>>;
+  // 头与正文共用一个期限。部分原生适配器收到取消后仍可能不返回。
+  const controller = new AbortController();
+  let timeout: ReturnType<typeof setTimeout> | undefined;
+  const deadline = new Promise<never>((_, reject) => {
+    timeout = setTimeout(() => {
+      reject(new Error('WebDAV 请求超时'));
+      controller.abort();
+    }, 30_000);
+  });
   try {
-    response = await fetchImpl(url, {
+    const pending = fetchImpl(url, {
       method,
+      signal: controller.signal,
       headers: {
         Authorization: basicAuthHeader(config.username, config.password),
         ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}),
+        ...conditions,
       },
       ...(body !== undefined ? { body } : {}),
     });
+    const response = await Promise.race([pending, deadline]);
+    const text = await Promise.race([response.text(), deadline]);
+    return { status: response.status, body: text, etag: response.headers.get('ETag'), lastModified: response.headers.get('Last-Modified') };
   } catch {
+    const reason = controller.signal.aborted ? '请求超时' : '未收到完整响应';
+    if (method === 'PUT') throw new Error(`WebDAV ${reason}，远端写入结果待核对。请重新读取两端备份，确认内容后再决定是否上传。`);
+    if (controller.signal.aborted) throw new Error('读取 WebDAV 超时。请检查网络后重试。');
     throw new Error('无法连接 WebDAV 服务器，请检查地址与网络后重试');
+  } finally {
+    clearTimeout(timeout);
   }
-  return { status: response.status, body: await response.text() };
 }
 
 /** PROPFIND 根目录，返回目录可读、文件可写状态与远程文件最后修改时间。 */
@@ -119,37 +156,87 @@ export async function probeRemoteFile(config: SyncConfig, fetchImpl?: FetchLike)
   if (result.status >= 200 && result.status < 300) {
     return { exists: true, lastModified: extractLastModified(result.body) };
   }
-  return { exists: false, lastModified: null };
+  if (result.status === 404) return { exists: false, lastModified: null };
+  throw new Error(`无法确认远程备份是否存在（HTTP ${result.status}）。请检查地址与权限。`);
 }
 
-/** 上传：把当前状态序列化为备份 JSON 并 PUT 到远程固定文件；冲突由调用方在写入前处理。 */
-export async function uploadBackup(state: PersistedUserState, config: SyncConfig, nowIso: string, fetchImpl?: FetchLike): Promise<void> {
-  // API Key 不参与 WebDAV 同步，上传时置空
-  const safeState: PersistedUserState = {
-    ...state,
-    aiSettings: { ...state.aiSettings, apiKey: '' },
-  };
-  const json = exportBackup(safeState, nowIso);
-  const url = remoteFileUrl(normalizeBaseUrl(config.baseUrl));
-  const result = await requestWebDav(url, 'PUT', config, json, fetchImpl);
+export class SyncRemoteChangedError extends Error {
+  constructor() {
+    super('远程备份已变化，请重新检查后再同步。');
+  }
+}
+
+function remoteVersion({ etag, lastModified }: WebDavResult) {
+  // If-Match 只接受单个强实体标签。日期必须能按 HTTP 标准格式完整回写。
+  if (etag && /^"[\x21\x23-\x7e\x80-\xff]*"$/u.test(etag)) return etag;
+  if (lastModified?.length === 29 && Number.isFinite(Date.parse(lastModified)) && new Date(lastModified).toUTCString() === lastModified) {
+    return lastModified;
+  }
+  return null;
+}
+
+export const missingRemoteVersion = '服务器未提供可校验的版本，无法安全覆盖远端备份。仍可下载。请使用支持版本校验的服务器或新目录。';
+
+function writeConditions(existing: WebDavResult, { expectedRaw, expectedVersion }: SyncDraftOptions): Record<string, string> {
+  const version = remoteVersion(existing);
+  if ((expectedRaw !== undefined && expectedRaw !== (existing.status === 404 ? null : existing.body))
+    || (expectedVersion !== undefined && expectedVersion !== version)) throw new SyncRemoteChangedError();
+  if (existing.status === 404) return { 'If-None-Match': '*' };
+  if (!version) throw new Error(missingRemoteVersion);
+  return version === existing.etag ? { 'If-Match': version } : { 'If-Unmodified-Since': version };
+}
+
+async function writeRemoteBackup(state: PersistedUserState, config: SyncConfig, nowIso: string, conditions: Record<string, string>, fetchImpl?: FetchLike): Promise<void> {
+  const result = await requestWebDav(remoteFileUrl(config.baseUrl), 'PUT', config, exportBackup(state, nowIso), fetchImpl, conditions);
   if (result.status < 200 || result.status >= 300) {
+    if (result.status === 412) throw new SyncRemoteChangedError();
     throw new Error(`上传失败（HTTP ${result.status}），服务器拒绝了写入请求`);
   }
 }
 
-/** 下载远程文件原始文本；失败抛出可读错误。 */
-export async function downloadRawBackup(config: SyncConfig, fetchImpl?: FetchLike): Promise<string> {
-  const url = remoteFileUrl(normalizeBaseUrl(config.baseUrl));
-  const result = await requestWebDav(url, 'GET', config, undefined, fetchImpl);
+function requireRemoteBackup(result: WebDavResult): string {
   if (result.status >= 200 && result.status < 300) return result.body;
   if (result.status === 404) throw new Error('远程还没有备份文件，请先执行一次上传');
   throw new Error(`下载失败（HTTP ${result.status}），服务器拒绝了读取请求`);
 }
 
+/** 上传前先确认远程格式可读取，防止用当前版本覆盖未来版本。 */
+export async function uploadBackup(state: PersistedUserState, config: SyncConfig, nowIso: string, fetchImpl?: FetchLike, options: SyncDraftOptions = {}) {
+  const existing = await requestWebDav(remoteFileUrl(config.baseUrl), 'GET', config, undefined, fetchImpl);
+  const remote = existing.status === 404 ? undefined : parseBackup(requireRemoteBackup(existing)).data;
+  const conditions = writeConditions(existing, options);
+  const chatSessionDeletions = mergeChatSessionDeletions(state.chatSessionDeletions, remote?.chatSessionDeletions);
+  const outgoing = { ...state, chatSessionDeletions, chatSessions: retainChatSessions(state.chatSessions, chatSessionDeletions) };
+  const review = uploadDraftReview(state, remote, true);
+  if (review && remote) await decideSyncDraft(review, state, remote, options);
+  const workoutCombinationDeletions = mergeWorkoutCombinationDeletions(state.workoutCombinationDeletions, remote?.workoutCombinationDeletions ?? []);
+  assertSyncCurrent(options, remote);
+  await writeRemoteBackup({
+    ...outgoing, workoutCombinations: retainWorkoutCombinations(state.workoutCombinations, workoutCombinationDeletions), workoutCombinationDeletions,
+    ...(remote ? overwriteBodyWeightData(state, remote) : {}),
+  }, config, nowIso, conditions, fetchImpl);
+  return workoutCombinationDeletions;
+}
+
+/** 将版本与本次读取的文件绑定，防止把旧预览用于新版本。 */
+export async function readRemoteBackup(config: SyncConfig, fetchImpl?: FetchLike) {
+  const result = await requestWebDav(remoteFileUrl(config.baseUrl), 'GET', config, undefined, fetchImpl);
+  return { raw: requireRemoteBackup(result), lastModified: result.lastModified, version: remoteVersion(result) };
+}
+
+export async function downloadRawBackup(config: SyncConfig, fetchImpl?: FetchLike): Promise<string> {
+  return (await readRemoteBackup(config, fetchImpl)).raw;
+}
+
 /** 下载：GET 远程文件，解析为备份；非法内容抛出可读错误。 */
-export async function downloadBackup(config: SyncConfig, fetchImpl?: FetchLike): Promise<{ backup: PersistedUserState; summary: BackupSummary }> {
+export async function downloadBackup(config: SyncConfig, fetchImpl?: FetchLike, local?: Pick<PersistedUserState, 'chatSessionDeletions'>): Promise<{ backup: PersistedUserState; summary: BackupSummary }> {
   const raw = await downloadRawBackup(config, fetchImpl);
   const backup = parseBackup(raw);
+  if (local) {
+    const deleted = mergeChatSessionDeletions(local.chatSessionDeletions, backup.data.chatSessionDeletions);
+    backup.data.chatSessionDeletions = deleted;
+    backup.data.chatSessions = retainChatSessions(backup.data.chatSessions, deleted);
+  }
   return { backup: backup.data, summary: summarizeBackup(backup) };
 }
 
@@ -161,55 +248,131 @@ export function isLocalNewer(localIso: string | null, remoteModified: string | n
 }
 
 /** 顶层字段合并：计划、日志、跳过记录等按 ID 去重合并；同名计划取较新的 updatedAt。 */
-export function mergeTopLevelFields(remote: PersistedUserState, local: PersistedUserState): PersistedUserState {
+export function mergeTopLevelFields(remote: PersistedUserState, local: PersistedUserState, beforeSync?: PersistedUserState,
+  reviewedBodyWeights?: BodyWeightData): PersistedUserState {
+  const weights = reviewedBodyWeights ?? (() => {
+    const review = previewBodyWeightMerge(remote, local);
+    if (review.conflicts.length) throw new BodyWeightConflictError();
+    return review.data;
+  })();
+  const workoutCombinationDeletions = mergeWorkoutCombinationDeletions(remote.workoutCombinationDeletions, local.workoutCombinationDeletions);
+  const remoteHistory = repairLegacyWorkoutLogSetIds(remote.workoutLogs, remote.workoutLogRevisions);
+  const localHistory = repairLegacyWorkoutLogSetIds(local.workoutLogs, local.workoutLogRevisions);
+  const workoutLogRevisions = mergeWorkoutLogRevisions(remoteHistory.workoutLogRevisions, localHistory.workoutLogRevisions);
+  const customExercises = restoreCustomExerciseNotes(
+    mergeByIdNewest(remote.customExercises, local.customExercises, (exercise) => exercise.updatedAt, beforeSync?.customExercises, customExerciseMetadataChanged),
+    local.customExercises,
+  );
+  const customExerciseIds = new Set(customExercises.map(({ id }) => id));
+  const chatSessionDeletions = mergeChatSessionDeletions(local.chatSessionDeletions, remote.chatSessionDeletions);
+  const selected = mergeByIdNewest(remote.chatSessions, beforeSync?.chatSessions ?? local.chatSessions, (session) => session.updatedAt);
+  const chatSessions = retainChatSessions(beforeSync
+    ? appendPendingChatMessages(selected, beforeSync.chatSessions, local.chatSessions)
+    : selected, chatSessionDeletions);
+  const achievements = new Map<string, PersistedUserState['achievements'][number]>();
+  for (const achievement of [...remote.achievements, ...local.achievements]) {
+    const previous = achievements.get(achievement.id);
+    if (!previous || Date.parse(achievement.unlockedAt) < Date.parse(previous.unlockedAt)) achievements.set(achievement.id, achievement);
+  }
   return {
     ...local,
-    plans: mergeByIdNewest(remote.plans, local.plans, (plan) => plan.updatedAt),
-    workoutLogs: mergeById(remote.workoutLogs, local.workoutLogs),
+    plans: mergeByIdNewest(remote.plans, local.plans, (plan) => plan.updatedAt, beforeSync?.plans),
+    customExercises,
+    workoutLogs: mergeOriginalWorkoutLogs(remoteHistory.workoutLogs, localHistory.workoutLogs, workoutLogRevisions),
+    workoutLogRevisions,
     workoutSkips: mergeById(remote.workoutSkips, local.workoutSkips),
-    bodyWeightRecords: mergeById(remote.bodyWeightRecords, local.bodyWeightRecords),
-    chatSessions: mergeByIdNewest(remote.chatSessions, local.chatSessions, (session) => session.updatedAt),
-    // API Key 仅保留本地，不取远程；consentAccepted 取两者为 true；enabled 保留本地设置；selectedModelId 保留本地
-    aiSettings: {
-      apiKey: local.aiSettings.apiKey,
-      consentAccepted: local.aiSettings.consentAccepted || remote.aiSettings.consentAccepted,
-      enabled: local.aiSettings.enabled,
-      selectedModelId: local.aiSettings.selectedModelId,
-    },
-    favorites: [...new Set([...local.favorites, ...remote.favorites])],
-    recentViewed: appendUnique(local.recentViewed, remote.recentViewed),
-    recentSearches: appendUnique(local.recentSearches, remote.recentSearches),
-    compareIds: [...new Set([...local.compareIds, ...remote.compareIds])],
+    workoutCombinations: retainWorkoutCombinations(
+      mergeByIdNewest(remote.workoutCombinations, local.workoutCombinations, (combination) => combination.updatedAt, beforeSync?.workoutCombinations),
+      workoutCombinationDeletions,
+    ),
+    workoutCombinationDeletions,
+    achievements: [...achievements.values()],
+    ...weights,
+    ...sanitizedAIFields(local.aiSettings, chatSessions, remote.aiSettings.apiKey),
+    chatSessionDeletions,
+    favorites: appendUnique(local.favorites, remote.favorites, beforeSync?.favorites),
+    recentViewed: appendUnique(local.recentViewed, remote.recentViewed, beforeSync?.recentViewed),
+    recentSearches: appendUnique(local.recentSearches, remote.recentSearches, beforeSync?.recentSearches),
+    compareIds: normalizeCompareIds(appendUnique(local.compareIds, remote.compareIds, beforeSync?.compareIds),
+      (id) => exerciseById.has(id) || customExerciseIds.has(id)),
     onboardingCompleted: local.onboardingCompleted || remote.onboardingCompleted,
   };
 }
 
-/** 按 ID 合并两个列表：同 ID 条目保留本地已有值（日志为不可变快照，同 ID 即同一份记录）。 */
-function mergeById<T extends { id: string }>(remote: T[], local: T[]): T[] {
+function customExerciseMetadataChanged(previous: CustomExercise | undefined, current: CustomExercise): boolean {
+  return !previous || previous.updatedAt !== current.updatedAt || previous.archivedAt !== current.archivedAt
+    || previous.chineseName !== current.chineseName || previous.englishName !== current.englishName
+    || previous.exerciseType !== current.exerciseType || previous.muscleId !== current.muscleId
+    || previous.equipment !== current.equipment || previous.laterality !== current.laterality || previous.createdAt !== current.createdAt;
+}
+
+function remoteWithoutLocalDeletions<T extends { id: string }>(remote: T[], local: T[], beforeSync?: T[]): T[] {
+  if (!beforeSync) return remote;
+  const retained = new Set(local.map(({ id }) => id));
+  const removed = new Set(beforeSync.filter(({ id }) => !retained.has(id)).map(({ id }) => id));
+  return remote.filter(({ id }) => !removed.has(id));
+}
+
+/** 按 ID 合并两个列表，同 ID 条目保留本地已有值。 */
+function mergeById<T extends { id: string }>(remote: T[], local: T[], beforeSync?: T[]): T[] {
   const byId = new Map<string, T>();
-  for (const item of remote) byId.set(item.id, item);
+  for (const item of remoteWithoutLocalDeletions(remote, local, beforeSync)) byId.set(item.id, item);
   for (const item of local) byId.set(item.id, item);
   return [...byId.values()];
 }
 
 /** 按 ID 合并两个列表，并针对具有时间戳的条目保留更新时间更新的那份。 */
-function mergeByIdNewest<T extends { id: string }>(remote: T[], local: T[], getUpdatedAt: (item: T) => string): T[] {
+function mergeByIdNewest<T extends { id: string }>(
+  remote: T[], local: T[], getUpdatedAt: (item: T) => string, beforeSync?: T[],
+  locallyEdited: (previous: T | undefined, current: T) => boolean = (previous, current) => previous !== current,
+): T[] {
+  const original = beforeSync && new Map(beforeSync.map((item) => [item.id, item]));
   const byId = new Map<string, T>();
-  for (const item of remote) byId.set(item.id, item);
+  for (const item of remoteWithoutLocalDeletions(remote, local, beforeSync)) byId.set(item.id, item);
   for (const item of local) {
     const existing = byId.get(item.id);
-    if (existing && getUpdatedAt(existing) > getUpdatedAt(item)) continue;
+    const editedDuringSync = original && locallyEdited(original.get(item.id), item);
+    if (!editedDuringSync && existing && Date.parse(getUpdatedAt(existing)) > Date.parse(getUpdatedAt(item))) continue;
     byId.set(item.id, item);
   }
   return [...byId.values()];
 }
 
+/** 先按原规则选定会话，网络或落盘等待期间只补本机新发、收到的消息。删除标记由调用方统一过滤。 */
+export function appendPendingChatMessages(applied: ChatSession[], before: ChatSession[], current: ChatSession[]) {
+  if (before === current) return applied;
+  const original = new Map(before.map((session) => [session.id, session]));
+  const result = new Map(applied.map((session) => [session.id, session]));
+  for (const session of current) {
+    const previous = original.get(session.id);
+    if (session === previous) continue;
+    if (!previous) {
+      result.set(session.id, session);
+      continue;
+    }
+    // 整份覆盖已移除这个会话，迟到的消息不能把它带回。
+    const selected = result.get(session.id);
+    if (!selected) continue;
+    const known = new Set([...previous.messages, ...selected.messages].map(({ id }) => id));
+    const added = session.messages.filter(({ id }) => !known.has(id));
+    const first = added[0];
+    if (!first) continue;
+    result.set(session.id, {
+      ...selected, messages: [...selected.messages, ...added],
+      title: selected.messages.length === 0 && first.role === 'user' ? first.content.slice(0, 20) : selected.title,
+      updatedAt: Date.parse(selected.updatedAt) > Date.parse(session.updatedAt) ? selected.updatedAt : session.updatedAt,
+    });
+  }
+  return [...result.values()];
+}
+
 /** 保持本地顺序在前，把远程中尚未出现过的条目追加到末尾。 */
-function appendUnique(local: string[], remote: string[]): string[] {
+export function appendUnique(local: string[], remote: string[], beforeSync?: string[]): string[] {
   const seen = new Set(local);
+  const removed = new Set(beforeSync?.filter((item) => !seen.has(item)));
   const added: string[] = [];
   for (const item of remote) {
-    if (!seen.has(item)) {
+    if (!seen.has(item) && !removed.has(item)) {
       seen.add(item);
       added.push(item);
     }
@@ -236,26 +399,45 @@ export function detectConflict(remoteInfo: RemoteFileInfo, lastSyncedAt: string 
 }
 
 /** 下载并直接覆盖本地状态（保留用户选择的“保留远程”策略）。 */
-export async function applyRemoteOverLocal(config: SyncConfig, fetchImpl?: FetchLike): Promise<{ backup: PersistedUserState; summary: BackupSummary }> {
-  return downloadBackup(config, fetchImpl);
+export async function applyRemoteOverLocal(config: SyncConfig, fetchImpl?: FetchLike, local?: Pick<PersistedUserState, 'chatSessionDeletions'>) {
+  return downloadBackup(config, fetchImpl, local);
 }
 
 /** 上传本地状态并覆盖远程（保留用户选择的“保留本地”策略）。 */
-export async function applyLocalOverRemote(state: PersistedUserState, config: SyncConfig, nowIso: string, fetchImpl?: FetchLike): Promise<void> {
-  await uploadBackup(state, config, nowIso, fetchImpl);
+export function applyLocalOverRemote(state: PersistedUserState, config: SyncConfig, nowIso: string, fetchImpl?: FetchLike, options?: SyncDraftOptions) {
+  return uploadBackup(state, config, nowIso, fetchImpl, options);
 }
 
-/** 合并：下载远程，与本地按顶层字段合并后重新上传。 */
-export async function applyMergeSync(state: PersistedUserState, config: SyncConfig, nowIso: string, fetchImpl?: FetchLike): Promise<{ remote: PersistedUserState; merged: PersistedUserState; summary: BackupSummary }> {
-  const remote = await downloadBackup(config, fetchImpl);
-  const merged = mergeTopLevelFields(remote.backup, state);
-  await uploadBackup(merged, config, nowIso, fetchImpl);
-  return { remote: remote.backup, merged, summary: remote.summary };
+export function describeSyncDraft(local: PersistedUserState, remote: PersistedUserState, merged = mergeTopLevelFields(remote, local), protectedWrite = false) {
+  return syncDraftReview(local, remote, merged, protectedWrite);
+}
+
+/** 合并共用同一次读取的原文和版本。各自保留时，回传备份与本机结果只差各自的草稿。 */
+export async function applyMergeSync(state: PersistedUserState, config: SyncConfig, nowIso: string, fetchImpl?: FetchLike, options: SyncDraftOptions = {}): Promise<{ remote: PersistedUserState; merged: PersistedUserState; summary: BackupSummary }> {
+  const existing = await requestWebDav(remoteFileUrl(config.baseUrl), 'GET', config, undefined, fetchImpl);
+  const remote = parseBackup(requireRemoteBackup(existing));
+  const conditions = writeConditions(existing, options);
+  const merged = mergeTopLevelFields(remote.data, state);
+  if (options.confirmMerge) {
+    assertSyncCurrent(options, remote.data);
+    const confirmed = await options.confirmMerge({
+      local: backupDisclosure(state), remote: backupDisclosure(remote.data), merged: backupDisclosure(merged),
+      filtered: chatDeletionImpact(state, remote.data), exportedAt: remote.exportedAt,
+      lastModified: existing.lastModified, version: remoteVersion(existing),
+    });
+    if (!confirmed) throw new SyncDraftCancelledError();
+  }
+  const review = describeSyncDraft(state, remote.data, merged, true);
+  const drafts = review ? await decideSyncDraft(review, state, remote.data, options) : null;
+  if (drafts) merged.activeWorkout = drafts.local;
+  assertSyncCurrent(options, remote.data);
+  await writeRemoteBackup(drafts ? { ...merged, activeWorkout: drafts.remote } : merged, config, nowIso, conditions, fetchImpl);
+  return { remote: remote.data, merged, summary: summarizeBackup(remote) };
 }
 
 /** 远程文件内容解析为持久化状态；用于手动合并前的预览与导入。 */
 export function parseRemoteState(json: string): PersistedUserState {
-  return migratePersistedState(parseBackup(json).data);
+  return parseBackup(json).data;
 }
 
 /**

@@ -1,28 +1,14 @@
 import { Minus, Plus } from 'lucide-react-native';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  FlatList,
-  Platform,
-  Pressable,
-  StyleSheet,
-  Text,
-  View,
-  type NativeScrollEvent,
-  type NativeSyntheticEvent,
+  FlatList, Platform, Pressable, StyleSheet, Text, useWindowDimensions, View,
+  type NativeScrollEvent, type NativeSyntheticEvent,
 } from 'react-native';
-import {
-  formatValue,
-  generateScaleRange,
-  getScale,
-  scaleToValue,
-  stepValue,
-  valueToIndex,
-} from '@/services/numeric-wheel-service';
-import { colors, radii, spacing, typography } from '@/theme/tokens';
+import { formatValue, generateScaleRange, getScale, scaleToValue, stepValue, valueToIndex } from '@/services/numeric-wheel-service';
+import { useAppearance } from '@/theme/appearance-context';
+import { appearanceTokens } from '@/theme/tokens';
 
-const ITEM_HEIGHT = 36;
-const VISIBLE_ITEMS = 3;
-const WHEEL_HEIGHT = ITEM_HEIGHT * VISIBLE_ITEMS;
+const { radii, spacing, touchTargets, typography } = appearanceTokens;
 
 export interface NumericWheelPickerProps {
   label: string;
@@ -36,297 +22,156 @@ export interface NumericWheelPickerProps {
   onChange: (value: number) => void;
 }
 
-export function NumericWheelPicker({
-  label,
-  unit,
-  value,
-  min,
-  max,
-  step = 1,
-  initialValue = min,
-  disabled = false,
-  onChange,
-}: NumericWheelPickerProps) {
+export function NumericWheelPicker({ label, unit, value, min, max, step = 1, initialValue = min, disabled = false, onChange }: NumericWheelPickerProps) {
+  const { theme: { colors } } = useAppearance();
+  const { fontScale } = useWindowDimensions();
+  const itemHeight = Math.max(38, Math.ceil(typography.body.lineHeight * fontScale) + 8);
+  const wheelHeight = itemHeight * 3;
   const scale = useMemo(() => getScale(step), [step]);
-  const scaleRange = useMemo(() => generateScaleRange(min, max, step, scale), [min, max, step, scale]);
-
+  const items = useMemo(() => generateScaleRange(min, max, step, scale), [min, max, step, scale]);
+  const selectedIndex = valueToIndex(value, items, scale, initialValue);
+  const [center, setCenter] = useState(selectedIndex);
+  const [focused, setFocused] = useState(false);
   const displayValue = value ?? initialValue;
-  const initialIndex = useMemo(
-    () => valueToIndex(value, scaleRange, scale, initialValue),
-    [value, scaleRange, scale, initialValue],
-  );
+  const displayText = `${formatValue(displayValue, scale)} ${unit}`;
+  const accessibleValue = value === undefined ? `未设置，起始值 ${displayText}` : displayText;
+  const wheel = useRef<FlatList<number>>(null);
+  const slider = useRef<View>(null);
+  const dragging = useRef(false);
+  const draftValue = useRef(displayValue);
+  const settleTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const flatListRef = useRef<FlatList<number>>(null);
-  const containerRef = useRef<View>(null);
-  const [centerIndex, setCenterIndex] = useState(initialIndex);
-  const scrollEndTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const currentValueRef = useRef(displayValue);
-  const isFirstRender = useRef(true);
-  const hasInteracted = useRef(false);
-
-  /** 提交最终值（去重，避免重复调用 onChange） */
-  const commitValue = useCallback(
-    (index: number) => {
-      const clamped = Math.max(0, Math.min(scaleRange.length - 1, index));
-      const newValue = scaleToValue(scaleRange[clamped]!, scale);
-      if (newValue !== currentValueRef.current) {
-        currentValueRef.current = newValue;
-        onChange(newValue);
-      }
-    },
-    [scaleRange, scale, onChange],
-  );
-
-  /** 同步外部 value 变化（跳过首次渲染，由 initialScrollIndex 处理） */
-  useEffect(() => {
-    const nextValue = value ?? initialValue;
-    currentValueRef.current = nextValue;
-    if (isFirstRender.current) {
-      isFirstRender.current = false;
-      return;
-    }
-    const newIndex = valueToIndex(value, scaleRange, scale, initialValue);
-    hasInteracted.current = false;
-    if (scrollEndTimer.current) clearTimeout(scrollEndTimer.current);
-    flatListRef.current?.scrollToOffset({ offset: newIndex * ITEM_HEIGHT, animated: true });
-  }, [value, scaleRange, scale, initialValue]);
-
-  /** 滚动事件：更新中心索引并防抖提交 */
-  const handleScroll = useCallback(
-    (event: NativeSyntheticEvent<NativeScrollEvent>) => {
-      const offset = event.nativeEvent.contentOffset.y;
-      const index = Math.round(offset / ITEM_HEIGHT);
-      const clamped = Math.max(0, Math.min(scaleRange.length - 1, index));
-      if (clamped !== centerIndex) {
-        setCenterIndex(clamped);
-      }
-      // FlatList 的初始定位和外部 value 变化也会触发 onScroll，不能把它们当成用户输入保存。
-      if (!hasInteracted.current) return;
-      if (scrollEndTimer.current) clearTimeout(scrollEndTimer.current);
-      scrollEndTimer.current = setTimeout(() => {
-        if (!hasInteracted.current) return;
-        commitValue(clamped);
-        hasInteracted.current = false;
-      }, 200);
-    },
-    [scaleRange.length, centerIndex, commitValue],
-  );
-
-  /** 动量滚动结束（移动端主要触发点） */
-  const handleMomentumScrollEnd = useCallback(
-    (event: NativeSyntheticEvent<NativeScrollEvent>) => {
-      const offset = event.nativeEvent.contentOffset.y;
-      const index = Math.round(offset / ITEM_HEIGHT);
-      if (!hasInteracted.current) return;
-      if (scrollEndTimer.current) clearTimeout(scrollEndTimer.current);
-      commitValue(index);
-      hasInteracted.current = false;
-    },
-    [commitValue],
-  );
-
-  /** 加减按钮：立即提交并滚动到目标位置 */
-  const adjust = useCallback(
-    (delta: number) => {
-      if (scrollEndTimer.current) clearTimeout(scrollEndTimer.current);
-      hasInteracted.current = false;
-      const current = currentValueRef.current;
-      const next = stepValue(current, delta, min, max, step, scale);
-      const newIndex = valueToIndex(next, scaleRange, scale, initialValue);
-      flatListRef.current?.scrollToOffset({ offset: newIndex * ITEM_HEIGHT, animated: true });
-      setCenterIndex(newIndex);
-      if (next !== current) {
-        currentValueRef.current = next;
-        onChange(next);
-      }
-    },
-    [initialValue, min, max, step, scale, scaleRange, onChange],
-  );
-
-  /** Web 鼠标滚轮和键盘上下键 */
-  useEffect(() => {
-    if (Platform.OS !== 'web' || disabled) return;
-    const node = containerRef.current as unknown as HTMLElement | null;
-    if (!node) return;
-
-    const handleWheel = (e: WheelEvent) => {
-      if (e.deltaY === 0) return;
-      const delta = e.deltaY > 0 ? 1 : -1;
-      const current = currentValueRef.current;
-      const next = stepValue(current, delta, min, max, step, scale);
-      // 到达边界时把滚轮交还给外层页面，避免嵌套页面被卡住。
-      if (next === current) return;
-      e.preventDefault();
-      adjust(delta);
-    };
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'ArrowUp') {
-        e.preventDefault();
-        adjust(-1);
-      } else if (e.key === 'ArrowDown') {
-        e.preventDefault();
-        adjust(1);
-      }
-    };
-
-    node.addEventListener('wheel', handleWheel, { passive: false });
-    node.addEventListener('keydown', handleKeyDown);
-    node.setAttribute('tabindex', '0');
-    return () => {
-      node.removeEventListener('wheel', handleWheel);
-      node.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [adjust, disabled, initialValue, max, min, scale, step, value]);
-
-  /** 清理定时器 */
-  useEffect(() => {
-    return () => {
-      if (scrollEndTimer.current) clearTimeout(scrollEndTimer.current);
-    };
+  const stopTimer = useCallback(() => {
+    if (settleTimer.current) clearTimeout(settleTimer.current);
+    settleTimer.current = null;
   }, []);
 
-  const atMin = displayValue <= min;
-  const atMax = displayValue >= max;
+  useEffect(() => {
+    draftValue.current = displayValue;
+    dragging.current = false;
+    stopTimer();
+    wheel.current?.scrollToOffset({ offset: selectedIndex * itemHeight, animated: false });
+  }, [displayValue, itemHeight, selectedIndex, stopTimer]);
+  useEffect(() => stopTimer, [stopTimer]);
 
-  const renderItem = useCallback(
-    ({ item, index }: { item: number; index: number }) => {
-      const distance = Math.abs(index - centerIndex);
-      const color = distance === 0 ? colors.signal : distance === 1 ? colors.textMuted : colors.textDim;
-      const opacity = distance === 0 ? 1 : distance === 1 ? 0.5 : 0.25;
-      return (
-        <View style={styles.item}>
-          <Text style={[styles.itemText, { color, opacity }]}>
-            {formatValue(scaleToValue(item, scale), scale)}
-          </Text>
-        </View>
-      );
-    },
-    [centerIndex, scale],
-  );
+  const commit = useCallback((next: number, explicit = false) => {
+    if (draftValue.current === next && !explicit) return;
+    draftValue.current = next;
+    onChange(next);
+  }, [onChange]);
 
+  const settle = useCallback((index: number) => {
+    stopTimer();
+    if (!dragging.current) return;
+    dragging.current = false;
+    const clamped = Math.min(items.length - 1, Math.max(0, index));
+    commit(scaleToValue(items[clamped]!, scale));
+  }, [commit, items, scale, stopTimer]);
+
+  const onScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
+    const index = Math.min(items.length - 1, Math.max(0, Math.round(event.nativeEvent.contentOffset.y / itemHeight)));
+    setCenter(index);
+    if (!dragging.current) return;
+    stopTimer();
+    settleTimer.current = setTimeout(() => settle(index), 180);
+  };
+
+  const adjust = useCallback((delta: number) => {
+    if (disabled) return;
+    stopTimer();
+    dragging.current = false;
+    const next = stepValue(draftValue.current, delta, min, max, step, scale);
+    const index = valueToIndex(next, items, scale, initialValue);
+    wheel.current?.scrollToOffset({ offset: index * itemHeight, animated: false });
+    setCenter(index);
+    commit(next);
+  }, [disabled, stopTimer, min, max, step, scale, items, initialValue, itemHeight, commit]);
+
+  useEffect(() => {
+    if (Platform.OS !== 'web' || disabled) return;
+    const element = slider.current as unknown as HTMLElement | null;
+    if (!element) return;
+    const handleWheel = (event: WheelEvent) => {
+      if (!event.deltaY) return;
+      const delta = event.deltaY > 0 ? 1 : -1;
+      // 在边界把滚动交还给外层页面。
+      if (stepValue(draftValue.current, delta, min, max, step, scale) === draftValue.current) return;
+      event.preventDefault();
+      adjust(delta);
+    };
+    const handleKey = (event: KeyboardEvent) => {
+      if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
+      event.preventDefault();
+      adjust(event.key === 'ArrowUp' ? 1 : -1);
+    };
+    element.addEventListener('wheel', handleWheel, { passive: false });
+    element.addEventListener('keydown', handleKey);
+    return () => {
+      element.removeEventListener('wheel', handleWheel);
+      element.removeEventListener('keydown', handleKey);
+    };
+  }, [adjust, disabled, min, max, step, scale]);
+
+  const minusDisabled = disabled || displayValue <= min;
+  const plusDisabled = disabled || displayValue >= max;
   return (
     <View style={styles.field}>
-      <Text style={styles.label}>{label}</Text>
+      <Text style={[typography.body, { color: colors.textPrimary }]}>{label}</Text>
       <View style={styles.row}>
-        <Pressable
-          accessibilityLabel={`减少${label}`}
-          accessibilityRole="button"
-          disabled={disabled || atMin}
-          onPress={() => adjust(-1)}
-          style={[styles.button, (disabled || atMin) && styles.buttonDisabled]}
-        >
-          <Minus color={disabled || atMin ? colors.textDim : colors.text} size={15} />
+        <Pressable accessibilityLabel={`减少${label}`} accessibilityRole="button" disabled={minusDisabled}
+          aria-disabled={minusDisabled} onPress={() => adjust(-1)} style={[styles.button, { backgroundColor: colors.surfaceRaised }]}>
+          <Minus color={minusDisabled ? colors.textDisabled : colors.textPrimary} size={18} />
         </Pressable>
-        <View
-          ref={containerRef}
-          style={styles.wheelContainer}
-          accessibilityRole="adjustable"
-          accessibilityLabel={label}
-          accessibilityHint={`上下滑动或使用加减按钮调整${label}`}
-          accessibilityState={{ disabled }}
-          accessibilityValue={{
-            min,
-            max,
-            now: displayValue,
-            text: value !== undefined
-              ? `${formatValue(displayValue, scale)} ${unit}`
-              : `未设置，起始值 ${formatValue(initialValue, scale)} ${unit}`,
-          }}
-          accessibilityActions={[
-            { name: 'increment', label: `增加${label}` },
-            { name: 'decrement', label: `减少${label}` },
-          ]}
+        <View ref={slider} tabIndex={disabled ? -1 : 0} onFocus={() => setFocused(true)} onBlur={() => setFocused(false)}
+          accessibilityRole="adjustable" accessibilityLabel={label} accessibilityState={{ disabled }}
+          accessibilityHint="用上下键、滑动或加减按钮调整"
+          accessibilityValue={{ min, max, now: displayValue, text: accessibleValue }}
+          aria-valuemin={min} aria-valuemax={max} aria-valuenow={displayValue} aria-valuetext={accessibleValue} aria-disabled={disabled}
+          accessibilityActions={[{ name: 'increment', label: `增加${label}` }, { name: 'decrement', label: `减少${label}` }]}
           onAccessibilityAction={(event) => {
             if (event.nativeEvent.actionName === 'increment') adjust(1);
             if (event.nativeEvent.actionName === 'decrement') adjust(-1);
           }}
-        >
-          <FlatList
-            ref={flatListRef}
-            data={scaleRange}
-            keyExtractor={(item) => String(item)}
-            renderItem={renderItem}
-            getItemLayout={(_, index) => ({
-              length: ITEM_HEIGHT,
-              offset: ITEM_HEIGHT * (index + 1),
-              index,
-            })}
-            initialScrollIndex={initialIndex}
-            onScrollToIndexFailed={() => {
-              setTimeout(() => {
-                flatListRef.current?.scrollToOffset({
-                  offset: initialIndex * ITEM_HEIGHT,
-                  animated: false,
-                });
-              }, 100);
-            }}
-            snapToInterval={ITEM_HEIGHT}
-            decelerationRate="fast"
-            showsVerticalScrollIndicator={false}
-            scrollEnabled={!disabled}
-            nestedScrollEnabled
-            onScroll={handleScroll}
-            onMomentumScrollEnd={handleMomentumScrollEnd}
-            onScrollBeginDrag={() => {
-              hasInteracted.current = true;
-            }}
-            scrollEventThrottle={16}
-            contentContainerStyle={styles.listContent}
-            style={styles.list}
-          />
-          <View style={styles.centerHighlight} pointerEvents="none" />
+          style={[styles.wheel, { height: wheelHeight, backgroundColor: colors.surfaceInset, borderColor: focused ? colors.focusRing : colors.controlBorder }]}>
+          <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" aria-hidden>
+            <FlatList ref={wheel} data={items} keyExtractor={(item) => String(item)}
+              renderItem={({ item, index }) => (
+                <View style={[styles.item, { height: itemHeight }]}>
+                  <Text style={[typography.body, { color: index === center ? colors.textPrimary : colors.textSecondary,
+                    fontWeight: index === center ? '700' : '400' }]}>{formatValue(scaleToValue(item, scale), scale)}</Text>
+                </View>
+              )}
+              getItemLayout={(_, index) => ({ length: itemHeight, offset: itemHeight * (index + 1), index })}
+              initialScrollIndex={selectedIndex}
+              snapToInterval={itemHeight} decelerationRate="fast" showsVerticalScrollIndicator={false}
+              scrollEnabled={!disabled} nestedScrollEnabled onScroll={onScroll} scrollEventThrottle={16}
+              onScrollBeginDrag={() => { dragging.current = true; }}
+              onMomentumScrollEnd={(event) => settle(Math.round(event.nativeEvent.contentOffset.y / itemHeight))}
+              contentContainerStyle={{ paddingVertical: itemHeight }} style={{ height: wheelHeight }} />
+          </View>
+          <View style={[styles.centerLine, { top: itemHeight, height: itemHeight, borderColor: colors.divider }]} pointerEvents="none" />
         </View>
-        <Pressable
-          accessibilityLabel={`增加${label}`}
-          accessibilityRole="button"
-          disabled={disabled || atMax}
-          onPress={() => adjust(1)}
-          style={[styles.button, (disabled || atMax) && styles.buttonDisabled]}
-        >
-          <Plus color={disabled || atMax ? colors.textDim : colors.text} size={15} />
+        <Pressable accessibilityLabel={`增加${label}`} accessibilityRole="button" disabled={plusDisabled}
+          aria-disabled={plusDisabled} onPress={() => adjust(1)} style={[styles.button, { backgroundColor: colors.surfaceRaised }]}>
+          <Plus color={plusDisabled ? colors.textDisabled : colors.textPrimary} size={18} />
         </Pressable>
       </View>
-      <Text style={styles.unit}>{unit}</Text>
+      {value === undefined && !disabled ? (
+        <Pressable accessibilityRole="button" accessibilityLabel={`将${label}设为 ${displayText}`} onPress={() => commit(displayValue, true)}
+          style={styles.setValue}>
+          <Text style={[typography.supporting, { color: colors.actionPrimary }]}>使用 {displayText}</Text>
+        </Pressable>
+      ) : <Text style={[typography.supporting, { color: colors.textSecondary }]}>{accessibleValue}</Text>}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  field: { flex: 1, gap: spacing.xs },
-  label: { ...typography.body, color: colors.textDim, fontSize: 10 },
+  field: { flexGrow: 1, flexBasis: 212, minWidth: 0, gap: spacing.xs },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  button: {
-    width: 36,
-    height: 36,
-    borderRadius: 10,
-    backgroundColor: colors.surfaceMuted,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  buttonDisabled: { opacity: 0.4 },
-  wheelContainer: {
-    flex: 1,
-    height: WHEEL_HEIGHT,
-    borderRadius: radii.md,
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.border,
-    overflow: 'hidden',
-    position: 'relative',
-  },
-  list: { height: WHEEL_HEIGHT },
-  listContent: { paddingVertical: ITEM_HEIGHT },
-  item: { height: ITEM_HEIGHT, alignItems: 'center', justifyContent: 'center' },
-  itemText: { ...typography.data, fontSize: 16 },
-  centerHighlight: {
-    position: 'absolute',
-    top: ITEM_HEIGHT,
-    left: 0,
-    right: 0,
-    height: ITEM_HEIGHT,
-    borderTopWidth: 1,
-    borderBottomWidth: 1,
-    borderColor: colors.border,
-  },
-  unit: { ...typography.label, color: colors.textMuted, fontSize: 9, textAlign: 'center', marginTop: 2 },
+  button: { width: touchTargets.android, height: touchTargets.android, borderRadius: radii.control, alignItems: 'center', justifyContent: 'center' },
+  wheel: { flex: 1, minWidth: 50, borderRadius: radii.control, borderWidth: 2, overflow: 'hidden' },
+  item: { alignItems: 'center', justifyContent: 'center' },
+  centerLine: { position: 'absolute', left: 0, right: 0, borderTopWidth: 1, borderBottomWidth: 1 },
+  setValue: { minHeight: touchTargets.minimum, alignSelf: 'flex-start', justifyContent: 'center', paddingHorizontal: spacing.sm },
 });

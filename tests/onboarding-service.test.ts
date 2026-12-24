@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   getOnboardingDefaults,
+  onboardingSubmission,
   onboardingStateToProfilePatch,
   shouldShowOnboarding,
   validateOnboardingStep,
@@ -44,10 +45,10 @@ describe('getOnboardingDefaults', () => {
     expect(defaults.location).toBe(defaultProfile.location);
   });
 
-  it('返回合理的频率默认值', () => {
+  it('保留每轮默认值且不写未选择的训练时长', () => {
     const defaults = getOnboardingDefaults();
     expect(defaults.preferredSplitCount).toBe(defaultProfile.preferredSplitCount);
-    expect(defaults.preferredSessionDurationMin).toBe(60);
+    expect(onboardingStateToProfilePatch(defaults)).not.toHaveProperty('preferredSessionDurationMin');
   });
 
   it('可选身体数据字段默认不存在', () => {
@@ -166,6 +167,16 @@ describe('validateOnboardingStep', () => {
 });
 
 describe('onboardingStateToProfilePatch', () => {
+  it('欢迎页直达模板或跳过时不提交默认值，返回欢迎页也不提交中途填写的资料', () => {
+    const defaults = getOnboardingDefaults();
+    expect(onboardingSubmission('welcome', defaults)).toBeUndefined();
+    const edited = { ...defaults, heightCm: 178, weightKg: 68, availableEquipment: ['barbell'] };
+    expect(onboardingSubmission('welcome', edited)).toBeUndefined();
+    expect(onboardingSubmission('create-plan', edited)).toMatchObject({
+      profile: { heightCm: 178, availableEquipment: ['barbell'] }, weightKg: 68,
+    });
+  });
+
   it('将必填字段正确映射到 profile patch', () => {
     const state = getOnboardingDefaults();
     state.goal = 'strength';
@@ -239,7 +250,6 @@ describe('completeOnboarding store action', () => {
       activeWorkout: null,
       workoutLogs: [],
       workoutSkips: [],
-      workoutRestStartedAt: null,
       lastSyncedAt: null,
       lastRemoteModified: null,
       bodyWeightRecords: [],

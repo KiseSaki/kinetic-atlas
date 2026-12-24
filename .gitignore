@@ -4,8 +4,22 @@ node_modules/
 .pnpm-store/
 dist/
 .env
+.env.*
+!.env.example
 coverage/
 *.log
+
+# 签名材料与安装包独立于源代码保存
+credentials.json
+*.jks
+*.keystore
+*.p12
+*.pfx
+*.pk8
+*.pem
+*.key
+*.apk
+*.aab
 
 # 上游媒体仅供已获授权的本地开发使用，不提交到公开仓库
 dataset

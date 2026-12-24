@@ -10,7 +10,7 @@
 - 上游版权：Copyright (c) 2026 Hasan Emir Yıldırım
 - 非媒体内容许可：MIT License
 
-完整的上游 MIT 许可文本与媒体例外保留在 [`dataset/LICENSE`](dataset/LICENSE)，媒体说明保留在 [`dataset/NOTICE.md`](dataset/NOTICE.md)。
+完整的上游 MIT 许可文本、版权声明和媒体例外保留在[内置许可证](src/data/licenses/exercises-dataset.json)，应用内可从「设置 → 数据来源与版权 → 上游许可证原文」离线查看。上游文件为 [`exercises-dataset/LICENSE`](https://github.com/hasaneyldrm/exercises-dataset/blob/main/LICENSE)。
 
 ## Gym visual 媒体
 
@@ -18,7 +18,7 @@
 
 > © Gym visual — https://gymvisual.com/
 
-这些媒体不属于 MIT License。上游获得的书面再分发许可不自动转授给本项目或本项目的使用者。`dataset/images/` 与 `dataset/videos/` 因此默认不进入本项目的公开 Git 仓库。
+媒体许可由权利方管理。上游获得的书面再分发许可不自动转授给本项目或本项目的使用者。`dataset/images/` 与 `dataset/videos/` 中的 Gym visual 媒体不进入公开 Git 仓库和正式安装包。正式版提供文字教学。
 
 需要使用这些媒体时，应自行核对并遵守：
 

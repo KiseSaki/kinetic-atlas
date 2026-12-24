@@ -1,17 +1,27 @@
 import { FlashList } from '@shopify/flash-list';
 import { useRouter } from 'expo-router';
-import { Clock3, Scale } from 'lucide-react-native';
+import { ChevronDown, ChevronRight, Clock3, Scale } from 'lucide-react-native';
+import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { ExerciseCard } from '@/components/ExerciseCard';
+import { ExerciseLibraryRow } from '@/components/ExerciseLibraryRow';
+import { useReducedMotionPreference } from '@/components/navigation/use-pill-motion';
 import { PageHeader } from '@/components/PageHeader';
 import { Screen } from '@/components/Screen';
+import { screenBottomPadding } from '@/components/screen-layout';
 import { StatePanel } from '@/components/StatePanel';
-import { exerciseById } from '@/data';
+import { useExerciseCatalog } from '@/hooks/use-exercise-catalog';
 import { useUserStore } from '@/stores/user-store';
-import { colors, radii, spacing, typography } from '@/theme/tokens';
+import { useAppearance } from '@/theme/appearance-context';
+import { appearanceTokens } from '@/theme/tokens';
+
+const { iconSizes, spacing, touchTargets, typography } = appearanceTokens;
 
 export default function FavoritesScreen() {
+  const { byId: exerciseById } = useExerciseCatalog();
   const router = useRouter();
+  const { theme: { colors } } = useAppearance();
+  const reduced = useReducedMotionPreference();
+  const [showRecent, setShowRecent] = useState(false);
   const favorites = useUserStore((state) => state.favorites);
   const recentViewed = useUserStore((state) => state.recentViewed);
   const compareIds = useUserStore((state) => state.compareIds);
@@ -19,28 +29,34 @@ export default function FavoritesScreen() {
   const recentExercises = recentViewed.map((id) => exerciseById.get(id)).filter((item) => item !== undefined).slice(0, 8);
 
   return (
-    <Screen>
-      <PageHeader style={styles.header} title="我的收藏" onBack={() => router.back()} />
-      <View style={styles.summary}>
-        <Text style={styles.summaryText}>{favoriteExercises.length} 个已收藏动作</Text>
-        {compareIds.length ? (
-          <Pressable onPress={() => router.push('/compare')} style={styles.compare}>
-            <Scale color={colors.ink} size={16} /><Text style={styles.compareText}>比较 {compareIds.length}</Text>
+    <Screen layout="standard">
+      <PageHeader title="我的收藏" onBack={() => router.canGoBack() ? router.back() : router.replace('/profile')}
+        actions={compareIds.length > 0 ? (
+          <Pressable accessibilityRole="button" accessibilityLabel={`比较 ${compareIds.length} 个动作`}
+            onPress={() => router.push('/compare')} style={styles.compare}>
+            <Scale color={colors.actionPrimary} size={iconSizes.navigation} accessible={false} />
           </Pressable>
-        ) : null}
-      </View>
+        ) : undefined} />
       <FlashList
+        automaticallyAdjustContentInsets={false}
         contentContainerStyle={styles.list}
         data={favoriteExercises}
         keyExtractor={(item) => item.id}
-        ListEmptyComponent={<StatePanel actionLabel="去动作库看看" message="收藏常练动作，之后可以快速查看步骤、替代动作，或加入动作比较。" onAction={() => router.push('/library')} title="还没有收藏动作" />}
+        ListEmptyComponent={<StatePanel actionLabel="去动作库" onAction={() => router.push('/library')} title="还没有收藏动作" />}
         ListFooterComponent={recentExercises.length ? (
           <View style={styles.recent}>
-            <View style={styles.recentTitle}><Clock3 color={colors.cyan} size={18} /><Text style={styles.recentTitleText}>最近查看</Text></View>
-            {recentExercises.map((exercise) => <View key={exercise.id} style={styles.item}><ExerciseCard compact exercise={exercise} /></View>)}
+            <Pressable accessibilityRole="button" accessibilityState={{ expanded: showRecent }} aria-expanded={showRecent}
+              style={styles.recentTitle} onPress={() => setShowRecent(!showRecent)}>
+              <Clock3 color={colors.textSecondary} size={iconSizes.navigation} accessible={false} />
+              <Text style={[styles.label, { color: colors.textPrimary }]}>最近查看</Text>
+              {showRecent ? <ChevronDown color={colors.textTertiary} size={18} /> : <ChevronRight color={colors.textTertiary} size={18} />}
+            </Pressable>
+            {showRecent && recentExercises.map((exercise, index) => <ExerciseLibraryRow key={exercise.id} exercise={exercise}
+              first={index === 0} last={index === recentExercises.length - 1} reducedMotion={reduced} />)}
           </View>
         ) : null}
-        renderItem={({ item }) => <View style={styles.item}><ExerciseCard exercise={item} /></View>}
+        renderItem={({ item, index }) => <ExerciseLibraryRow exercise={item} first={index === 0}
+          last={index === favoriteExercises.length - 1} reducedMotion={reduced} />}
         showsVerticalScrollIndicator={false}
       />
     </Screen>
@@ -48,14 +64,9 @@ export default function FavoritesScreen() {
 }
 
 const styles = StyleSheet.create({
-  header: { marginHorizontal: spacing.lg, marginBottom: spacing.sm },
-  summary: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: spacing.lg, paddingBottom: spacing.md },
-  summaryText: { ...typography.body, color: colors.textMuted, fontSize: 13 },
-  compare: { flexDirection: 'row', gap: 6, alignItems: 'center', height: 36, paddingHorizontal: spacing.md, backgroundColor: colors.signal, borderRadius: radii.pill },
-  compareText: { ...typography.label, color: colors.ink, fontSize: 12 },
-  list: { paddingHorizontal: spacing.lg, paddingBottom: 120 },
-  item: { paddingBottom: spacing.md },
-  recent: { marginTop: spacing.xl, paddingTop: spacing.lg, borderTopWidth: 1, borderTopColor: colors.border, gap: spacing.md },
-  recentTitle: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginBottom: spacing.xs },
-  recentTitleText: { ...typography.title, color: colors.text, fontSize: 18 },
+  compare: { width: touchTargets.android, height: touchTargets.android, alignItems: 'center', justifyContent: 'center' },
+  list: { paddingBottom: screenBottomPadding() },
+  recent: { marginTop: spacing.lg },
+  recentTitle: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, minHeight: touchTargets.android },
+  label: { ...typography.body, flex: 1, minWidth: 0 },
 });

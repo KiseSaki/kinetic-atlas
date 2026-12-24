@@ -1,322 +1,351 @@
-import { useRouter } from 'expo-router';
-import {
-  ArrowLeft,
-  BarChart3,
-  Bot,
-  ChevronRight,
-  RefreshCw,
-  TriangleAlert,
-} from 'lucide-react-native';
-import { useMemo, useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
+import { BarChart3, ChevronDown, Search, Sparkles } from 'lucide-react-native';
+import { useCallback, useEffect, useMemo, useRef, useState, type PropsWithChildren } from 'react';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Screen } from '@/components/Screen';
-import { StatePanel } from '@/components/StatePanel';
+import { SimpleMenuRow } from '@/components/shared/SimpleMenuRow';
+import { SurfaceGroup } from '@/components/shared/SurfaceGroup';
 import { AIConsentModal } from '@/components/ai/AIConsentModal';
-import { SimpleMarkdown } from '@/components/ai/SimpleMarkdown';
-import { exercises as allExercises } from '@/data';
-import { buildAIContext } from '@/services/ai-prompt-builder';
-import { latestWeight } from '@/services/body-weight-service';
-import { analyzeTrainingWithAI } from '@/services/ai-service';
+import { AIWorkoutEvidence, choiceDate, choiceTitle } from '@/components/ai/AIWorkoutEvidence';
+import { PlanAction, PlanFeedback, PlanPageHeading } from '@/components/plans/PlanPage';
+import { MenuRow } from '@/components/shared/MenuRow';
+import { PersonalRecordRow } from '@/components/training/PersonalRecordRow';
+import { coverageText, extraText, goalText, WorkoutGoalProgress } from '@/components/training/WorkoutGoalProgress';
+import { WorkoutVolumeDetails } from '@/components/training/WorkoutVolumeDetails';
+import { formatWorkoutMetrics, formatWorkoutVolume } from '@/components/training/workout-log-display';
+import { currentAISettings, useActiveAISettings } from '@/hooks/use-ai-credential';
+import { currentAIPersonalData, useAIRequestPreview } from '@/hooks/use-ai-request-preview';
+import { useExerciseCatalog } from '@/hooks/use-exercise-catalog';
 import {
-  computeCycleStats,
-  computeTrainingVolume,
-  countWorkoutFrequency,
-} from '@/services/statistics-service';
-import { useUserStore } from '@/stores/user-store';
-import { colors, radii, spacing, typography } from '@/theme/tokens';
+  aiPersonalSelectionError, aiWorkoutReviewScope, aiWorkoutSelectionError, buildAIContext, getAIWorkoutChoices, isAIScenarioAuthorized,
+  type AIPersonalSelection, type AIWorkoutSelection,
+} from '@/services/ai-service';
+import { latestWeight } from '@/services/body-weight-service';
+import { workoutPersonalRecordKey } from '@/services/workout-outcome-service';
+import { buildWorkoutReview, workoutReviewChoices, type WorkoutReviewCycleWindow, type WorkoutReviewMode } from '@/services/workout-review-service';
+import { selectWorkoutLogHistory, useUserStore } from '@/stores/user-store';
+import { useAppearance } from '@/theme/appearance-context';
+import { appearanceTokens } from '@/theme/tokens';
+import type { AIWorkoutPreviewRange } from '@/types/ai';
 
-/** 快捷分析模板 */
-const ANALYSIS_TEMPLATES = [
-  '分析我的训练频率和容量趋势',
-  '我的训练动作选择是否合理？',
-  '给我一些渐进超负荷的建议',
-];
+const { radii, spacing, touchTargets, typography } = appearanceTokens;
+const ratio = new Intl.NumberFormat('zh-CN', { maximumFractionDigits: 1, signDisplay: 'exceptZero' });
+const modes = [{ id: 'unit', name: '同单元近期' }, { id: 'cycle', name: '整轮复盘' }] as const;
+const cycleWindows = [{ id: 'current', name: '本轮与上一轮' }, { id: 'completed', name: '最近结束的两轮' }] as const;
+type Review = ReturnType<typeof buildWorkoutReview>;
+type Period = Review['current'];
+interface AnalysisResult {
+  credentialRevision: number;
+  scope: string;
+  history: Readonly<AIWorkoutPreviewRange>;
+  selection: AIWorkoutSelection;
+  personalSelection?: AIPersonalSelection;
+  text: string;
+}
+
+function range(period: Period) {
+  return !period.from ? '暂无生效记录' : period.from === period.to ? period.from : period.from + ' 至 ' + period.to;
+}
 
 export default function AIAnalysisScreen() {
   const router = useRouter();
-  const profile = useUserStore((s) => s.profile);
-  const workoutLogs = useUserStore((s) => s.workoutLogs);
-  const bodyWeightRecords = useUserStore((s) => s.bodyWeightRecords);
-  const aiSettings = useUserStore((s) => s.aiSettings);
-  const setAIConsent = useUserStore((s) => s.setAIConsent);
-
-  const [loading, setLoading] = useState(false);
+  const { planId: plannedId, sessionId: plannedSessionId } = useLocalSearchParams<{ planId?: string; sessionId?: string }>();
+  const { theme: { colors } } = useAppearance();
+  const profile = useUserStore((state) => state.profile);
+  const activePlanId = useUserStore((state) => state.activePlanId);
+  const plans = useUserStore((state) => state.plans);
+  const history = useUserStore(selectWorkoutLogHistory);
+  const { logs } = history;
+  const bodyWeightRecords = useUserStore((state) => state.bodyWeightRecords);
+  const settings = useActiveAISettings();
+  const catalog = useExerciseCatalog();
+  const [mode, setMode] = useState<WorkoutReviewMode>('unit');
+  const [cycleWindow, setCycleWindow] = useState<WorkoutReviewCycleWindow>('current');
+  const [chosenPlan, setChosenPlan] = useState<string | undefined>(plannedId);
+  const [chosenSession, setChosenSession] = useState<string | undefined>(plannedSessionId);
+  const [picker, setPicker] = useState<'plan' | 'session' | null>(null);
+  const [expandedScope, setExpandedScope] = useState<string>();
+  const [result, setResult] = useState<AnalysisResult | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [result, setResult] = useState<string | null>(null);
-  const [consentVisible, setConsentVisible] = useState(false);
-  const [pendingAction, setPendingAction] = useState(false);
+  const request = useAIRequestPreview(setError);
+  const { cancelPending } = request;
+  const attempt = useRef<{ scope: string; sending: boolean } | null>(null);
 
-  const weight = useMemo(() => latestWeight(bodyWeightRecords), [bodyWeightRecords]);
-
-  const apiKeyReady = aiSettings.apiKey.trim().length > 0;
-  const aiEnabled = aiSettings.enabled;
-  const consentAccepted = aiSettings.consentAccepted;
-
-  // 训练数据摘要
-  const frequency = useMemo(() => countWorkoutFrequency(workoutLogs, new Date()), [workoutLogs]);
-  const cycleStats = useMemo(() => computeCycleStats(workoutLogs), [workoutLogs]);
-  const volume = useMemo(() => computeTrainingVolume(workoutLogs), [workoutLogs]);
-
-  /** 生成分析报告 */
-  const handleAnalyze = async () => {
-    if (!apiKeyReady || !aiEnabled) return;
-
-    if (!consentAccepted) {
-      setPendingAction(true);
-      setConsentVisible(true);
-      return;
-    }
-
-    setLoading(true);
-    setError(null);
+  const options = useMemo(() => workoutReviewChoices(logs, plans), [logs, plans]);
+  const chosen = options.find(({ id }) => id === (chosenPlan ?? activePlanId)) ?? options[0];
+  const planId = chosen?.id;
+  const report = useMemo(() => buildWorkoutReview(logs, plans, {
+    mode, cycleWindow, ...(planId ? { planId } : {}), ...(chosenSession ? { sessionId: chosenSession } : {}),
+  }, catalog), [logs, plans, mode, cycleWindow, planId, chosenSession, catalog]);
+  const chosenUnit = report.sessionChoices.find(({ id }) => id === report.sessionId);
+  const aiReady = settings.enabled && request.credential.available;
+  const scope = JSON.stringify(mode === 'unit' ? [mode, planId, report.sessionId]
+    : [mode, planId, cycleWindow, report.latestCycle, report.previousCycle]);
+  const reply = result?.scope === scope && result.credentialRevision === request.credential.revision
+    && (!result.personalSelection || !aiPersonalSelectionError(result.personalSelection, { profile, latestWeight: latestWeight(bodyWeightRecords) }))
+    && isAIScenarioAuthorized(settings, 'analysis') && !aiWorkoutSelectionError(result.selection, history) ? result : null;
+  const labels = useMemo(() => new Map(getAIWorkoutChoices(aiWorkoutReviewScope(logs, report.allowedLogIds), 'analysis')
+    .map((item) => [item.id, item])), [logs, report.allowedLogIds]);
+  const discard = useCallback((reason: string) => {
+    attempt.current = null;
+    cancelPending();
     setResult(null);
-
-    try {
-      const context = buildAIContext(profile, weight, workoutLogs, allExercises);
-      const report = await analyzeTrainingWithAI(aiSettings.apiKey, aiSettings.selectedModelId, context);
-      setResult(report);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : '生成分析报告时出错，请重试');
-    } finally {
-      setLoading(false);
-    }
+    setError(null);
+    setNotice(reason);
+  }, [cancelPending]);
+  useEffect(() => () => {
+    if (attempt.current?.scope === scope) discard('复盘范围已切换，请重新选择场次并预览。');
+  }, [discard, scope]);
+  useFocusEffect(useCallback(() => () => {
+    // 请求钩子负责失焦时取消传输。已返回的建议仍可逐场核对。
+    if (!attempt.current?.sending) return;
+    attempt.current = null;
+    setNotice('离开复盘页时已取消本次分析，请重新预览。');
+  }, []));
+  useEffect(() => {
+    if (!result) return;
+    let checkedHistory = selectWorkoutLogHistory(useUserStore.getState());
+    return useUserStore.subscribe((state, previous) => {
+      if (!isAIScenarioAuthorized(currentAISettings(state.aiSettings), 'analysis')
+        || currentAISettings(state.aiSettings).selectedModelId !== currentAISettings(previous.aiSettings).selectedModelId) {
+        discard('授权或模型设置已变化，请重新预览。');
+        return;
+      }
+      if (result.personalSelection) {
+        const issue = aiPersonalSelectionError(result.personalSelection, currentAIPersonalData(state));
+        if (issue) { discard(issue); return; }
+      }
+      const next = selectWorkoutLogHistory(state);
+      if (next === checkedHistory) return;
+      checkedHistory = next;
+      const issue = aiWorkoutSelectionError(result.selection, next);
+      if (issue) discard(issue);
+    });
+  }, [discard, result]);
+  const activePeriod = report.current;
+  const expandedRows = expandedScope === scope;
+  const listed = [
+    ...activePeriod.rows.map((row) => ({ row, cycle: mode === 'cycle' ? report.latestCycle : undefined })),
+    ...(mode === 'cycle' ? report.previous.rows.map((row) => ({ row, cycle: report.previousCycle })) : []),
+  ];
+  const visibleRows = listed.slice(0, 8);
+  const keepScope = () => {
+    // 默认单元跟随最近日期。进入更正前记住当前单元，避免改期后回到另一项。
+    setChosenPlan(planId);
+    if (mode === 'unit') setChosenSession(report.sessionId);
   };
-
-  /** 同意隐私条款后继续分析 */
-  const handleConsentAccept = () => {
-    setAIConsent(true);
-    setConsentVisible(false);
-    if (pendingAction) {
-      setPendingAction(false);
-      setLoading(true);
-      setError(null);
-      setResult(null);
-      (async () => {
-        try {
-          const context = buildAIContext(profile, weight, workoutLogs, allExercises);
-          const report = await analyzeTrainingWithAI(aiSettings.apiKey, aiSettings.selectedModelId, context);
-          setResult(report);
-        } catch (err) {
-          setError(err instanceof Error ? err.message : '生成分析报告时出错，请重试');
-        } finally {
-          setLoading(false);
-        }
-      })();
-    }
+  const openLog = (id: string) => {
+    keepScope();
+    router.push({ pathname: '/workout/log/[id]', params: { id } });
   };
-
-  // AI 功能不可用时的引导
-  if (!apiKeyReady || !aiEnabled) {
-    return (
-      <Screen scroll contentStyle={styles.screen}>
-        <NavRow title="训练数据分析" onBack={() => router.back()} />
-        <View style={styles.body}>
-          <StatePanel
-            kind="empty"
-            title="AI 功能未启用"
-            message={
-              !apiKeyReady
-                ? '请先在设置中填写 DeepSeek API Key，才能使用 AI 分析。'
-                : 'AI 功能已关闭，请在设置中开启后再使用。'
-            }
-            actionLabel="前往 AI 设置"
-            onAction={() => router.push('/settings/ai')}
-          />
-        </View>
-      </Screen>
-    );
-  }
+  const startAIReview = () => {
+    if (!aiReady || request.loading || !report.allowedLogIds.length) return;
+    keepScope();
+    attempt.current = { scope, sending: false };
+    setResult(null);
+    setNotice(null);
+    setError(null);
+    request.open({
+      scenario: 'analysis', context: buildAIContext(profile, latestWeight(bodyWeightRecords), logs, [], catalog),
+      reviewLogIds: report.allowedLogIds,
+      ...(report.reviewCycles ? { reviewCycles: report.reviewCycles } : {}),
+    });
+  };
+  const confirm = async () => {
+    const current = attempt.current;
+    if (!current || current.scope !== scope || current.sending) return;
+    current.sending = true;
+    const response = await request.confirm();
+    current.sending = false;
+    if (attempt.current !== current || response?.result.scenario !== 'analysis' || !response.history?.includedCount || !response.workoutSelection) return;
+    const latest = useUserStore.getState();
+    if (!isAIScenarioAuthorized(currentAISettings(latest.aiSettings), 'analysis')) { discard('授权已变化，请重新预览。'); return; }
+    const issue = aiWorkoutSelectionError(response.workoutSelection, selectWorkoutLogHistory(latest));
+    if (issue) { discard(issue); return; }
+    if (response.personalSelection) {
+      const issue = aiPersonalSelectionError(response.personalSelection, currentAIPersonalData(latest));
+      if (issue) { discard(issue); return; }
+    }
+    setResult({ scope, credentialRevision: response.credentialRevision, history: response.history, selection: response.workoutSelection,
+      ...(response.personalSelection ? { personalSelection: response.personalSelection } : {}), text: response.result.text });
+  };
 
   return (
-    <Screen scroll contentStyle={styles.screen}>
-      <NavRow title="训练数据分析" onBack={() => router.back()} />
-
-      <Text style={styles.eyebrow}>AI ANALYSIS</Text>
-      <Text style={styles.title}>训练数据分析</Text>
-      <Text style={styles.intro}>
-        AI 将分析你的历史训练数据，给出周期调整、动作替换和渐进超负荷建议。分析报告不持久化，每次重新生成。
-      </Text>
-
-      {/* 训练数据摘要 */}
-      <View style={styles.summaryCard}>
-        <View style={styles.summaryHeader}>
-          <BarChart3 color={colors.cyan} size={16} />
-          <Text style={styles.summaryTitle}>训练数据摘要</Text>
-        </View>
-        <View style={styles.summaryGrid}>
-          <SummaryItem label="累计训练" value={String(frequency.total)} />
-          <SummaryItem label="本周打卡" value={String(frequency.week)} />
-          <SummaryItem label="本月打卡" value={String(frequency.month)} />
-          <SummaryItem label="完成周期" value={String(cycleStats.completedCycles)} />
-          <SummaryItem label="总组数" value={String(volume.totalSets)} />
-          <SummaryItem label="训练容量" value={formatVolume(volume.totalVolumeKg)} />
-        </View>
-        {frequency.total === 0 && (
-          <Text style={styles.summaryHint}>暂无训练记录，AI 分析将基于你的偏好和身体数据进行通用建议。</Text>
-        )}
-      </View>
-
-      {/* 快捷模板 */}
-      <View style={styles.templatesSection}>
-        <Text style={styles.templatesTitle}>快捷分析</Text>
-        <View style={styles.templates}>
-          {ANALYSIS_TEMPLATES.map((template) => (
-            <Pressable
-              accessibilityRole="button"
-              key={template}
-              disabled={loading}
-              onPress={handleAnalyze}
-              style={[styles.templateChip, loading && styles.buttonDisabled]}
-            >
-              <Text style={styles.templateText}>{template}</Text>
-              <ChevronRight color={colors.textDim} size={13} />
-            </Pressable>
-          ))}
-        </View>
-      </View>
-
-      {/* 生成按钮 */}
-      {!result && (
-        <Pressable
-          accessibilityRole="button"
-          disabled={loading}
-          onPress={handleAnalyze}
-          style={[styles.generateButton, loading && styles.buttonDisabled]}
-        >
-          {loading ? <ActivityIndicator color={colors.ink} size="small" /> : <Bot color={colors.ink} size={18} />}
-          <Text style={styles.generateButtonText}>
-            {loading ? 'AI 正在分析...' : '生成分析报告'}
-          </Text>
-        </Pressable>
-      )}
-
-      {/* 加载提示 */}
-      {loading && (
-        <View style={styles.loadingHint}>
-          <Bot color={colors.cyan} size={20} />
-          <Text style={styles.loadingHintText}>
-            AI 正在分析你的训练数据，通常需要 20-60 秒，请耐心等待...
-          </Text>
-        </View>
-      )}
-
-      {/* 错误提示 */}
-      {error && (
-        <View style={styles.errorCard}>
-          <TriangleAlert color={colors.danger} size={16} />
-          <Text style={styles.errorText}>{error}</Text>
-        </View>
-      )}
-
-      {/* 分析结果 */}
-      {result && (
-        <View style={styles.resultSection}>
-          <View style={styles.resultHeader}>
-            <View style={styles.resultHeaderLeft}>
-              <Text style={styles.resultEyebrow}>分析报告</Text>
-              <Text style={styles.resultMeta}>由 DeepSeek 生成 · 仅供参考</Text>
+    <Screen scroll layout="standard" contentStyle={styles.content}>
+      <PlanPageHeading title="训练复盘"
+        onBack={() => { if (router.canGoBack()) router.back(); else router.replace('/progress'); }} />
+      {chosen ? <>
+        <SurfaceGroup style={styles.selection}>
+          <ScopeControl label="复盘计划" value={chosen.name + (chosen.deleted ? ' · 已删除' : '')}
+            expanded={picker === 'plan'} onPress={() => setPicker(picker === 'plan' ? null : 'plan')} />
+          {picker === 'plan' && <Options items={options.map(({ id, name, deleted }) => ({ id, name: name + (deleted ? ' · 已删除' : '') }))}
+            selected={chosen.id} onSelect={(id) => { setChosenPlan(id); setChosenSession(undefined); setPicker(null); setError(null); }} />}
+          <Options items={modes} selected={mode} onSelect={(id) => {
+            if (id === 'unit' || id === 'cycle') { setMode(id); setPicker(null); setError(null); }
+          }} />
+          {mode === 'cycle' && <Options items={cycleWindows} selected={cycleWindow} onSelect={(id) => {
+            if (id === 'current' || id === 'completed') { setCycleWindow(id); setError(null); }
+          }} />}
+          {mode === 'unit' && chosenUnit && <>
+            <ScopeControl label="训练单元" value={chosenUnit.name} expanded={picker === 'session'}
+              onPress={() => setPicker(picker === 'session' ? null : 'session')} />
+            {picker === 'session' && <Options items={report.sessionChoices} selected={chosenUnit.id}
+              onSelect={(id) => { setChosenSession(id); setPicker(null); setError(null); }} />}
+          </>}
+        </SurfaceGroup>
+        <Section title="本机观察">
+          <Text style={[typography.supporting, { color: colors.textSecondary }]}>场次、组数和容量只计所选计划。自由训练与补录仅参与个人纪录的历史比较。</Text>
+          {mode === 'cycle' ? (
+            <View key={scope} style={styles.cards}>
+              <PeriodCard keepScope={keepScope} showCoverage title={report.latestCycle ? '第 ' + report.latestCycle + ' 轮'
+                : cycleWindow === 'completed' ? '最近结束的一轮' : '本轮'} period={activePeriod} />
+              {report.previousCycle !== undefined && <PeriodCard keepScope={keepScope} showCoverage title={'上一轮 · 第 ' + report.previousCycle + ' 轮'} period={report.previous} />}
             </View>
-            <Pressable
-              accessibilityRole="button"
-              disabled={loading}
-              onPress={() => {
-                setResult(null);
-                setError(null);
-                handleAnalyze();
-              }}
-              style={[styles.regenerateButton, loading && styles.buttonDisabled]}
-            >
-              <RefreshCw color={colors.cyan} size={15} />
-              <Text style={styles.regenerateText}>重新生成</Text>
-            </Pressable>
+          ) : <PeriodCard keepScope={keepScope} key={scope} title="近期实际训练" period={activePeriod} />}
+          <ReviewChanges keepScope={keepScope} key={'changes-' + scope} report={report} />
+          {(expandedRows ? listed : visibleRows).map(({ row, cycle }) => {
+            const item = labels.get(row.id);
+            const title = item ? choiceTitle(item) : row.sessionName || '训练记录';
+            return <MenuRow key={row.id} icon={BarChart3} label={row.goals?.isDeload ? title + ' · 减量' : title}
+              meta={[cycle ? `第 ${cycle} 轮` : null, item ? choiceDate(item) : row.localDate,
+                row.goals ? goalText(row.goals) : '开练目标未记录', row.goals && extraText(row.goals),
+                formatWorkoutMetrics(row)].filter(Boolean).join(' · ')}
+              onPress={() => openLog(row.id)} />;
+          })}
+          {listed.length > visibleRows.length && <Pressable accessibilityRole="button" accessibilityState={{ expanded: expandedRows }}
+            aria-expanded={expandedRows} style={styles.option} onPress={() => setExpandedScope(expandedRows ? undefined : scope)}>
+            <Text style={[typography.supporting, { color: colors.actionPrimary }]}>{expandedRows ? '收起场次' : `查看全部 ${listed.length} 场记录`}</Text>
+          </Pressable>}
+          {report.records.length ? <View style={styles.value}>
+            <Text accessibilityRole="header" style={[typography.body, { color: colors.textPrimary }]}>个人纪录 · 本范围新增 {report.records.length} 项</Text>
+            <Text style={[typography.supporting, { color: colors.textSecondary }]}>已与全部生效的训练历史核对。</Text>
+            {report.records.slice(0, 4).map(({ logId, localDate, record }) => {
+              const anchor = workoutPersonalRecordKey(logId, record);
+              return <PersonalRecordRow key={anchor} localDate={localDate} record={record} showExercise
+                onOpen={() => router.push({ pathname: '/workout/summary/[id]', params: { id: logId, record: anchor } })} />;
+            })}
+          </View> : null}
+        </Section>
+      </> : <Section title="暂无计划训练记录">
+        <Text style={[typography.body, { color: colors.textSecondary }]}>完成计划训练后，这里会汇总同一单元和整轮记录。自由训练与补录可在训练数据查看。</Text>
+      </Section>}
+      <SurfaceGroup>
+        <SimpleMenuRow icon={Search} label="问我的记录" onPress={() => {
+          keepScope();
+          router.push({ pathname: '/workout/questions', params: {
+            ...(planId ? { planId } : {}),
+            ...(mode === 'unit' && report.sessionId ? { sessionId: report.sessionId } : {}),
+          } });
+        }} last />
+      </SurfaceGroup>
+      <Section title="AI 建议">
+        {!reply && <Text style={[typography.supporting, { color: colors.textSecondary }]}>AI 根据你选择并确认发送的场次给出建议。</Text>}
+        {error && <PlanFeedback error message={error} />}
+        {notice && <Text accessibilityLiveRegion="polite" style={[typography.supporting, { color: colors.textSecondary }]}>{notice}</Text>}
+        {reply && <>
+          <AIWorkoutEvidence history={reply.history} onOpen={openLog} />
+          <View style={[styles.card, { backgroundColor: colors.surfaceRaised }]}>
+            <Text selectable style={[typography.body, { color: colors.textPrimary }]}>{reply.text}</Text>
           </View>
-          <View style={styles.resultCard}>
-            <SimpleMarkdown content={result} />
-          </View>
-          <Text style={styles.disclaimer}>
-            AI 回答仅供参考，不涉及医疗诊断或治疗承诺。如有伤病建议咨询专业医生。
-          </Text>
-        </View>
-      )}
-
-      <AIConsentModal
-        visible={consentVisible}
-        onAccept={handleConsentAccept}
-        onDecline={() => { setConsentVisible(false); setPendingAction(false); }}
-      />
+        </>}
+        {request.loading ? <PlanAction onPress={() => discard('已取消分析，可重新选择场次并预览。')}>取消 AI 分析</PlanAction>
+          : aiReady && report.allowedLogIds.length ? <PlanAction icon={Sparkles} onPress={startAIReview}>
+            {reply ? '重新选择场次并提问' : '选择场次，预览发送'}
+          </PlanAction> : !aiReady && <PlanAction onPress={() => router.push('/settings/ai')}>设置 AI 辅助</PlanAction>}
+      </Section>
+      {request.review ? <AIConsentModal {...request.review} onAccept={() => void confirm()} onDecline={() => discard('已取消发送，可重新预览。')} /> : null}
     </Screen>
   );
 }
 
-function NavRow({ title, onBack }: { title: string; onBack: () => void }) {
-  return (
-    <View style={styles.nav}>
-      <Pressable accessibilityLabel="返回" onPress={onBack} style={styles.navButton}>
-        <ArrowLeft color={colors.text} size={21} />
-      </Pressable>
-      <Text style={styles.navTitle}>{title}</Text>
-      <View style={styles.navSpace} />
+function Section({ title, children }: PropsWithChildren<{ title: string }>) {
+  const { theme: { colors } } = useAppearance();
+  return <View style={styles.section}>
+    <Text accessibilityRole="header" style={[typography.section, { color: colors.textPrimary }]}>{title}</Text>
+    {children}
+  </View>;
+}
+
+function PeriodCard({ title, showCoverage = false, period, keepScope }: {
+  title: string; showCoverage?: boolean; period: Period; keepScope: () => void;
+}) {
+  const { theme: { colors } } = useAppearance();
+  const metrics = period.count + ' 场 · ' + formatWorkoutMetrics({ ...period, effectiveSets: period.knownEffectiveSets });
+  return <View style={[styles.card, { backgroundColor: colors.surfaceRaised }]}>
+    <Text style={[typography.body, { color: colors.textPrimary }]}>{title}</Text>
+    <Text style={[typography.supporting, { color: colors.textSecondary }]}>{range(period)}</Text>
+    {period.count > 0 && showCoverage && <Text style={[typography.body, { color: colors.textPrimary }]}>{coverageText(period.coverage)}</Text>}
+    {period.count > 0 && <WorkoutGoalProgress aggregate goals={period.goals} />}
+    {period.count > 0 && (
+      <WorkoutVolumeDetails onOpen={keepScope} title={title} gaps={period.volumeGaps} anchorLabel={title + '，' + metrics}>
+        <Text style={[typography.body, { color: colors.textPrimary }]}>{metrics}</Text>
+      </WorkoutVolumeDetails>
+    )}
+  </View>;
+}
+
+function ReviewChanges({ report, keepScope }: { report: Review; keepScope: () => void }) {
+  const { theme: { colors } } = useAppearance();
+  const previous = report.previous;
+  const latest = report.current.rows[0];
+  const changes = [
+    report.groupsComparable && report.groupsChange !== undefined ? '有效组 ' + ratio.format(report.groupsChange) + '%' : null,
+    report.volumeComparable && report.volumeChange !== undefined ? '容量 ' + ratio.format(report.volumeChange) + '%' : null,
+    report.timedComparison && `计时 ${report.timedComparison.previousSeconds} 秒 → ${report.timedComparison.currentSeconds} 秒`,
+  ].filter(Boolean).join(' · ');
+  const comparingUnits = report.mode === 'unit' && previous.count > 0 && latest !== undefined;
+  const title = report.mode === 'cycle' ? '本机两轮变化' : '本机最近两场变化';
+  const volumes = comparingUnits
+    ? `容量 · 前一场 ${formatWorkoutVolume(previous.volumeKg, previous.volumeComplete)} · 最近一场 ${formatWorkoutVolume(latest.volumeKg, latest.volumeComplete)}` : '';
+  if (!changes && !volumes && !report.comparisonNote) return null;
+  const details = (
+    <View style={styles.value}>
+      {changes || volumes ? <Text style={[typography.body, { color: colors.textPrimary }]}>{title}</Text> : null}
+      {changes ? <Text style={[typography.supporting, { color: colors.textSecondary }]}>{changes}</Text> : null}
+      {report.comparisonNote ? <Text style={[typography.supporting, { color: colors.textSecondary }]}>{report.comparisonNote}</Text> : null}
+      {volumes ? <Text style={[typography.supporting, { color: colors.textPrimary }]}>{volumes}</Text> : null}
     </View>
+  );
+  if (!comparingUnits) return details;
+  return (
+    <WorkoutVolumeDetails onOpen={keepScope} title="最近一场" gaps={report.comparisonCurrentGaps}
+      previous={{ title: '前一场', gaps: previous.volumeGaps }} anchorLabel={title + '，' + volumes}>
+      {details}
+    </WorkoutVolumeDetails>
   );
 }
 
-function SummaryItem({ label, value }: { label: string; value: string }) {
-  return (
-    <View style={styles.summaryItem}>
-      <Text style={styles.summaryValue}>{value}</Text>
-      <Text style={styles.summaryLabel}>{label}</Text>
-    </View>
-  );
+function ScopeControl({ label, value, expanded, onPress }: { label: string; value: string; expanded: boolean; onPress: () => void }) {
+  const { theme: { colors } } = useAppearance();
+  return <Pressable accessibilityRole="button" accessibilityLabel={label + '，' + value} accessibilityState={{ expanded }} aria-expanded={expanded} onPress={onPress}
+    style={[styles.scopeControl, { backgroundColor: colors.surfaceRaised }]}>
+    <Text style={[typography.body, styles.fill, { color: colors.textPrimary }]}>{label} · {value}</Text>
+    <ChevronDown color={colors.actionPrimary} size={17} />
+  </Pressable>;
 }
 
-function formatVolume(kg: number): string {
-  if (kg >= 1000) return `${Math.round(kg / 100) / 10}k`;
-  return String(kg);
+function Options({ items, selected, onSelect }: { items: readonly { id: string; name: string }[]; selected: string; onSelect: (id: string) => void }) {
+  const { theme: { colors } } = useAppearance();
+  return <View style={styles.options}>
+    {items.map(({ id, name }) => <Pressable key={id} accessibilityRole="button" accessibilityState={{ selected: id === selected }}
+      onPress={() => onSelect(id)} style={[styles.option, { backgroundColor: id === selected ? colors.actionPrimary : colors.surfaceRaised }]}>
+      <Text style={[typography.supporting, { color: id === selected ? colors.onActionPrimary : colors.textPrimary }]}>{name}</Text>
+    </Pressable>)}
+  </View>;
 }
 
 const styles = StyleSheet.create({
-  screen: { paddingHorizontal: spacing.lg, paddingTop: spacing.sm },
-  body: { flex: 1 },
-  nav: { height: 46, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: spacing.md },
-  navButton: { width: 42, height: 42, borderRadius: 14, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
-  navTitle: { ...typography.label, color: colors.textMuted, fontSize: 13 },
-  navSpace: { width: 42 },
-  eyebrow: { ...typography.data, color: colors.signal, fontSize: 10 },
-  title: { ...typography.display, color: colors.text, fontSize: 28, marginTop: 4 },
-  intro: { ...typography.body, color: colors.textMuted, fontSize: 13, lineHeight: 20, marginTop: spacing.sm, maxWidth: 520 },
-  // 摘要卡片
-  summaryCard: { marginTop: spacing.xl, borderRadius: radii.lg, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface, padding: spacing.lg },
-  summaryHeader: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginBottom: spacing.md },
-  summaryTitle: { ...typography.label, color: colors.text, fontSize: 14 },
-  summaryGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md },
-  summaryItem: { minWidth: '30%', flexBasis: '30%' },
-  summaryValue: { ...typography.data, color: colors.signal, fontSize: 20 },
-  summaryLabel: { ...typography.body, color: colors.textDim, fontSize: 10, marginTop: 2 },
-  summaryHint: { ...typography.body, color: colors.textDim, fontSize: 11, marginTop: spacing.md, lineHeight: 16 },
-  // 快捷模板
-  templatesSection: { marginTop: spacing.xl },
-  templatesTitle: { ...typography.label, color: colors.textMuted, fontSize: 12, marginBottom: spacing.sm },
-  templates: { gap: spacing.sm },
-  templateChip: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: spacing.md, paddingHorizontal: spacing.lg, borderRadius: radii.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface },
-  templateText: { ...typography.body, color: colors.text, fontSize: 13, flex: 1 },
-  // 生成按钮
-  generateButton: { marginTop: spacing.xxl, height: 52, borderRadius: radii.pill, backgroundColor: colors.signal, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: spacing.sm },
-  generateButtonText: { ...typography.label, color: colors.ink, fontSize: 15 },
-  buttonDisabled: { opacity: 0.5 },
-  // 加载提示
-  loadingHint: { marginTop: spacing.lg, flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm, padding: spacing.md, borderRadius: radii.md, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
-  loadingHintText: { ...typography.body, color: colors.textMuted, fontSize: 12, lineHeight: 18, flex: 1 },
-  // 错误提示
-  errorCard: { marginTop: spacing.lg, flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm, padding: spacing.md, borderRadius: radii.md, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.danger },
-  errorText: { ...typography.body, color: colors.danger, fontSize: 12, lineHeight: 18, flex: 1 },
-  // 结果
-  resultSection: { marginTop: spacing.xxl, paddingBottom: spacing.xxl },
-  resultHeader: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: spacing.md },
-  resultHeaderLeft: { flex: 1 },
-  resultEyebrow: { ...typography.data, color: colors.cyan, fontSize: 10 },
-  resultMeta: { ...typography.body, color: colors.textMuted, fontSize: 11, marginTop: 4 },
-  regenerateButton: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, height: 34, paddingHorizontal: spacing.md, borderRadius: radii.pill, borderWidth: 1, borderColor: colors.cyan },
-  regenerateText: { ...typography.label, color: colors.cyan, fontSize: 12 },
-  resultCard: { borderRadius: radii.lg, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface, padding: spacing.lg },
-  disclaimer: { ...typography.body, color: colors.textDim, fontSize: 10, lineHeight: 15, marginTop: spacing.md },
+  content: { gap: spacing.lg },
+  section: { gap: spacing.md },
+  selection: { gap: spacing.xs, padding: spacing.sm },
+  value: { gap: spacing.xs },
+  cards: { gap: spacing.sm },
+  card: { borderRadius: radii.panel, padding: spacing.md, gap: spacing.xs },
+  fill: { flex: 1, minWidth: 0 },
+  scopeControl: { minHeight: touchTargets.minimum, borderRadius: radii.control, paddingHorizontal: spacing.md,
+    paddingVertical: spacing.xs, gap: spacing.sm, flexDirection: 'row', alignItems: 'center' },
+  options: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
+  option: { minHeight: touchTargets.minimum, maxWidth: '100%', paddingHorizontal: spacing.md, paddingVertical: spacing.xs,
+    borderRadius: radii.control, justifyContent: 'center' },
 });

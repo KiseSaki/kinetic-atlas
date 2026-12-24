@@ -91,5 +91,5 @@ export function equipmentLabel(value: string): string {
 }
 
 export function targetLabel(value: string): string {
-  return targetLabels[value] ?? value;
+  return targetLabels[value] ?? bodyPartLabels[value] ?? value;
 }
